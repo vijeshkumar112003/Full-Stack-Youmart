@@ -13,10 +13,38 @@ import {
 } from '@youmart/shared-client/src/category-taxonomy.data';
 import { storeCategories } from './categories';
 
-export const categoryTaxonomy: readonly TaxonomyMain[] = buildCategoryTaxonomy(
-  CATEGORY_TAXONOMY_SOURCE,
-  CATEGORY_IMAGE_PATHS,
-  storeCategories,
+const builtTaxonomy = buildCategoryTaxonomy(CATEGORY_TAXONOMY_SOURCE, CATEGORY_IMAGE_PATHS, storeCategories);
+
+/**
+ * App-menu mains the catalog doesn't hold yet (e.g. Religion). Like the app, they still get the
+ * category screen with their sub-categories - /category/<main>[/<sub>[/<item>]] - whose products
+ * come from a search by the node's name, instead of the main linking to a bare search page.
+ */
+export const TAXONOMY_ONLY_MAINS: ReadonlySet<string> = new Set(
+  builtTaxonomy.filter((m) => m.match === 'search').map((m) => m.slug),
+);
+
+function withOwnPages(main: TaxonomyMain): TaxonomyMain {
+  return {
+    ...main,
+    href: categoryHref(main.slug),
+    match: 'catalog',
+    subcategories: main.subcategories.map((sub) => ({
+      ...sub,
+      href: categoryHref(main.slug, sub.slug),
+      match: 'catalog',
+      children: sub.children.map((child) =>
+        // A sub listed as its own item opens the sub's page.
+        child.slug === sub.slug
+          ? { ...child, href: categoryHref(main.slug, sub.slug), match: 'catalog' }
+          : { ...child, href: categoryHref(main.slug, sub.slug, child.slug), match: 'catalog' },
+      ),
+    })),
+  };
+}
+
+export const categoryTaxonomy: readonly TaxonomyMain[] = builtTaxonomy.map((m) =>
+  TAXONOMY_ONLY_MAINS.has(m.slug) ? withOwnPages(m) : m,
 );
 
 /** What the desktop grid needs up front; sub-to-sub lists load on demand (taxonomyChildren). */
@@ -95,7 +123,7 @@ export interface CategoryContext {
 /** Where a /category/... page sits in the taxonomy (its sidebar + breadcrumb). */
 export function categoryContext(path: readonly string[]): CategoryContext | null {
   const root = storeCategories.find((c) => c.slug === path[0]);
-  if (!root) return null;
+  if (!root) return taxonomyOnlyContext(path);
   const rootHref = categoryHref(root.slug);
   const main =
     categoryTaxonomy.find((m) => m.match === 'catalog' && m.href === rootHref) ??
@@ -115,6 +143,31 @@ export function categoryContext(path: readonly string[]): CategoryContext | null
     level = node.children;
   }
   return { main, trail };
+}
+
+/** A page under a TAXONOMY_ONLY main: /category/<main>[/<sub>[/<item>]], or null if no such node. */
+function taxonomyOnlyContext(path: readonly string[]): CategoryContext | null {
+  const [mainSlug, subSlug, itemSlug] = path;
+  if (!mainSlug || !TAXONOMY_ONLY_MAINS.has(mainSlug) || path.length > 3) return null;
+  const main = categoryTaxonomy.find((m) => m.slug === mainSlug);
+  if (!main) return null;
+  const trail = [{ name: main.name, href: main.href }];
+  if (subSlug) {
+    const sub = main.subcategories.find((s) => s.slug === subSlug);
+    if (!sub) return null;
+    trail.push({ name: sub.name, href: sub.href });
+    if (itemSlug) {
+      const item = sub.children.find((c) => c.slug === itemSlug && c.slug !== sub.slug);
+      if (!item) return null;
+      trail.push({ name: item.name, href: item.href });
+    }
+  }
+  return { main, trail };
+}
+
+/** True when a /category/... path is one of those search-backed pages. */
+export function isTaxonomyOnlyPath(path: readonly string[]): boolean {
+  return TAXONOMY_ONLY_MAINS.has(path[0] ?? '') && !storeCategories.some((c) => c.slug === path[0]);
 }
 
 export interface RelatedCategory {

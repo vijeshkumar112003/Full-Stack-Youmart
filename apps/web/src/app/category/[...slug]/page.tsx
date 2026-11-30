@@ -11,8 +11,8 @@ import { FilterSheet } from '@/components/listing/FilterSheet';
 import { InfiniteProductGrid } from '@/components/listing/InfiniteProductGrid';
 import { RelatedCategories } from '@/components/listing/RelatedCategories';
 import { AppCategoryLayout } from '@/components/category/AppCategoryLayout';
-import { getCategoryListing, listMoreCategoryProducts, resolveCategoryPath } from '@/lib/catalog';
-import { categoryBarMains, categoryContext } from '@/lib/category-taxonomy';
+import { getCategoryListing, listMoreCategoryProducts, resolveCategoryPath, searchProductsPage, type CategoryListing } from '@/lib/catalog';
+import { categoryBarMains, categoryContext, isTaxonomyOnlyPath } from '@/lib/category-taxonomy';
 import { RAIL_COOKIE, railHint } from '@/lib/category-rail';
 
 interface CategoryPageProps {
@@ -20,24 +20,40 @@ interface CategoryPageProps {
   searchParams: Record<string, string | string[] | undefined>;
 }
 
+/** Pages under an app-menu category the catalog doesn't hold yet (e.g. Religion): its products by name. */
+function searchOnlyName(path: readonly string[]): string | null {
+  if (!isTaxonomyOnlyPath(path)) return null;
+  const trail = categoryContext(path)?.trail;
+  return trail?.[trail.length - 1]?.name ?? null;
+}
+
 export function generateMetadata({ params }: CategoryPageProps): Metadata {
-  const node = resolveCategoryPath(params.slug);
-  return node ? { title: `Shop for ${node.name} | YouMart` } : {};
+  const name = resolveCategoryPath(params.slug)?.name ?? searchOnlyName(params.slug);
+  return name ? { title: `Shop for ${name} | YouMart` } : {};
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   const path = params.slug;
   const node = resolveCategoryPath(path);
-  if (!node) {
+  const searchName = node ? null : searchOnlyName(path);
+  if (!node && !searchName) {
     notFound();
   }
+  const nodeName = node?.name ?? searchName!;
   const query = parseListingQuery(searchParams);
-  const listing = await getCategoryListing(path, { ...query, page: 1 });
+  const listing: CategoryListing = searchName
+    ? await searchProductsPage(searchName, 1).then((r) => ({
+        products: r.products,
+        total: r.total,
+        totalPages: Math.max(1, Math.ceil(r.total / 50)),
+        filters: null,
+      }))
+    : await getCategoryListing(path, { ...query, page: 1 });
   const basePath = categoryHref(...path);
   // Only the brands that have products in this category (the category's brand facet).
   const brands = categoryBrands(listing.filters);
   const context = categoryContext(path);
-  const title = context?.trail[context.trail.length - 1]?.name ?? node.name;
+  const title = context?.trail[context.trail.length - 1]?.name ?? nodeName;
   // The sub-category section the shopper tapped last (a page can sit under two of them).
   const hint = railHint(cookies().get(RAIL_COOKIE)?.value, context?.main ?? null);
 
@@ -46,6 +62,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
   async function loadMore(page: number) {
     'use server';
+    if (searchName) return (await searchProductsPage(searchName, page)).products;
     const res = await listMoreCategoryProducts(path, { ...query, page });
     return res.products;
   }
@@ -86,7 +103,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         {context && <CategoryTaxonomySidebar main={context.main} currentHref={basePath} railHint={hint} />}
         <div className="min-w-0 flex-1">
           <DeskCategoryHero
-            trail={context?.trail ?? [{ name: node.name, href: basePath }]}
+            trail={context?.trail ?? [{ name: nodeName, href: basePath }]}
             title={title}
             image={heroImage}
           />
