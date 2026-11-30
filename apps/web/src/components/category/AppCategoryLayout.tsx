@@ -20,6 +20,8 @@ interface RailEntry {
   href: string;
   image: string | null;
   all?: boolean;
+  /** Only entries with their own catalog page can be the current one (the rest link to a parent). */
+  own?: boolean;
 }
 
 function railFor(main: TaxonomyMain, basePath: string): { entries: RailEntry[]; current: string } {
@@ -33,7 +35,7 @@ function railFor(main: TaxonomyMain, basePath: string): { entries: RailEntry[]; 
       current: basePath,
       entries: [
         { key: `all-${sub.slug}`, name: `All ${sub.name}`, href: sub.href, image: sub.image, all: true },
-        ...sub.children.map((c) => ({ key: c.slug, name: c.name, href: c.href, image: c.image })),
+        ...sub.children.map((c) => ({ key: c.slug, name: c.name, href: c.href, image: c.image, own: c.match === 'catalog' })),
       ],
     };
   }
@@ -41,7 +43,7 @@ function railFor(main: TaxonomyMain, basePath: string): { entries: RailEntry[]; 
     current: sub?.href ?? basePath,
     entries: [
       { key: `all-${main.slug}`, name: `All ${main.name}`, href: main.href, image: main.image.mobile, all: true },
-      ...main.subcategories.map((s) => ({ key: s.slug, name: s.name, href: s.href, image: s.image })),
+      ...main.subcategories.map((s) => ({ key: s.slug, name: s.name, href: s.href, image: s.image, own: s.match === 'catalog' })),
     ],
   };
 }
@@ -64,6 +66,14 @@ export function AppCategoryLayout({
   children: React.ReactNode;
 }) {
   const rail = main ? railFor(main, basePath) : null;
+  // Exactly one entry is selected. Entries the catalog doesn't hold yet link to a parent's page,
+  // so (like the desktop sidebar) only an entry with its own page counts; "All …" wins when it
+  // is the current page, and when two entries open the same page only the first is marked.
+  const allEntry = rail?.entries.find((e) => e.all);
+  const selectedKey =
+    rail && allEntry && basePath === allEntry.href
+      ? allEntry.key
+      : rail?.entries.find((e) => !e.all && e.own && e.href === rail.current && e.href !== allEntry?.href)?.key;
   const chosen = selectedValues(query, 'brand');
   const brandHref = (value: string | null) =>
     `${basePath}${listingQueryString({ ...query, filters: withFilter(query.filters, 'brand', value) })}`;
@@ -73,7 +83,7 @@ export function AppCategoryLayout({
       {rail ? (
         <nav aria-label="Categories" className="sticky top-0 max-h-[calc(100dvh-70px)] w-[80px] shrink-0 overflow-y-auto border-r border-cart-line bg-white [scrollbar-width:none]">
           {rail.entries.map((e) => {
-            const on = e.all ? basePath === e.href : e.href !== main?.href && e.href === rail.current;
+            const on = e.key === selectedKey;
             return (
               <Link
                 key={e.key}

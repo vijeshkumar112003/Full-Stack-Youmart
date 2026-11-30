@@ -36,7 +36,7 @@ export function AddressPicker({ addresses, selectedId, onSelect, onAdded }: Addr
 
   if (adding) {
     return (
-      <div className="rounded-[16px] border border-brand-popup-border bg-white p-[15px] lg:p-[20px]">
+      <div className="rounded-[20px] bg-[#f3f7fe] p-[10px] lg:p-[14px]">
         <AddressForm
           title="Add a new address"
           initial={{ ...EMPTY_ADDRESS_FORM, isDefault: addresses.length === 0 }}

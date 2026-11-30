@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Check, ChevronDown, Loader2, Lock, Tag, Zap } from 'lucide-react';
+import Image from 'next/image';
+import { Check, CreditCard, ImageOff, Loader2, Lock, MapPin, Minus, Plus, Receipt, ShieldCheck, ShoppingBag, Tag, Trash2, UserRound, Zap, type LucideIcon } from 'lucide-react';
 import {
   ApiError,
   deliveryFee,
@@ -35,8 +36,7 @@ import {
 import { LogoutButton } from '@/components/account/LogoutButton';
 import { Notice } from '@/components/account/Notice';
 import { OtpLoginForm } from '@/components/account/OtpLoginForm';
-import { BODY_TEXT, TEXT_LINK } from '@/components/account/formStyles';
-import { CheckoutSteps } from '@/components/listing/CheckoutSteps';
+import { BODY_TEXT } from '@/components/account/formStyles';
 import { useAddresses } from '@/lib/addresses';
 import { api } from '@/lib/api';
 import { useCart } from '@/lib/cart';
@@ -46,12 +46,12 @@ import { useSession } from '@/lib/session';
 import { AddressPicker } from './AddressPicker';
 import { CouponBox } from './CouponBox';
 import { PLACING_STEP_MS, PlacingOrderModal, atLeast } from './PlacingOrderModal';
-import { OrderPanel, OrderReviewTable, type ReviewRow } from './OrderReview';
 import { OrderReceived } from './OrderReceived';
 import { DeskOrderReceived } from './DeskOrderReceived';
 import { PaymentMethods } from './PaymentMethods';
 import { WalletOption } from './WalletOption';
-import { DESK_CARD, DESK_PILL, DeskCheckoutSteps, DeskItems, DeskTrust, StepCard, useDesktop, type DeskLine } from './DeskCheckout';
+import { DESK_CARD, DESK_PILL, DeskCheckoutSteps, DeskItems, DeskTrust, StepCard, useDesktop, useLineImages, type DeskLine } from './DeskCheckout';
+import { skipImageOptimizer } from '@/lib/images';
 
 type Phase =
   | { step: 'review' }
@@ -66,46 +66,15 @@ type Phase =
 
 type Message = { tone: 'info' | 'error'; text: string };
 
-/** Live's section heading ("Billing details"): small Outfit semibold over a 1px blue rule. */
-const SECTION_TITLE =
-  'mb-[25.6px] flex items-center gap-[10px] border-b border-catalog-rule pb-[8px] font-ui text-[13.1px] font-semibold leading-[1.3] text-heading lg:text-[14.4px]';
-
-// POLISH (W5, flagged): numbered steps that turn into a green check once complete.
-function SectionTitle({
-  id,
-  index,
-  done,
-  children,
-}: {
-  id: string;
-  index: number;
-  done: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <h2 id={id} className={SECTION_TITLE}>
-      <span
-        aria-hidden="true"
-        className={`flex size-[22px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${
-          done ? 'bg-woo-success' : 'bg-brand'
-        }`}
-      >
-        {done ? <Check className="size-[14px]" strokeWidth={3} /> : index}
-      </span>
-      {children}
-      {done && <span className="sr-only"> (done)</span>}
-    </h2>
-  );
-}
-
+/** Phones: the app's big rounded pay button (in the bottom pay bar). */
 const PILL =
-  'mb-[10px] flex min-h-[48px] w-full py-[6px] text-center leading-[1.2] items-center justify-center gap-[8px] rounded-[30px] border-2 border-white bg-brand px-[16px] font-sans text-[15px] font-bold uppercase text-white transition-[opacity,box-shadow] duration-150 hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70 disabled:shadow-none lg:min-h-[44px] lg:px-[36px] lg:text-[20px]';
+  'mb-[10px] flex min-h-[50px] w-full items-center justify-center gap-[8px] rounded-[16px] bg-brand px-[14px] py-[6px] text-center font-ui text-[15px] font-bold leading-[1.2] text-white shadow-[0_8px_16px_rgba(1,66,170,0.28)] transition-colors hover:bg-[#013a96] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70';
 
 function Busy({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="status"
-      className="mb-[16px] flex items-start gap-[10px] rounded-[10px] border border-catalog-rule bg-cart-headBg px-[14px] py-[12px] font-ui text-[15px] leading-[1.5] text-heading"
+      className="mb-[16px] flex items-start gap-[10px] rounded-[14px] bg-brand-popup-bg px-[14px] py-[12px] font-ui text-[14.5px] leading-[1.5] text-heading"
     >
       <Loader2
         aria-hidden="true"
@@ -448,7 +417,7 @@ export function CheckoutView() {
     );
   }
 
-  const steps = desk ? <DeskCheckoutSteps paying={false} /> : <CheckoutSteps current="Shop" active={2} centered />;
+  const steps = desk ? <DeskCheckoutSteps paying={false} /> : null;
   if (!resumeChecked || session.status === 'loading' || (!order && cartEmpty)) {
     return (
       <>
@@ -458,20 +427,6 @@ export function CheckoutView() {
     );
   }
 
-  // Before placing: the cart (a preview). After: the server's re-priced order (what is charged).
-  const rows: ReviewRow[] = order
-    ? order.items.map((item) => ({
-        key: item.skuId,
-        title: item.title,
-        quantity: item.quantity,
-        lineTotal: item.lineTotal,
-      }))
-    : (cart?.items ?? []).map((line) => ({
-        key: line.cartItemId,
-        title: line.title,
-        quantity: line.quantity,
-        lineTotal: line.lineTotal,
-      }));
   const preview = cartTotals(cart!, shipping);
   const totals: CartTotals = order
     ? { subtotal: order.subtotal, shipping: order.shippingTotal, total: order.grandTotal }
@@ -778,128 +733,142 @@ export function CheckoutView() {
     );
   }
 
+  // Phones: the app's checkout (apps/mobile/src/app/checkout.tsx) - section cards with icons,
+  // items with photos, coupon / wallet / payment, the price card and a pay bar fixed at the bottom.
+  const phoneLines: DeskLine[] = order
+    ? order.items.map((item) => ({
+        key: item.skuId,
+        productId: item.productId,
+        title: item.title,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        lineTotal: item.lineTotal,
+      }))
+    : (cart?.items ?? []).map((line) => ({
+        key: line.cartItemId,
+        productId: line.productId,
+        title: line.title,
+        quantity: line.quantity,
+        unitPrice: line.priceSnapshot,
+        lineTotal: line.lineTotal,
+      }));
+  const units = phoneLines.reduce((n, l) => n + l.quantity, 0);
+  const phoneUser = session.status === 'authenticated' ? session.user : null;
+  const saved = discount && discount.amount !== '0.00' ? discount : null;
+  const freeShip = toPaise(totals.shipping) === 0;
+  const phoneFeeUnknown = !order && Boolean(cart) && deliveryFee(cart!.subtotal, shipAddress) === null;
+
   return (
     <>
       <PlacingOrderModal open={phase.step === 'placing'} steps={placingSteps} />
-      {steps}
-      <div className="px-[10px] pb-[32px] font-ui">
-        <details className="group mb-[24px] mt-[10px] rounded-[10px] border border-catalog-rule bg-white min-[922px]:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-[12px] px-[14px] py-[12px] text-[15px] font-semibold text-brand [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center gap-[6px]">
-              <span className="group-open:hidden">Show order summary</span>
-              <span className="hidden group-open:inline">Hide order summary</span>
-              <ChevronDown
-                aria-hidden="true"
-                className="size-[16px] transition-transform group-open:rotate-180"
-              />
-            </span>
-            <strong className="font-sans text-[16px] tabular-nums text-black">
-              {formatMoney(totals.total)}
-            </strong>
-          </summary>
-          <div className="border-t border-catalog-rule px-[14px] pb-[10px]">
-            <OrderReviewTable rows={rows} totals={totals} editable={!order} discount={discount} />
-          </div>
-        </details>
+      <div className="px-[12px] pb-[150px] pt-[6px] font-ui">
+        <div className="mb-[12px] flex items-center justify-between">
+          <p className="flex items-center gap-[5px] rounded-full bg-[#e8f8ee] px-[10px] py-[5px] text-[12px] font-bold text-[#15803d]">
+            <Lock aria-hidden="true" className="size-[12px]" /> Safe &amp; secure
+          </p>
+          <ol className="flex items-center gap-[4px] text-[11.5px] font-bold">
+            <li className="flex items-center gap-[4px] rounded-full bg-[#e8f8ee] px-[8px] py-[4px] text-[#15803d]">
+              <Check aria-hidden="true" className="size-[11px]" strokeWidth={3} /> Cart
+            </li>
+            <li aria-hidden="true" className="h-[2px] w-[8px] rounded-full bg-brand-popup-border" />
+            <li className="rounded-full bg-brand px-[8px] py-[4px] text-white">{order ? 'Pay' : 'Checkout'}</li>
+            <li aria-hidden="true" className="h-[2px] w-[8px] rounded-full bg-brand-popup-border" />
+            <li className="rounded-full bg-white px-[8px] py-[4px] text-ink-muted ring-1 ring-brand-popup-border">Done</li>
+          </ol>
+        </div>
 
-        <div className="min-[922px]:flex min-[922px]:items-start min-[922px]:justify-between min-[922px]:pt-[25.6px]">
-          <div className="mb-[29.2px] min-[922px]:mb-[32px] min-[922px]:w-[55%] min-[922px]:pt-[25.6px]">
-            <section aria-labelledby="checkout-account" className="mb-[32px]">
-              <SectionTitle id="checkout-account" index={1} done={loggedIn}>
-                Account
-              </SectionTitle>
-              {session.status === 'authenticated' ? (
-                <div className={`${BODY_TEXT} flex flex-wrap items-center gap-x-[6px]`}>
-                  Logged in as <strong>{authUserLabel(session.user)}</strong>.
-                  {!order && <LogoutButton className={TEXT_LINK}>Not you? Log out</LogoutButton>}
-                </div>
-              ) : (
-                <>
-                  <p className={`${BODY_TEXT} mb-[15px]`}>
-                    Log in with your mobile number or email to continue - new customers get an
-                    account automatically. Your cart is kept.
-                  </p>
-                  <OtpLoginForm mode="login" returnTo="/checkout" bare />
-                </>
-              )}
-            </section>
-
-            <section aria-labelledby="checkout-address">
-              <SectionTitle id="checkout-address" index={2} done={Boolean(order)}>
-                Delivery address
-              </SectionTitle>
-              {order ? (
-                // The order carries its own address snapshot; it can't change after placing.
-                <address
-                  className={`${BODY_TEXT} rounded-[10px] border border-brand bg-cart-rowHover px-[14px] py-[12px] not-italic`}
-                >
-                  {addressLines(order.shippingAddress).map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </address>
-              ) : loggedIn && addresses ? (
-                <AddressPicker
-                  addresses={addresses}
-                  selectedId={addressId}
-                  onSelect={(id) => {
-                    setChosenId(id);
-                    setMessage(null);
-                  }}
-                  onAdded={async (address) => {
-                    await reloadAddresses();
-                    setChosenId(address.id);
-                    setMessage(null);
-                  }}
-                />
-              ) : loggedIn ? (
-                <div
-                  aria-busy="true"
-                  aria-label="Loading your addresses"
-                  className="min-h-[120px]"
-                />
-              ) : (
-                <p className={`${BODY_TEXT} text-ink-muted`}>
-                  Log in to choose a saved address or add a new one.
+        <div className="flex flex-col gap-[12px]">
+          <PhoneCard id="checkout-account" icon={UserRound} title={phoneUser ? 'Logged in' : 'Log in to continue'} done={loggedIn}>
+            {phoneUser ? (
+              <div className="flex items-center gap-[10px]">
+                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-brand text-[16px] font-bold text-white">
+                  {authUserLabel(phoneUser).charAt(0).toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-heading">{authUserLabel(phoneUser)}</span>
+                {!order && (
+                  <LogoutButton className="shrink-0 rounded-full bg-brand-popup-bg px-[10px] py-[5px] text-[12.5px] font-bold text-brand">Not you?</LogoutButton>
+                )}
+              </div>
+            ) : (
+              <>
+                <p className="mb-[12px] text-[13.5px] leading-[1.5] text-ink-muted">
+                  Log in with your mobile number or email - new customers get an account automatically. Your cart is kept.
                 </p>
-              )}
-            </section>
-          </div>
+                <OtpLoginForm mode="login" returnTo="/checkout" bare />
+              </>
+            )}
+          </PhoneCard>
 
-          <div className="min-[922px]:w-[40%]">
-            <OrderPanel>
-              {partial && !order ? (
-                <p className="mb-[14px] flex items-center gap-[8px] rounded-[10px] bg-cart-headBg px-[12px] py-[10px] text-[14px] font-semibold text-brand">
-                  <Zap aria-hidden="true" className="size-[16px] shrink-0" />
-                  Buying{' '}
-                  {cart?.items.length === 1
-                    ? 'this item'
-                    : `these ${cart?.items.length} items`}{' '}
-                  only - the rest stay in your cart.
-                </p>
-              ) : null}
-              <OrderReviewTable
-                rows={rows}
-                totals={totals}
-                editable={!order && !busy}
-                discount={discount}
-                onQuantity={changeQuantity}
+          <PhoneCard id="checkout-address" icon={MapPin} title="Deliver to" done={Boolean(order) || Boolean(loggedIn && addressId)}>
+            {order ? (
+              <address className="rounded-[14px] bg-[#f3f7fe] px-[12px] py-[10px] text-[14px] not-italic leading-[1.55] text-ink-body">
+                {addressLines(order.shippingAddress).map((line, i) => (
+                  <span key={line} className={`block ${i === 0 ? 'font-bold text-heading' : ''}`}>
+                    {line}
+                  </span>
+                ))}
+              </address>
+            ) : loggedIn && addresses ? (
+              <AddressPicker
+                addresses={addresses}
+                selectedId={addressId}
+                onSelect={(id) => {
+                  setChosenId(id);
+                  setMessage(null);
+                }}
+                onAdded={async (address) => {
+                  await reloadAddresses();
+                  setChosenId(address.id);
+                  setMessage(null);
+                }}
               />
-              {couponNote && !order && (
-                <p role="status" className="mb-[8px] mt-[10px] text-[13px] font-semibold text-woo-error">
+            ) : loggedIn ? (
+              <div aria-busy="true" aria-label="Loading your addresses" className="min-h-[90px]" />
+            ) : (
+              <p className="text-[13.5px] text-ink-muted">Log in to choose a saved address or add a new one.</p>
+            )}
+          </PhoneCard>
+
+          <PhoneCard
+            id="checkout-items"
+            icon={ShoppingBag}
+            title={`Items (${units})`}
+            right={
+              !order ? (
+                <Link href="/cart" className="rounded-full bg-brand-popup-bg px-[10px] py-[5px] text-[12.5px] font-bold text-brand">
+                  Edit cart
+                </Link>
+              ) : null
+            }
+          >
+            {partial && !order ? (
+              <p className="mb-[10px] flex items-center gap-[8px] rounded-[12px] bg-brand-popup-bg px-[10px] py-[8px] text-[12.5px] font-semibold text-brand">
+                <Zap aria-hidden="true" className="size-[14px] shrink-0" />
+                Buying {cart?.items.length === 1 ? 'this item' : `these ${cart?.items.length} items`} only - the rest stay in your cart.
+              </p>
+            ) : null}
+            <PhoneItems lines={phoneLines} editable={!order && !busy} onQuantity={changeQuantity} />
+          </PhoneCard>
+
+          {!order && cart ? (
+            <div className="rounded-[20px] bg-white p-[14px] shadow-rail-card ring-1 ring-brand-popup-border">
+              {couponNote ? (
+                <p role="status" className="mb-[8px] text-[13px] font-semibold text-woo-error">
                   {couponNote}
                 </p>
-              )}
-              {!order && cart && (
-                <CouponBox
-                  subtotal={totals.subtotal}
-                  cartItemIds={buyIds ? cart.items.map((line) => line.cartItemId) : undefined}
-                  applied={coupon}
-                  onChange={setCoupon}
-                  disabled={busy}
-                />
-              )}
+              ) : null}
+              <CouponBox
+                subtotal={totals.subtotal}
+                cartItemIds={buyIds ? cart.items.map((line) => line.cartItemId) : undefined}
+                applied={coupon}
+                onChange={setCoupon}
+                disabled={busy}
+              />
+            </div>
+          ) : null}
+
+          <PhoneCard id="checkout-payment" icon={CreditCard} title="Payment method">
+            <div className="[&>div:first-child]:mt-0 [&>fieldset:first-child]:mt-0 [&>fieldset]:mb-0 [&>fieldset]:mt-[12px]">
               {wallet && loggedIn ? (
                 <WalletOption
                   wallet={wallet}
@@ -916,20 +885,154 @@ export function CheckoutView() {
                 disabled={busy}
                 codAllowed={codAvailable(totals.total)}
               />
-              <p className="mb-[25.6px] text-[14.6px] leading-[1.6] text-ink-body lg:text-[16px]">
-                Your personal data will be used to process your order, support your experience
-                throughout this website, and for other purposes described in our{' '}
-                <Link href="/privacy-policy" className={TEXT_LINK}>
-                  privacy policy
-                </Link>
-                .
+            </div>
+          </PhoneCard>
+
+          <PhoneCard id="checkout-price" icon={Receipt} title="Price details">
+            <dl className="space-y-[9px] text-[14px]">
+              <div className="flex justify-between">
+                <dt className="text-ink-body">
+                  Price ({units} item{units === 1 ? '' : 's'})
+                </dt>
+                <dd className="font-semibold text-heading">{formatMoney(totals.subtotal)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-ink-body">Delivery</dt>
+                <dd className={phoneFeeUnknown ? 'font-semibold text-ink-muted' : freeShip ? 'font-bold text-[#28b463]' : 'font-semibold text-heading'}>
+                  {phoneFeeUnknown ? 'Select an address' : freeShip ? 'FREE' : formatMoney(totals.shipping)}
+                </dd>
+              </div>
+              {saved ? (
+                <div className="flex justify-between">
+                  <dt className="text-ink-body">Coupon{saved.code ? ` (${saved.code})` : ''}</dt>
+                  <dd className="font-semibold text-[#15803d]">&minus;{formatMoney(saved.amount)}</dd>
+                </div>
+              ) : null}
+            </dl>
+            <div className="mt-[12px] flex items-baseline justify-between border-t border-dashed border-brand-popup-border pt-[12px]">
+              <span className="text-[16px] font-bold text-heading">Total amount</span>
+              <span className="text-[20px] font-bold text-brand">{formatMoney(totals.total)}</span>
+            </div>
+            {saved ? (
+              <p className="mt-[10px] flex items-center gap-[8px] rounded-[12px] bg-[#e8f8ee] px-[10px] py-[8px] text-[13px] font-bold text-[#15803d]">
+                <Tag aria-hidden="true" className="size-[14px]" /> You save {formatMoney(saved.amount)} on this order
               </p>
-              {notice}
-              {action}
-            </OrderPanel>
+            ) : null}
+          </PhoneCard>
+
+          <p className="flex items-start gap-[8px] px-[4px] text-[12px] leading-[1.5] text-ink-muted">
+            <ShieldCheck aria-hidden="true" className="mt-[1px] size-[14px] shrink-0 text-[#16a34a]" />
+            <span>
+              Payments are processed securely by Razorpay. Your personal data is used to process your order, as described in our{' '}
+              <Link href="/privacy-policy" className="font-semibold text-brand">
+                privacy policy
+              </Link>
+              .
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* The app's pay bar, fixed at the bottom (the tab bar is hidden on checkout). */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e6ecf5] bg-white px-[12px] pb-[calc(10px+env(safe-area-inset-bottom))] pt-[10px] font-ui shadow-[0_-6px_18px_rgba(15,23,42,0.08)] lg:hidden">
+        {notice ? <div className="mb-[8px] max-h-[30vh] overflow-y-auto">{notice}</div> : null}
+        <div className="flex items-center gap-[12px]">
+          <div className="shrink-0">
+            <p className="text-[18px] font-bold leading-[22px] text-heading">{formatMoney(totals.total)}</p>
+            <p className="text-[11.5px] text-ink-muted">{saved ? `You save ${formatMoney(saved.amount)}` : `${units} item${units === 1 ? '' : 's'}`}</p>
           </div>
+          <div className="min-w-0 flex-1 [&>button]:mb-0 [&>p]:mb-0 [&>p]:mt-[4px] [&>p]:text-[11.5px]">{action}</div>
         </div>
       </div>
     </>
+  );
+}
+
+/** A section card in the app's checkout style; the icon turns into a green tick once done. */
+function PhoneCard({
+  id,
+  icon: Icon,
+  title,
+  done,
+  right,
+  children,
+}: {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  done?: boolean;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="rounded-[20px] bg-white p-[14px] shadow-rail-card ring-1 ring-brand-popup-border">
+      <div className="mb-[12px] flex items-center gap-[10px]">
+        <span className={`flex size-[32px] shrink-0 items-center justify-center rounded-[10px] ${done ? 'bg-[#16a34a] text-white' : 'bg-brand-popup-bg text-brand'}`}>
+          {done ? <Check aria-hidden="true" className="size-[16px]" strokeWidth={3} /> : <Icon aria-hidden="true" className="size-[16px]" />}
+        </span>
+        <h2 id={id} className="flex-1 text-[15.5px] font-bold text-heading">
+          {title}
+        </h2>
+        {right}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** The order lines with photos and a − / + stepper (a bin at 1), sized for phones. */
+function PhoneItems({
+  lines,
+  editable,
+  onQuantity,
+}: {
+  lines: readonly DeskLine[];
+  editable: boolean;
+  onQuantity: (key: string, quantity: number) => void;
+}) {
+  const images = useLineImages(lines.map((l) => l.productId));
+  return (
+    <ul className="flex flex-col divide-y divide-brand-popup-border">
+      {lines.map((l) => {
+        const img = images[l.productId];
+        return (
+          <li key={l.key} className="flex gap-[10px] py-[10px] first:pt-0 last:pb-0">
+            <span className="relative flex size-[60px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-cart-line bg-white">
+              {img ? (
+                <Image src={img} alt="" fill sizes="60px" unoptimized={skipImageOptimizer(img)} className="object-contain p-[4px]" />
+              ) : (
+                <ImageOff aria-hidden="true" className="size-[18px] text-card-border" />
+              )}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-[13.5px] font-semibold leading-[18px] text-heading">{l.title}</p>
+              <div className="mt-[6px] flex items-center justify-between gap-[8px]">
+                {editable ? (
+                  <span className="flex items-center rounded-[10px] border border-brand-popup-border">
+                    <button
+                      type="button"
+                      onClick={() => onQuantity(l.key, l.quantity - 1)}
+                      aria-label={l.quantity <= 1 ? `Remove ${l.title}` : 'Decrease quantity'}
+                      className={`flex size-[30px] items-center justify-center ${l.quantity <= 1 ? 'text-[#e11d48]' : 'text-brand'}`}
+                    >
+                      {l.quantity <= 1 ? <Trash2 aria-hidden="true" className="size-[14px]" /> : <Minus aria-hidden="true" className="size-[14px]" />}
+                    </button>
+                    <span className="min-w-[24px] text-center text-[13.5px] font-bold text-heading">{l.quantity}</span>
+                    <button type="button" onClick={() => onQuantity(l.key, l.quantity + 1)} aria-label="Increase quantity" className="flex size-[30px] items-center justify-center text-brand">
+                      <Plus aria-hidden="true" className="size-[14px]" />
+                    </button>
+                  </span>
+                ) : (
+                  <span className="text-[12.5px] text-ink-muted">
+                    Qty {l.quantity} · {formatMoney(l.unitPrice)} each
+                  </span>
+                )}
+                <span className="text-[14.5px] font-bold text-heading">{formatMoney(l.lineTotal)}</span>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

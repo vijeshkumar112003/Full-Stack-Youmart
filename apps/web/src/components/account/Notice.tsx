@@ -7,29 +7,29 @@ interface NoticeProps {
 
 const TONES = {
   info: {
-    border: 'border-t-brand',
-    icon: <Info aria-hidden="true" className="size-[16px] text-brand" />,
+    box: 'bg-brand-popup-bg text-[#1e3a8a]',
+    icon: <Info aria-hidden="true" className="size-[17px] text-brand" />,
   },
   success: {
-    border: 'border-t-woo-success',
-    icon: <CheckCircle2 aria-hidden="true" className="size-[16px] text-woo-success" />,
+    box: 'bg-[#e8f8ee] text-[#14532d]',
+    icon: <CheckCircle2 aria-hidden="true" className="size-[17px] text-[#16a34a]" />,
   },
   error: {
-    border: 'border-t-woo-error',
-    icon: <XCircle aria-hidden="true" className="size-[16px] text-woo-error" />,
+    box: 'bg-[#fdf0f0] text-[#991b1b]',
+    icon: <XCircle aria-hidden="true" className="size-[17px] text-woo-error" />,
   },
 } as const;
 
-/** WooCommerce notice (live CSS): #f7f6f7, 3px coloured top border, icon at 1em/1.5em. */
+/** A message box in the app's style: a soft tinted card with an icon (info / success / error). */
 export function Notice({ tone, children }: NoticeProps) {
-  const { border, icon } = TONES[tone];
+  const { box, icon } = TONES[tone];
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`relative mb-[2em] border-t-[3px] bg-woo-noticeBg py-[1em] pl-[3.5em] pr-[2em] font-ui text-[16px] leading-[25.6px] text-woo-noticeText ${border}`}
+      className={`mb-[16px] flex items-start gap-[10px] rounded-[16px] px-[14px] py-[12px] font-ui text-[14.5px] leading-[1.55] ${box}`}
     >
-      <span className="absolute left-[1.5em] top-[1.25em]">{icon}</span>
-      {children}
+      <span className="mt-[2px] shrink-0">{icon}</span>
+      <div className="min-w-0 flex-1 [&_a]:font-semibold [&_a]:underline">{children}</div>
     </div>
   );
 }

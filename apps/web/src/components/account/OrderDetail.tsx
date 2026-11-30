@@ -271,10 +271,10 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
   return (
     <article aria-labelledby="order-title" className="font-ui">
       {/* Status hero */}
-      <div className={`mb-[20px] overflow-hidden rounded-[16px] border border-catalog-rule bg-gradient-to-r shadow-rail-card ${HERO_TONE[tone]}`}>
-        <div className="flex flex-wrap items-center justify-between gap-[16px] px-[22px] py-[18px]">
+      <div className={`mb-[16px] overflow-hidden rounded-[20px] border border-brand-popup-border bg-gradient-to-r shadow-rail-card lg:mb-[20px] lg:rounded-[24px] ${HERO_TONE[tone]}`}>
+        <div className="flex flex-wrap items-center justify-between gap-[14px] px-[16px] py-[16px] lg:gap-[16px] lg:px-[22px] lg:py-[20px]">
           <div className="flex items-center gap-[14px]">
-            <span className="flex size-[46px] items-center justify-center rounded-full bg-white shadow-rail-card ring-1 ring-black/5">
+            <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[16px] bg-white shadow-rail-card ring-1 ring-black/5 lg:size-[54px]">
               {cancelled ? (
                 <XCircle aria-hidden="true" className="size-[24px]" />
               ) : pending ? (
@@ -288,13 +288,13 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
               )}
             </span>
             <div>
-              <h1 id="order-title" className="text-[22px] font-semibold leading-[1.2]">
+              <h1 id="order-title" className="text-[20px] font-bold leading-[1.2] lg:text-[24px]">
                 {headline}
               </h1>
               <p className="mt-[2px] text-[14px] text-ink-body">{heroSub}</p>
             </div>
           </div>
-          <dl className="flex gap-[28px] text-[13px]">
+          <dl className="flex w-full flex-wrap gap-x-[22px] gap-y-[6px] rounded-[14px] bg-white/70 px-[12px] py-[8px] text-[13px] lg:w-auto lg:gap-x-[28px] lg:bg-transparent lg:p-0">
             <div>
               <dt className="text-ink-muted">Order</dt>
               <dd className="font-semibold text-heading">#{order.orderNumber}</dd>
@@ -310,7 +310,7 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
           </dl>
         </div>
         {pending ? (
-          <div className="flex flex-wrap items-center justify-between gap-[12px] border-t border-catalog-rule bg-white px-[22px] py-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-[12px] border-t border-brand-popup-border bg-white px-[16px] py-[12px] lg:px-[22px]">
             <p className="text-[14px] text-ink-body">
               Items are held for you. Unpaid orders are cancelled automatically after 30 minutes.
             </p>
@@ -353,7 +353,7 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                   !DISPATCHED.has(item.sellerStatus);
                 const rateSlug = item.sellerStatus === 'DELIVERED' ? card?.slug : undefined;
                 const image = (
-                  <span className="flex size-[84px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-catalog-rule bg-white">
+                  <span className="flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-brand-popup-border bg-white lg:size-[88px]">
                     {card?.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={card.image} alt="" className="size-full object-contain p-[6px]" />
@@ -363,7 +363,7 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                   </span>
                 );
                 return (
-                  <li key={item.orderItemId} className="flex gap-[16px] border-b border-catalog-rule px-[20px] py-[16px] last:border-0">
+                  <li key={item.orderItemId} className="flex gap-[12px] border-b border-catalog-rule px-[14px] py-[14px] last:border-0 lg:gap-[16px] lg:border-brand-popup-border lg:px-[22px] lg:py-[16px]">
                     {card?.slug ? (
                       <Link href={`/product/${card.slug}`} aria-hidden="true" tabIndex={-1}>
                         {image}
@@ -431,7 +431,7 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
           </Panel>
         </div>
 
-        <aside className="min-w-0">
+        <aside className="min-w-0 lg:sticky lg:top-[16px]">
           <Panel title="Price details">
             <dl className="space-y-[8px] text-[14px]">
               <div className="flex justify-between">
@@ -516,7 +516,7 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
           <Panel title="Need anything?">
             <div className="flex flex-col gap-[8px]">
               {order.status === 'CONFIRMED' ? (
-                <div className="rounded-[10px] border border-catalog-rule px-[12px] py-[8px] text-[14px]">
+                <div className="rounded-[14px] bg-[#f8faff] px-[12px] py-[10px] text-[14px] [&_a]:font-semibold [&_button]:font-semibold">
                   <InvoiceDownload orderId={order.orderId} />
                 </div>
               ) : null}

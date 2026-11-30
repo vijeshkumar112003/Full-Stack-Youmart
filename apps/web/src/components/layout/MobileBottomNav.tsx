@@ -93,7 +93,8 @@ export function MobileBottomNav() {
   const pathname = usePathname() ?? '/';
   const cartCount = useCartCount();
   // Product pages have the app's Add to Cart / Buy Now bar here instead of the tabs.
-  if (pathname.startsWith('/product/')) return null;
+  // Checkout has the app's pay bar there instead.
+  if (pathname.startsWith('/product/') || pathname === '/checkout') return null;
 
   return (
     <nav

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PackageSearch, Search, SlidersHorizontal } from 'lucide-react';
 import { CategoryBar } from '@/components/category/CategoryBar';
 import { InfiniteProductGrid } from '@/components/listing/InfiniteProductGrid';
 import { PhoneFilterSheet } from '@/components/search/PhoneFilterSheet';
@@ -68,9 +69,21 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     <>
       <CategoryBar mains={categoryBarMains()} />
       <div className="mx-auto max-w-[1440px] px-[10px] py-[20px] lg:mb-[64px] lg:mt-[28px] lg:px-[20px]">
-        <h1 className="mb-[16px] font-ui text-[20px] font-semibold leading-[1.3] text-heading lg:text-[24px]">
-          {q ? <>Search results for &ldquo;{q}&rdquo;</> : 'Search'}
-        </h1>
+        <div className="mb-[14px] flex items-center gap-[14px] lg:mb-[18px] lg:rounded-[24px] lg:border lg:border-brand-popup-border lg:bg-[linear-gradient(115deg,#ffffff_45%,#eaf1ff_100%)] lg:px-[24px] lg:py-[18px] lg:shadow-rail-card">
+          <span className="hidden size-[52px] shrink-0 items-center justify-center rounded-[16px] bg-[linear-gradient(140deg,#0142aa,#3b82f6)] text-white shadow-[0_10px_20px_rgba(1,66,170,0.28)] lg:flex">
+            <Search aria-hidden="true" className="size-[24px]" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-ui text-[20px] font-bold leading-[1.3] text-heading lg:text-[24px]">
+              {q ? <>Results for &ldquo;{q}&rdquo;</> : 'Search'}
+            </h1>
+            {q && products.length > 0 ? (
+              <p className="font-ui text-[13.5px] text-ink-muted lg:text-[14.5px]">
+                {total.toLocaleString('en-IN')} product{total === 1 ? '' : 's'} found
+              </p>
+            ) : null}
+          </div>
+        </div>
         {q && (products.length > 0 || filtered) ? (
           <div className="lg:grid lg:grid-cols-[270px_1fr] lg:items-start lg:gap-[22px]">
             <div className="lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
@@ -91,26 +104,35 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   priorityCount={4}
                 />
               ) : (
-                <p className="my-[30px] rounded-[12px] border border-dashed border-catalog-rule bg-white p-[24px] text-center font-ui text-[15px] text-ink-body">
-                  No products match these filters. Try removing one.
-                </p>
+                <div className="my-[20px] flex flex-col items-center gap-[8px] rounded-[20px] border border-brand-popup-border bg-white px-[20px] py-[40px] text-center font-ui shadow-rail-card">
+                  <span className="flex size-[60px] items-center justify-center rounded-full bg-brand-popup-bg text-brand">
+                    <SlidersHorizontal aria-hidden="true" className="size-[26px]" />
+                  </span>
+                  <p className="text-[17px] font-bold text-heading">No products match these filters</p>
+                  <p className="text-[14px] text-ink-muted">Try removing a filter or two.</p>
+                </div>
               )}
             </div>
           </div>
         ) : (
-          <p className="my-[30px] font-ui text-[16px] text-ink-body">
+          <div className="my-[10px] flex flex-col items-center gap-[8px] rounded-[24px] border border-brand-popup-border bg-white px-[20px] py-[44px] text-center font-ui shadow-rail-card">
+            <span className="flex size-[72px] items-center justify-center rounded-full bg-brand-popup-bg text-brand">
+              <PackageSearch aria-hidden="true" className="size-[32px]" />
+            </span>
             {q ? (
               <>
-                No products were found for &ldquo;{q}&rdquo;.{' '}
-                <a href="/youfind" className="font-semibold text-brand hover:underline">
+                <p className="mt-[4px] text-[18px] font-bold text-heading">No products found for &ldquo;{q}&rdquo;</p>
+                <p className="max-w-[420px] text-[14px] text-ink-muted">
+                  Check the spelling or try a shorter word. Can&rsquo;t find it? YouFind Bot can request it for you.
+                </p>
+                <a href="/youfind" className="mt-[8px] rounded-[14px] bg-brand px-[22px] py-[12px] text-[15px] font-bold text-white hover:bg-[#013a96]">
                   Ask YouFind Bot
-                </a>{' '}
-                - it can request a restock for you.
+                </a>
               </>
             ) : (
-              'Type a product or brand name in the search bar above.'
+              <p className="mt-[4px] text-[16px] font-semibold text-heading">Type a product or brand name in the search bar above.</p>
             )}
-          </p>
+          </div>
         )}
       </div>
     </>

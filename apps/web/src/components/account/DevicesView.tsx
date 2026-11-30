@@ -113,6 +113,7 @@ export function DevicesView() {
     <>
       <PageHeader
         title="Signed-in devices"
+        icon={MonitorSmartphone}
         subtitle="Phones and browsers signed in to your YouMart account. Sign out any you don’t recognise."
         actions={
           others.length > 0 ? (

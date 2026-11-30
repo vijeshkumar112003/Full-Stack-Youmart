@@ -1,7 +1,24 @@
 'use client';
 
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { MapPinned } from 'lucide-react';
+import {
+  AlertCircle,
+  Bookmark,
+  Briefcase,
+  Building2,
+  ChevronRight,
+  Flag,
+  Globe2,
+  Hash,
+  House,
+  Loader2,
+  Map as MapIcon,
+  MapPin,
+  MapPinned,
+  Phone,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { MapPicker } from './MapPicker';
 import {
   ADDRESS_TYPES,
@@ -13,20 +30,11 @@ import {
   type AddressFormValues,
   type AddressInput,
 } from '@youmart/shared-client';
-import { Notice } from './Notice';
 import { useSession } from '@/lib/session';
-import {
-  FIELD_ERROR,
-  FORM_BUTTON,
-  FORM_INPUT,
-  FORM_LABEL,
-  FORM_REQUIRED,
-  FORM_ROW,
-  TEXT_LINK,
-} from './formStyles';
 
 interface AddressFormProps {
   initial: AddressFormValues;
+  /** Shown as the form's heading; leave empty when the page already shows one. */
   title: string;
   /** Saves through address-service; a rejection is shown above the form. */
   onSave: (input: AddressInput) => Promise<void>;
@@ -35,8 +43,29 @@ interface AddressFormProps {
 
 type TextKey = 'fullName' | 'phone' | 'line1' | 'line2' | 'landmark' | 'city' | 'pincode';
 
-// Fields map 1:1 onto the address-service body (POST/PATCH /api/addresses); labels follow
-// WooCommerce's India address form wording.
+const TYPE_ICON: Record<string, LucideIcon> = { HOME: House, WORK: Briefcase, OTHER: MapPin };
+
+const INPUT =
+  'h-[50px] w-full rounded-[14px] border bg-white pl-[42px] pr-[14px] font-ui text-[15px] text-ink-input transition-[border-color,box-shadow] placeholder:text-ink-placeholder focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
+
+function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <section className="rounded-[20px] border border-brand-popup-border bg-white p-[16px] font-ui shadow-rail-card lg:rounded-[24px] lg:p-[20px]">
+      <h3 className="mb-[14px] flex items-center gap-[10px] text-[15.5px] font-bold text-heading">
+        <span className="flex size-[32px] items-center justify-center rounded-[10px] bg-brand-popup-bg text-brand">
+          <Icon aria-hidden="true" className="size-[17px]" />
+        </span>
+        {title}
+      </h3>
+      <div className="grid gap-[14px]">{children}</div>
+    </section>
+  );
+}
+
+// The app's address screen (apps/mobile/src/app/addresses/form.tsx): a map tip (or the pinned
+// spot), then Contact details, Address and "Save address as" cards with icon inputs, type chips
+// and a default switch. Fields map 1:1 onto the address-service body (POST/PATCH /api/addresses);
+// like the app, "House / Flat" is line2 and "Street, Area" is line1.
 export function AddressForm({ initial, title, onSave, onCancel }: AddressFormProps) {
   const id = useId();
   const [values, setValues] = useState(initial);
@@ -82,74 +111,61 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
     }
   };
 
-  const describedBy = (key: keyof AddressFormValues) =>
-    errors[key] ? `${id}-${key}-error` : undefined;
+  const describedBy = (key: keyof AddressFormValues) => (errors[key] ? `${id}-${key}-error` : undefined);
   const error = (key: keyof AddressFormValues) =>
-    errors[key] && (
-      <span id={`${id}-${key}-error`} className={FIELD_ERROR}>
-        {errors[key]}
+    errors[key] ? (
+      <span id={`${id}-${key}-error`} className="mt-[5px] flex items-center gap-[5px] text-[12.5px] font-semibold text-woo-error">
+        <AlertCircle aria-hidden="true" className="size-[13px]" /> {errors[key]}
       </span>
-    );
+    ) : null;
 
-  const text = (
+  const field = (
     key: TextKey,
     label: string,
-    options: {
-      required?: boolean;
-      placeholder?: string;
-      autoComplete?: string;
-      inputMode?: 'numeric' | 'tel';
-      type?: string;
-      className?: string;
-    } = {},
+    Icon: LucideIcon,
+    options: { optional?: boolean; placeholder?: string; autoComplete?: string; inputMode?: 'numeric' | 'tel'; type?: string; maxLength?: number } = {},
   ) => (
-    <p className={`${FORM_ROW} ${options.className ?? ''}`}>
-      <label htmlFor={`${id}-${key}`} className={FORM_LABEL}>
-        {label}{' '}
-        {options.required ? (
-          <span className={FORM_REQUIRED}>*</span>
-        ) : (
-          <span className="font-normal">(optional)</span>
-        )}
+    <div>
+      <label htmlFor={`${id}-${key}`} className="mb-[6px] block text-[13px] font-semibold text-ink-muted">
+        {label}
+        {options.optional ? <span className="font-normal"> (optional)</span> : null}
       </label>
-      <input
-        id={`${id}-${key}`}
-        type={options.type ?? 'text'}
-        value={values[key]}
-        onChange={(event) => set(key, event.target.value)}
-        placeholder={options.placeholder}
-        autoComplete={options.autoComplete}
-        inputMode={options.inputMode}
-        aria-invalid={Boolean(errors[key])}
-        aria-describedby={describedBy(key)}
-        className={FORM_INPUT}
-      />
+      <div className="relative">
+        <Icon aria-hidden="true" className={`pointer-events-none absolute left-[14px] top-1/2 size-[18px] -translate-y-1/2 ${errors[key] ? 'text-woo-error' : 'text-brand'}`} />
+        <input
+          id={`${id}-${key}`}
+          type={options.type ?? 'text'}
+          value={values[key]}
+          onChange={(event) => set(key, event.target.value)}
+          placeholder={options.placeholder}
+          autoComplete={options.autoComplete}
+          inputMode={options.inputMode}
+          maxLength={options.maxLength}
+          aria-invalid={Boolean(errors[key])}
+          aria-describedby={describedBy(key)}
+          className={`${INPUT} ${errors[key] ? 'border-woo-error' : 'border-brand-popup-border'}`}
+        />
+      </div>
       {error(key)}
-    </p>
+    </div>
   );
 
   const errorCount = Object.keys(errors).length;
+  const placeLine = [values.city, values.state, values.pincode].filter(Boolean).join(', ');
 
   return (
-    <form onSubmit={(event) => void onSubmit(event)} noValidate aria-labelledby={`${id}-title`}>
-      <h2
-        id={`${id}-title`}
-        className="mb-[16px] font-ui text-[20px] font-semibold leading-[26px] text-heading"
-      >
-        {title}
-      </h2>
-      <div className="mb-[16px] flex flex-wrap items-center justify-between gap-[12px] rounded-[12px] border border-dashed border-brand/40 bg-[#f5f8fe] px-[14px] py-[12px] font-ui">
-        <span className="text-[14px] text-ink-body">
-          {pinned ? 'Address filled from the map - check the house number and street.' : 'Save time: pin your location on the map and we’ll fill in the address.'}
-        </span>
-        <button
-          type="button"
-          onClick={() => setMapOpen(true)}
-          className="inline-flex h-[38px] items-center gap-[8px] rounded-[10px] bg-brand px-[14px] text-[14px] font-semibold text-white hover:shadow-brand-button"
-        >
-          <MapPinned aria-hidden="true" className="size-[16px]" /> {pinned ? 'Pin again' : 'Pin on map'}
-        </button>
-      </div>
+    <form
+      onSubmit={(event) => void onSubmit(event)}
+      noValidate
+      {...(title ? { 'aria-labelledby': `${id}-title` } : { 'aria-label': 'Address' })}
+      className="font-ui"
+    >
+      {title ? (
+        <h2 id={`${id}-title`} className="mb-[14px] text-[20px] font-bold leading-[26px] text-heading">
+          {title}
+        </h2>
+      ) : null}
+
       <MapPicker
         open={mapOpen}
         onClose={() => setMapOpen(false)}
@@ -166,128 +182,146 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
           setMapOpen(false);
         }}
       />
-      {failure && <Notice tone="error">{failure}</Notice>}
-      {errorCount > 0 && (
-        <Notice tone="error">
-          Please correct{' '}
-          {errorCount === 1 ? 'the highlighted field' : `the ${errorCount} highlighted fields`}.
-        </Notice>
-      )}
 
-      <div className="grid gap-x-[20px] md:grid-cols-2">
-        {text('fullName', 'Full name', {
-          required: true,
-          autoComplete: 'name',
-          className: 'md:col-span-2',
-        })}
-        {text('phone', 'Phone', {
-          required: true,
-          type: 'tel',
-          inputMode: 'tel',
-          autoComplete: 'tel-national',
-          placeholder: '10-digit mobile number',
-        })}
-        <fieldset className={FORM_ROW}>
-          <legend className={FORM_LABEL}>Address type</legend>
-          <div className="flex h-[41.7px] items-center gap-[20px] lg:h-[45.8px]">
-            {ADDRESS_TYPES.map((type) => (
-              <label
-                key={type.value}
-                className="flex items-center gap-[6px] font-ui text-[15px] text-ink-body"
-              >
-                <input
-                  type="radio"
-                  name={`${id}-type`}
-                  value={type.value}
-                  checked={values.addressType === type.value}
-                  onChange={() => set('addressType', type.value)}
-                  className="size-[16px] accent-brand"
-                />
-                {type.label}
-              </label>
-            ))}
+      {failure || errorCount > 0 ? (
+        <div role="alert" className="mb-[14px] flex items-start gap-[10px] rounded-[16px] border border-[#f5c2c2] bg-[#fdf0f0] px-[14px] py-[11px] text-[14px] text-[#991b1b]">
+          <AlertCircle aria-hidden="true" className="mt-[2px] size-[16px] shrink-0" />
+          <span>
+            {failure ??
+              `Please correct ${errorCount === 1 ? 'the highlighted field' : `the ${errorCount} highlighted fields`}.`}
+          </span>
+        </div>
+      ) : null}
+
+      <div className="grid gap-[14px] lg:grid-cols-2 lg:items-start lg:gap-[18px]">
+        <div className="grid gap-[14px] lg:gap-[18px]">
+          {pinned ? (
+            <div className="flex items-center gap-[12px] rounded-[20px] bg-[linear-gradient(135deg,#0142aa,#3b82f6)] p-[14px] text-white">
+              <span className="flex size-[42px] shrink-0 items-center justify-center rounded-full bg-white/20">
+                <MapPin aria-hidden="true" className="size-[20px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11.5px] font-bold uppercase tracking-[0.08em] text-white/75">Pinned location</span>
+                <span className="block truncate text-[15px] font-bold">{values.line1 || 'Selected spot'}</span>
+                {placeLine ? <span className="block truncate text-[12.5px] text-white/80">{placeLine}</span> : null}
+              </span>
+              <button type="button" onClick={() => setMapOpen(true)} className="rounded-full bg-white px-[12px] py-[6px] text-[13px] font-bold text-brand">
+                Change
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMapOpen(true)}
+              className="flex w-full items-center gap-[10px] rounded-[16px] border border-dashed border-brand/40 bg-brand-popup-bg px-[14px] py-[13px] text-left text-[14px] font-semibold text-brand transition-colors hover:border-brand"
+            >
+              <MapPinned aria-hidden="true" className="size-[19px] shrink-0" />
+              <span className="flex-1">Prefer the map? Drop a pin on your location</span>
+              <ChevronRight aria-hidden="true" className="size-[17px]" />
+            </button>
+          )}
+
+          <Section title="Contact details" icon={UserRound}>
+            {field('fullName', 'Full name', UserRound, { autoComplete: 'name', maxLength: 100 })}
+            {field('phone', 'Phone number', Phone, { type: 'tel', inputMode: 'tel', autoComplete: 'tel-national', placeholder: '10-digit mobile number' })}
+          </Section>
+
+          <Section title="Save address as" icon={Bookmark}>
+            <div role="radiogroup" aria-label="Address type" className="flex flex-wrap gap-[8px]">
+              {ADDRESS_TYPES.map((type) => {
+                const on = values.addressType === type.value;
+                const Icon = TYPE_ICON[type.value] ?? MapPin;
+                return (
+                  <button
+                    key={type.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => set('addressType', type.value)}
+                    className={`inline-flex h-[40px] items-center gap-[7px] rounded-full px-[16px] text-[14px] font-bold transition-colors ${
+                      on ? 'bg-brand text-white shadow-[0_6px_12px_rgba(1,66,170,0.25)]' : 'bg-white text-brand ring-1 ring-brand-popup-border hover:ring-brand'
+                    }`}
+                  >
+                    <Icon aria-hidden="true" className="size-[16px]" /> {type.label}
+                  </button>
+                );
+              })}
+            </div>
+            <label className="flex cursor-pointer items-center gap-[12px] rounded-[16px] bg-[#f8faff] px-[14px] py-[12px]">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-bold text-heading">Make this my default address</span>
+                <span className="block text-[12.5px] text-ink-muted">Used for deliveries and checkout</span>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={values.isDefault}
+                onChange={(event) => set('isDefault', event.target.checked)}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="relative h-[26px] w-[46px] shrink-0 rounded-full bg-[#cbd5e1] transition-colors after:absolute after:left-[3px] after:top-[3px] after:size-[20px] after:rounded-full after:bg-white after:shadow after:transition-[left] peer-checked:bg-brand peer-checked:after:left-[23px] peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2"
+              />
+            </label>
+          </Section>
+        </div>
+
+        <Section title="Address" icon={House}>
+          {field('line2', 'House / Flat no., Building', Building2, { optional: true, autoComplete: 'address-line2' })}
+          {field('line1', 'Street, Area', MapIcon, { autoComplete: 'address-line1' })}
+          {field('landmark', 'Landmark', Flag, { optional: true, placeholder: 'e.g. Near the bus stand' })}
+          <div className="grid grid-cols-[minmax(0,1fr)_130px] gap-[10px]">
+            {field('city', 'City', MapPin, { autoComplete: 'address-level2' })}
+            {field('pincode', 'PIN code', Hash, { inputMode: 'numeric', autoComplete: 'postal-code', maxLength: 6 })}
           </div>
-        </fieldset>
-        {text('line1', 'Street address', {
-          required: true,
-          autoComplete: 'address-line1',
-          placeholder: 'House number and street name',
-          className: 'md:col-span-2',
-        })}
-        {text('line2', 'Apartment, suite, unit, etc.', {
-          autoComplete: 'address-line2',
-          placeholder: 'Apartment, suite, unit, etc.',
-          className: 'md:col-span-2',
-        })}
-        {text('landmark', 'Landmark', {
-          placeholder: 'Nearby landmark',
-          className: 'md:col-span-2',
-        })}
-        {text('city', 'Town / City', { required: true, autoComplete: 'address-level2' })}
-        <p className={FORM_ROW}>
-          <label htmlFor={`${id}-state`} className={FORM_LABEL}>
-            State <span className={FORM_REQUIRED}>*</span>
-          </label>
-          <select
-            id={`${id}-state`}
-            value={values.state}
-            onChange={(event) => set('state', event.target.value)}
-            autoComplete="address-level1"
-            aria-invalid={Boolean(errors.state)}
-            aria-describedby={describedBy('state')}
-            className={FORM_INPUT}
-          >
-            <option value="">Select an option&hellip;</option>
-            {INDIAN_STATES.map((state) => (
-              <option key={state} value={state}>
-                {state}
-              </option>
-            ))}
-          </select>
-          {error('state')}
-        </p>
-        {text('pincode', 'PIN Code', {
-          required: true,
-          inputMode: 'numeric',
-          autoComplete: 'postal-code',
-        })}
-        <p className={FORM_ROW}>
-          <label htmlFor={`${id}-country`} className={FORM_LABEL}>
-            Country / Region <span className={FORM_REQUIRED}>*</span>
-          </label>
-          {/* India-only at launch (address-service default). */}
-          <select
-            id={`${id}-country`}
-            value={values.country}
-            onChange={(event) => set('country', event.target.value)}
-            autoComplete="country-name"
-            className={FORM_INPUT}
-          >
-            <option value="India">India</option>
-          </select>
-        </p>
+          <div>
+            <label htmlFor={`${id}-state`} className="mb-[6px] block text-[13px] font-semibold text-ink-muted">
+              State
+            </label>
+            <div className="relative">
+              <Globe2 aria-hidden="true" className={`pointer-events-none absolute left-[14px] top-1/2 size-[18px] -translate-y-1/2 ${errors.state ? 'text-woo-error' : 'text-brand'}`} />
+              <select
+                id={`${id}-state`}
+                value={values.state}
+                onChange={(event) => set('state', event.target.value)}
+                autoComplete="address-level1"
+                aria-invalid={Boolean(errors.state)}
+                aria-describedby={describedBy('state')}
+                className={`${INPUT} appearance-none ${errors.state ? 'border-woo-error' : 'border-brand-popup-border'} ${values.state ? '' : 'text-ink-placeholder'}`}
+              >
+                <option value="">Select your state</option>
+                {INDIAN_STATES.map((state) => (
+                  <option key={state} value={state}>
+                    {state}
+                  </option>
+                ))}
+              </select>
+              <ChevronRight aria-hidden="true" className="pointer-events-none absolute right-[14px] top-1/2 size-[16px] -translate-y-1/2 rotate-90 text-ink-muted" />
+            </div>
+            {error('state')}
+          </div>
+          {/* India-only at launch: the country stays "India" (address-service default). */}
+        </Section>
       </div>
 
-      <p className={FORM_ROW}>
-        <label className="flex items-center gap-[8px] font-ui text-[15px] font-bold text-ink-body">
-          <input
-            type="checkbox"
-            checked={values.isDefault}
-            onChange={(event) => set('isDefault', event.target.checked)}
-            className="size-[16px] accent-brand"
-          />
-          Set as my default address
-        </label>
-      </p>
-
-      <p className="mx-[3px] flex flex-wrap items-center gap-[20px]">
-        <button type="submit" disabled={saving} className={FORM_BUTTON}>
-          {saving ? 'Saving…' : 'Save address'}
-        </button>
-        <button type="button" onClick={onCancel} className={`font-ui text-[16px] ${TEXT_LINK}`}>
+      <div className="mt-[16px] flex gap-[10px] lg:mt-[20px] lg:justify-end">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="h-[52px] flex-1 rounded-[16px] bg-white text-[15px] font-bold text-heading ring-1 ring-brand-popup-border transition-colors hover:ring-brand lg:w-[160px] lg:flex-none"
+        >
           Cancel
         </button>
-      </p>
+        <button
+          type="submit"
+          disabled={saving}
+          className="flex h-[52px] flex-[2] items-center justify-center gap-[8px] rounded-[16px] bg-brand text-[16px] font-bold text-white shadow-[0_10px_18px_rgba(1,66,170,0.3)] transition-colors hover:bg-[#013a96] disabled:cursor-wait disabled:opacity-70 lg:w-[240px] lg:flex-none"
+        >
+          {saving ? <Loader2 aria-hidden="true" className="size-[18px] animate-spin" /> : null}
+          {saving ? 'Saving…' : 'Save address'}
+        </button>
+      </div>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { MessageCircle, MessageSquareText } from 'lucide-react';
 import {
   NOTIFY_CHANNELS,
   formatMoney,
@@ -104,27 +105,38 @@ export function OrderNotifyForm({ orderNumber }: { orderNumber?: string }) {
         <>
           <fieldset className={FORM_ROW}>
             <legend className={FORM_LABEL}>Send me delivery updates on</legend>
-            <div className="flex flex-wrap gap-x-[20px] gap-y-[8px]">
-              {NOTIFY_CHANNELS.map((channel) => (
-                <label
-                  key={channel.key}
-                  className="flex items-center gap-[6px] font-ui text-[15px] text-ink-body"
-                >
-                  <input
-                    type="checkbox"
-                    checked={channels[channel.key]}
-                    onChange={(e) =>
-                      setChannels((c) => (c ? { ...c, [channel.key]: e.target.checked } : c))
-                    }
-                    className="size-[16px] accent-brand"
-                  />
-                  {channel.label}
-                </label>
-              ))}
+            <div className="grid gap-[10px] sm:grid-cols-2">
+              {NOTIFY_CHANNELS.map((channel) => {
+                const Icon = channel.key === 'whatsapp' ? MessageCircle : MessageSquareText;
+                return (
+                  <label
+                    key={channel.key}
+                    className="flex cursor-pointer items-center gap-[12px] rounded-[16px] bg-[#f8faff] px-[14px] py-[12px] font-ui ring-1 ring-brand-popup-border has-[:checked]:bg-brand-popup-bg has-[:checked]:ring-brand"
+                  >
+                    <span className={`flex size-[38px] shrink-0 items-center justify-center rounded-full ${channel.key === 'whatsapp' ? 'bg-[#e9f8ef] text-[#16a34a]' : 'bg-white text-brand'}`}>
+                      <Icon aria-hidden="true" className="size-[18px]" />
+                    </span>
+                    <span className="flex-1 text-[15px] font-bold text-heading">{channel.label}</span>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={channels[channel.key]}
+                      onChange={(e) =>
+                        setChannels((c) => (c ? { ...c, [channel.key]: e.target.checked } : c))
+                      }
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="relative h-[26px] w-[46px] shrink-0 rounded-full bg-[#cbd5e1] transition-colors after:absolute after:left-[3px] after:top-[3px] after:size-[20px] after:rounded-full after:bg-white after:shadow after:transition-[left] peer-checked:bg-brand peer-checked:after:left-[23px] peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
+                    />
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
           <p className="m-[3px]">
-            <button type="submit" disabled={pending} className={FORM_BUTTON}>
+            <button type="submit" disabled={pending} className={`${FORM_BUTTON} w-full sm:w-auto`}>
               {pending ? 'Saving\u2026' : 'Save preferences'}
             </button>
           </p>

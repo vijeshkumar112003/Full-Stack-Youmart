@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { Bell, Package } from 'lucide-react';
 import { ROUTES, loginHref } from '@youmart/shared-client';
 import { SignedInOnly } from '@/components/account/SignedInOnly';
-import { BODY_TEXT, TEXT_LINK } from '@/components/account/formStyles';
+import { InfoCard, InfoShell, SignInCard } from '@/components/info/InfoShell';
 import { OrderNotifyForm } from '@/components/info/OrderNotifyForm';
 
-export const metadata: Metadata = { title: 'Order notifications - You Mart' };
+export const metadata: Metadata = { title: 'Delivery updates - You Mart' };
 
-// Live: a login-only reminders page titled "notify" whose logged-out copy reads "Please to view
-// your reminders." (missing link text). Same structure; the sentence is completed (flagged).
+// Per-order delivery updates (WhatsApp / SMS) for the signed-in customer's own orders.
 export default function OrderNotifyPage({
   searchParams,
 }: {
@@ -16,25 +15,12 @@ export default function OrderNotifyPage({
 }) {
   const orderNumber = typeof searchParams.order === 'string' ? searchParams.order : undefined;
   return (
-    <div className="px-[10px] py-[10px] lg:mb-[64px] lg:mt-[64px]">
-      <div className="mx-auto my-[20px] max-w-[500px]">
-        <h1 className="mb-[16px] font-ui text-[20px] font-semibold capitalize leading-[1.3] text-heading lg:text-[25px]">
-          Notify
-        </h1>
-        <SignedInOnly
-          fallback={
-            <p className={BODY_TEXT}>
-              Please{' '}
-              <Link href={loginHref(ROUTES.orderNotifications)} className={TEXT_LINK}>
-                log in
-              </Link>{' '}
-              to view your reminders.
-            </p>
-          }
-        >
+    <InfoShell title="Delivery updates" icon={Bell} subtitle="Choose how we tell you about an order - packed, shipped and delivered.">
+      <SignedInOnly fallback={<SignInCard href={loginHref(ROUTES.orderNotifications)} text="Log in to choose delivery updates for your orders." />}>
+        <InfoCard title="Updates for an order" icon={Package}>
           <OrderNotifyForm orderNumber={orderNumber} />
-        </SignedInOnly>
-      </div>
-    </div>
+        </InfoCard>
+      </SignedInOnly>
+    </InfoShell>
   );
 }

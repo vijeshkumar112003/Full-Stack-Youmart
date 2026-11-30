@@ -136,9 +136,10 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
   );
 }
 
-const BOX = 'rounded-[10px] border border-catalog-rule p-[20px] md:p-[26.72px]';
-const BOX_TITLE = 'font-sans text-[21.44px] font-medium leading-[1.4] text-ink-body';
-const COPY = 'mt-[8px] font-ui text-[16px] leading-[25.6px] text-ink-body';
+const BOX = 'rounded-[20px] border border-brand-popup-border bg-white p-[16px] shadow-rail-card md:p-[22px] lg:rounded-[24px]';
+const BOX_TITLE = 'font-ui text-[18px] font-bold leading-[1.3] text-heading';
+const COPY = 'mt-[6px] font-ui text-[14.5px] leading-[1.55] text-ink-body';
+const RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
 /**
  * "Add a review": signed-in customers who bought the product (POST .../reviews checks the purchase
@@ -177,13 +178,13 @@ export function ReviewForm({
     return (
       <div className={BOX}>
         <h3 className={BOX_TITLE}>Add a review</h3>
-        <p className={COPY}>
-          Please{' '}
-          <Link href={loginHref(productHref(slug))} className="text-brand hover:underline">
-            log in
-          </Link>{' '}
-          to review this product. Only customers who have bought it can leave a review.
-        </p>
+        <p className={COPY}>Only customers who have bought this product can leave a review.</p>
+        <Link
+          href={loginHref(productHref(slug))}
+          className="mt-[12px] inline-flex h-[44px] items-center rounded-[14px] bg-brand px-[22px] font-ui text-[14.5px] font-bold text-white hover:bg-[#013a96]"
+        >
+          Log in to review
+        </Link>
       </div>
     );
   }
@@ -280,27 +281,22 @@ function ReviewEditor({
   };
 
   const field =
-    'w-full border border-catalog-rule bg-white p-[12px] font-ui text-[16px] leading-[18.4px] text-ink-input focus:outline-none focus-visible:ring-2 focus-visible:ring-brand';
-  const bigLabel = 'pr-[9.6px] font-sans text-[19.2px] font-medium leading-[25.6px] text-ink-body';
-  const error = 'mt-[4px] block font-ui text-[13px] leading-[1.4] text-woo-error';
+    'w-full rounded-[14px] border border-brand-popup-border bg-white px-[14px] py-[12px] font-ui text-[15px] text-ink-input placeholder:text-ink-placeholder focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
+  const label = 'mb-[6px] block font-ui text-[13.5px] font-semibold text-ink-muted';
+  const error = 'mt-[5px] block font-ui text-[12.5px] font-semibold text-woo-error';
 
   return (
     <div className={BOX}>
-      <h3 className={BOX_TITLE}>{existing ? 'Edit your review' : 'Add a review'}</h3>
-      <form
-        onSubmit={onSubmit}
-        noValidate
-        className="font-ui text-[16px] leading-[25.6px] text-ink-body"
-      >
-        <p className="mb-[6px] mt-[2px]">Required fields are marked *</p>
-        <div className="mb-[6px]">
+      <h3 className={BOX_TITLE}>{existing ? 'Edit your review' : 'Rate this product'}</h3>
+      <p className="mt-[2px] font-ui text-[13.5px] text-ink-muted">Share what you liked - it helps other shoppers choose.</p>
+      <form onSubmit={onSubmit} noValidate className="mt-[14px] flex flex-col gap-[14px] font-ui text-ink-body">
+        <div className="rounded-[16px] bg-[#f8faff] px-[14px] py-[12px]">
           <div
             role="radiogroup"
             aria-label={`Your rating for ${title}`}
             aria-describedby={errors.rating ? `${id}-rating-error` : undefined}
-            className="flex flex-wrap items-center"
+            className="flex items-center gap-[4px]"
           >
-            <span className={bigLabel}>Your rating *</span>
             {[1, 2, 3, 4, 5].map((value) => (
               <button
                 key={value}
@@ -309,13 +305,16 @@ function ReviewEditor({
                 aria-checked={rating === value}
                 aria-label={`${value} of 5 stars`}
                 onClick={() => setRating(value)}
-                className={`px-[2px] text-[24px] leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                  value <= rating ? 'text-catalog-starFill' : 'text-[#cccccc]'
+                className={`text-[36px] leading-none transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  value <= rating ? 'text-[#f59e0b]' : 'text-[#d6dbe4]'
                 }`}
               >
                 &#9733;
               </button>
             ))}
+            <span className={`ml-[10px] text-[15px] font-bold ${rating ? 'text-heading' : 'text-ink-muted'}`}>
+              {rating ? RATING_WORDS[rating] : 'Tap a star'}
+            </span>
           </div>
           {errors.rating && (
             <span id={`${id}-rating-error`} className={error}>
@@ -323,40 +322,41 @@ function ReviewEditor({
             </span>
           )}
         </div>
-        <p className="mb-[6px] mt-[2px]">
-          <label htmlFor={`${id}-title`} className={`block ${bigLabel}`}>
-            Title <span className="text-[16px] font-normal">(optional)</span>
+        <div>
+          <label htmlFor={`${id}-title`} className={label}>
+            Title <span className="font-normal">(optional)</span>
           </label>
           <input
             id={`${id}-title`}
             value={heading}
             maxLength={120}
+            placeholder="Sum it up in a few words"
             onChange={(e) => setHeading(e.target.value)}
-            className={`${field} h-[43.7px] rounded-[10px]`}
+            className={`${field} h-[48px]`}
           />
-        </p>
-        <p className="mb-[6px] mt-[2px]">
-          <label htmlFor={`${id}-comment`} className={`block ${bigLabel}`}>
-            Your review *
+        </div>
+        <div>
+          <label htmlFor={`${id}-comment`} className={label}>
+            Your review
           </label>
           <textarea
             id={`${id}-comment`}
             rows={4}
             maxLength={2000}
             value={body}
+            placeholder="What did you like or dislike? How did you use it?"
             onChange={(e) => setBody(e.target.value)}
             aria-invalid={Boolean(errors.body)}
             aria-describedby={errors.body ? `${id}-comment-error` : undefined}
-            className={`${field} min-h-[90px] rounded-[10px]`}
+            className={`${field} min-h-[110px] resize-y ${errors.body ? 'border-woo-error' : ''}`}
           />
-          {errors.body && (
-            <span id={`${id}-comment-error`} className={error}>
-              {errors.body}
-            </span>
-          )}
-        </p>
-        <p className="mb-[16px] mt-[2px] md:max-w-[50%]">
-          <label htmlFor={`${id}-author`} className="block">
+          <span className="mt-[4px] flex justify-between text-[12px] text-ink-muted">
+            <span>{errors.body ? <span id={`${id}-comment-error`} className="font-semibold text-woo-error">{errors.body}</span> : 'At least 10 characters'}</span>
+            <span>{body.length}/2000</span>
+          </span>
+        </div>
+        <div className="md:max-w-[50%]">
+          <label htmlFor={`${id}-author`} className={label}>
             Name shown with your review
           </label>
           <input
@@ -367,29 +367,29 @@ function ReviewEditor({
             onChange={(e) => setName(e.target.value)}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${id}-author-error` : undefined}
-            className={`${field} h-[43.7px]`}
+            className={`${field} h-[48px]`}
           />
           {errors.name && (
             <span id={`${id}-author-error`} className={error}>
               {errors.name}
             </span>
           )}
-        </p>
-        <p className="mb-[6px] mt-[16px]">
-          <button
-            type="submit"
-            disabled={pending}
-            className="h-[48px] rounded-[5px] bg-brand px-[34px] font-ui text-[14px] font-semibold uppercase leading-none text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
-          >
-            {pending ? 'Submitting\u2026' : existing ? 'Update review' : 'Submit'}
-          </button>
-        </p>
-        <p
-          role="status"
-          className={`text-[14px] ${status && !status.ok ? 'text-woo-error' : 'text-woo-success'}`}
+        </div>
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-[52px] w-full rounded-[16px] bg-brand font-ui text-[16px] font-bold text-white shadow-[0_8px_16px_rgba(1,66,170,0.25)] transition-colors hover:bg-[#013a96] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70 md:w-auto md:px-[40px]"
         >
-          {status?.text ?? ''}
-        </p>
+          {pending ? 'Submitting\u2026' : existing ? 'Update review' : 'Submit review'}
+        </button>
+        {status ? (
+          <p
+            role="status"
+            className={`rounded-[14px] px-[14px] py-[10px] text-[14px] font-semibold ${status.ok ? 'bg-[#e8f8ee] text-[#15803d]' : 'bg-[#fdf0f0] text-woo-error'}`}
+          >
+            {status.text}
+          </p>
+        ) : null}
       </form>
     </div>
   );

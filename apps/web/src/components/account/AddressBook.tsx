@@ -93,10 +93,10 @@ export function AddressBook() {
         icon={MapPin}
         subtitle="Where should we deliver? We use this at checkout."
       />
-      <div className="lg:rounded-[24px] lg:border lg:border-brand-popup-border lg:bg-white lg:p-[24px] lg:shadow-rail-card">
+      <div>
       <AddressForm
         key={view.id ?? 'new'}
-        title={editing ? 'Edit address' : 'Add a new address'}
+        title=""
         initial={
           editing
             ? addressToForm(editing)

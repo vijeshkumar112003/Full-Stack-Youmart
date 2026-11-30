@@ -11,7 +11,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/refund-policy\/?$/, 'Refund policy'],
   [/^\/terms\/?$/, 'Terms & conditions'],
   [/^\/privacy-policy\/?$/, 'Privacy policy'],
-  [/^\/order-notifications\/?$/, 'Notification settings'],
+  [/^\/order-notifications\/?$/, 'Delivery updates'],
   [/^\/cancel-order\/?$/, 'Cancel an order'],
   [/^\/offers\/?$/, 'Offers'],
   [/^\/checkout\/?$/, 'Checkout'],

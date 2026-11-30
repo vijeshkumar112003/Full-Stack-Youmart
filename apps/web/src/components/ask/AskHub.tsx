@@ -87,7 +87,7 @@ export function AskHub() {
         <button type="button" onClick={() => router.back()} aria-label="Back" className="relative flex size-[40px] items-center justify-center rounded-full bg-white/15 lg:hidden">
           <ChevronLeft aria-hidden="true" className="size-[22px]" />
         </button>
-        <div className="relative mx-auto max-w-[760px]">
+        <div className="relative mx-auto max-w-[760px] lg:max-w-[1040px]">
           <p className="mt-[16px] font-ui text-[12px] font-bold tracking-[2px] text-[#93c5fd]">ASK YOUMART</p>
           <h1 className="mt-[4px] font-ui text-[26px] font-bold leading-[32px]">Two ways to get answers</h1>
           <p className="mt-[6px] text-[14px] leading-[20px] text-white/80">
@@ -114,7 +114,7 @@ export function AskHub() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[760px] px-[16px]">
+      <div className="mx-auto max-w-[760px] px-[16px] lg:max-w-[1040px]">
         <p className="mt-[20px] flex items-center gap-[6px] font-ui text-[12px] font-bold tracking-[1.2px] text-[#6d28d9]">
           <Lock aria-hidden="true" className="size-[12px]" /> JUST YOU · AI ASSISTANT
         </p>

@@ -63,7 +63,7 @@ export function CouponBox({
 
   if (applied) {
     return (
-      <div className="mb-[16px] flex items-center gap-[10px] rounded-[10px] border border-woo-success bg-[#eefaf2] px-[14px] py-[10px] font-ui">
+      <div className="mb-[16px] flex items-center gap-[10px] rounded-[16px] bg-[#e8f8ee] px-[14px] py-[11px] font-ui ring-1 ring-[#86d3a3]">
         <Tag aria-hidden="true" className="size-[18px] text-woo-success" />
         <div className="min-w-0 flex-1">
           <p className="text-[14.5px] font-semibold text-heading">{applied.coupon.code} applied</p>
@@ -83,7 +83,7 @@ export function CouponBox({
   }
 
   return (
-    <div className="mb-[16px] rounded-[10px] border border-catalog-rule bg-white p-[12px] font-ui">
+    <div className="mb-[16px] rounded-[16px] bg-[#f8faff] p-[12px] font-ui ring-1 ring-brand-popup-border">
       <label
         htmlFor="coupon-code"
         className="mb-[6px] block text-[14px] font-semibold text-heading"
@@ -106,13 +106,13 @@ export function CouponBox({
           }}
           placeholder="Enter coupon code"
           disabled={disabled}
-          className="h-[38px] min-w-0 flex-1 rounded-[8px] border border-catalog-rule px-[10px] text-[14px] uppercase tracking-[0.06em] focus:border-brand focus:outline-none"
+          className="h-[44px] min-w-0 flex-1 rounded-[12px] border border-brand-popup-border bg-white px-[12px] text-[14px] uppercase tracking-[0.06em] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
         />
         <button
           type="button"
           onClick={() => void apply(code)}
           disabled={disabled || !code.trim() || busy !== null}
-          className="h-[38px] rounded-[8px] bg-brand px-[16px] text-[14px] font-semibold text-white disabled:opacity-50"
+          className="h-[44px] rounded-[12px] bg-brand px-[18px] text-[14px] font-bold text-white hover:bg-[#013a96] disabled:opacity-50"
         >
           {busy === code.trim() && code.trim() ? (
             <Loader2 aria-hidden="true" className="size-[16px] animate-spin" />
@@ -145,11 +145,11 @@ export function CouponBox({
               <li
                 key={o.code}
                 className={`rounded-[8px] border border-dashed p-[10px] ${
-                  o.applicable ? 'border-brand' : 'border-catalog-rule opacity-75'
+                  o.applicable ? 'border-brand' : 'border-brand-popup-border opacity-75'
                 }`}
               >
                 <div className="flex items-center justify-between gap-[8px]">
-                  <span className="rounded-[5px] bg-cart-headBg px-[8px] py-[2px] text-[12.5px] font-bold tracking-[0.06em] text-brand">
+                  <span className="rounded-[8px] border border-dashed border-brand bg-brand-popup-bg px-[8px] py-[2px] text-[12.5px] font-bold tracking-[0.06em] text-brand">
                     {o.code}
                   </span>
                   {o.applicable && (

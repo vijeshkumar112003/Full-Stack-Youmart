@@ -76,7 +76,7 @@ export function TrackOrderForm({ initialOrderNumber, aside }: { initialOrderNumb
       <form
         onSubmit={(event) => void onSubmit(event)}
         noValidate
-        className="mx-auto my-[20px] max-w-[560px] rounded-[18px] border border-catalog-rule bg-white p-[24px] shadow-rail-card lg:my-0 lg:w-full lg:rounded-[28px] lg:border-brand-popup-border lg:p-[30px] lg:shadow-[0_24px_60px_rgba(1,66,170,0.16)]"
+        className="mx-auto my-[16px] max-w-[560px] rounded-[20px] border border-brand-popup-border bg-white p-[18px] shadow-rail-card lg:my-0 lg:w-full lg:rounded-[28px] lg:border-brand-popup-border lg:p-[30px] lg:shadow-[0_24px_60px_rgba(1,66,170,0.16)]"
       >
         <p className="mb-[6px] hidden font-ui text-[22px] font-bold text-heading lg:block">Find your order</p>
         <p className={`${BODY_TEXT} mb-[25.6px]`}>
