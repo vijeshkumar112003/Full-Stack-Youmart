@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { categoryHref, listingQueryString, parseListingQuery } from '@youmart/shared-client';
 import Link from 'next/link';
@@ -12,6 +13,7 @@ import { RelatedCategories } from '@/components/listing/RelatedCategories';
 import { AppCategoryLayout } from '@/components/category/AppCategoryLayout';
 import { getCategoryListing, listMoreCategoryProducts, resolveCategoryPath } from '@/lib/catalog';
 import { categoryBarMains, categoryContext } from '@/lib/category-taxonomy';
+import { RAIL_COOKIE, railHint } from '@/lib/category-rail';
 
 interface CategoryPageProps {
   params: { slug: string[] };
@@ -36,6 +38,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const brands = categoryBrands(listing.filters);
   const context = categoryContext(path);
   const title = context?.trail[context.trail.length - 1]?.name ?? node.name;
+  // The sub-category section the shopper tapped last (a page can sit under two of them).
+  const hint = railHint(cookies().get(RAIL_COOKIE)?.value, context?.main ?? null);
 
   const here = context?.main.subcategories.flatMap((sub) => [sub, ...sub.children]).find((n) => n.match === 'catalog' && n.href === basePath);
   const heroImage = here?.image ?? context?.main.image.mobile ?? null;
@@ -57,6 +61,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           basePath={basePath}
           query={query}
           brands={brands}
+          railHint={hint}
           filterButton={<FilterSheet key={`m-${listingQueryString(query)}`} variant="pill" basePath={basePath} query={query} filters={listing.filters} />}
         >
           {listing.products.length > 0 ? (
@@ -78,7 +83,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       </div>
       {/* Desktop: the app's category screen laid out for a wide screen. */}
       <div className="mx-auto hidden max-w-[1440px] gap-[24px] px-[32px] pb-[8px] pt-[18px] lg:flex">
-        {context && <CategoryTaxonomySidebar main={context.main} currentHref={basePath} />}
+        {context && <CategoryTaxonomySidebar main={context.main} currentHref={basePath} railHint={hint} />}
         <div className="min-w-0 flex-1">
           <DeskCategoryHero
             trail={context?.trail ?? [{ name: node.name, href: basePath }]}

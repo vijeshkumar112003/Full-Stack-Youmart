@@ -1,6 +1,7 @@
-import Link from 'next/link';
 import { ChevronDown, LayoutGrid } from 'lucide-react';
 import type { TaxonomyMain, TaxonomyNode } from '@youmart/shared-client';
+import { currentSub } from '@/lib/category-rail';
+import { RailLink } from './RailLink';
 import { TileImage } from './TileImage';
 
 const ROW =
@@ -27,9 +28,21 @@ function Thumb({ src, on, small = false }: { src: string | null; on: boolean; sm
  * sub-category with its image; a sub with its own items expands (no JS: <details>) to its list.
  * The branch holding the current page starts open and the current page is highlighted.
  */
-export function CategoryTaxonomySidebar({ main, currentHref }: { main: TaxonomyMain; currentHref: string }) {
+export function CategoryTaxonomySidebar({
+  main,
+  currentHref,
+  railHint = null,
+}: {
+  main: TaxonomyMain;
+  currentHref: string;
+  /** The sub-category section the shopper last opened (lib/category-rail.ts). */
+  railHint?: string | null;
+}) {
   const isCurrent = (node: TaxonomyNode) => node.match === 'catalog' && node.href === currentHref;
   const allOn = currentHref === main.href;
+  // One open section: a page listed under two subs (Cookware and Crockery > Casseroles) opens
+  // and highlights only the one the shopper came through.
+  const open = allOn ? undefined : currentSub(main, currentHref, railHint);
 
   return (
     <aside
@@ -37,32 +50,33 @@ export function CategoryTaxonomySidebar({ main, currentHref }: { main: TaxonomyM
       className="sticky top-[16px] hidden max-h-[calc(100vh-32px)] w-[272px] shrink-0 self-start overflow-y-auto overscroll-contain rounded-[20px] border border-brand-popup-border bg-white p-[10px] shadow-rail-card [scrollbar-width:thin] lg:block"
     >
       <p className="px-[8px] pb-[8px] pt-[4px] font-ui text-[12px] font-bold uppercase tracking-[1px] text-ink-muted">Categories</p>
-      <Link href={main.href} aria-current={allOn ? 'page' : undefined} className={`${ROW} ${allOn ? ON : OFF}`}>
+      <RailLink href={main.href} mainSlug={main.slug} subSlug={null} aria-current={allOn ? 'page' : undefined} className={`${ROW} ${allOn ? ON : OFF}`}>
         {allOn ? <Bar /> : null}
         <span className={`flex size-[40px] shrink-0 items-center justify-center rounded-[10px] ${allOn ? 'bg-brand text-white' : 'bg-brand-popup-bg text-brand'}`}>
           <LayoutGrid aria-hidden="true" className="size-[18px]" />
         </span>
         <span className="min-w-0 flex-1 truncate">All {main.name}</span>
-      </Link>
+      </RailLink>
 
       <ul className="mt-[4px] space-y-[2px]">
         {main.subcategories.map((sub) => {
-          const current = isCurrent(sub);
+          const mine = open?.slug === sub.slug;
+          const current = mine && isCurrent(sub);
           const single = sub.children.length === 0 || (sub.children.length === 1 && sub.children[0]!.name === sub.name);
 
           if (single) {
             return (
               <li key={sub.slug}>
-                <Link href={sub.href} aria-current={current ? 'page' : undefined} className={`${ROW} ${current ? ON : OFF}`}>
+                <RailLink href={sub.href} mainSlug={main.slug} subSlug={sub.slug} aria-current={current ? 'page' : undefined} className={`${ROW} ${current ? ON : OFF}`}>
                   {current ? <Bar /> : null}
                   <Thumb src={sub.image} on={current} />
                   <span className="min-w-0 flex-1 truncate">{sub.name}</span>
-                </Link>
+                </RailLink>
               </li>
             );
           }
 
-          const branch = current || sub.children.some(isCurrent);
+          const branch = mine;
           return (
             <li key={sub.slug}>
               <details open={branch} className="group/sub">
@@ -74,22 +88,26 @@ export function CategoryTaxonomySidebar({ main, currentHref }: { main: TaxonomyM
                 </summary>
                 <ul className="mb-[6px] ml-[27px] mt-[2px] space-y-[1px] border-l-2 border-brand-popup-border pl-[8px]">
                   <li>
-                    <Link href={sub.href} aria-current={current ? 'page' : undefined} className={`${ROW} py-[6px] text-[13px] ${current ? ON : 'font-semibold text-brand hover:bg-[#f5f8fd]'}`}>
+                    <RailLink href={sub.href} mainSlug={main.slug} subSlug={sub.slug} aria-current={current ? 'page' : undefined} className={`${ROW} py-[6px] text-[13px] ${current ? ON : 'font-semibold text-brand hover:bg-[#f5f8fd]'}`}>
                       All {sub.name}
-                    </Link>
+                    </RailLink>
                   </li>
                   {sub.children.map((child) => {
-                    const here = isCurrent(child);
+                    // Only the first item that opens this page (never "All …"'s own page).
+                    const here =
+                      mine && !current && isCurrent(child) && sub.children.find(isCurrent)?.slug === child.slug;
                     return (
                       <li key={child.slug}>
-                        <Link
+                        <RailLink
                           href={child.href}
+                          mainSlug={main.slug}
+                          subSlug={sub.slug}
                           aria-current={here ? 'page' : undefined}
                           className={`${ROW} py-[5px] text-[13px] ${here ? ON : 'font-medium text-ink-body hover:bg-[#f5f8fd] hover:text-brand'}`}
                         >
                           <Thumb src={child.image} on={here} small />
                           <span className="min-w-0 flex-1 truncate">{child.name}</span>
-                        </Link>
+                        </RailLink>
                       </li>
                     );
                   })}

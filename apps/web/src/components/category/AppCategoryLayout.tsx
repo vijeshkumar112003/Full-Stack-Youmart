@@ -9,6 +9,8 @@ import {
   type TaxonomyMain,
 } from '@youmart/shared-client';
 import { BrandLogo } from '@/components/mhome/BrandLogo';
+import { currentSub } from '@/lib/category-rail';
+import { RailLink } from './RailLink';
 
 // The app's category screen (apps/mobile/src/app/category/[slug].tsx) for phones: a sub-category
 // rail on the left (a sub with its own items swaps the rail to its sub-to-sub list), "Shop by
@@ -22,28 +24,27 @@ interface RailEntry {
   all?: boolean;
   /** Only entries with their own catalog page can be the current one (the rest link to a parent). */
   own?: boolean;
+  /** The sub-category section this entry belongs to (remembered when tapped). */
+  sub: string | null;
 }
 
-function railFor(main: TaxonomyMain, basePath: string): { entries: RailEntry[]; current: string } {
-  // Subs the catalog doesn't hold yet link to the main's own page - never "current" there.
-  const sub = main.subcategories.find(
-    (s) => s.href !== main.href && (basePath === s.href || basePath.startsWith(`${s.href}/`)),
-  );
+function railFor(main: TaxonomyMain, basePath: string, hint: string | null): { entries: RailEntry[]; current: string } {
+  const sub = currentSub(main, basePath, hint);
   const ownList = sub && sub.children.length > 0 && !(sub.children.length === 1 && sub.children[0]!.name === sub.name);
   if (sub && ownList) {
     return {
       current: basePath,
       entries: [
-        { key: `all-${sub.slug}`, name: `All ${sub.name}`, href: sub.href, image: sub.image, all: true },
-        ...sub.children.map((c) => ({ key: c.slug, name: c.name, href: c.href, image: c.image, own: c.match === 'catalog' })),
+        { key: `all-${sub.slug}`, name: `All ${sub.name}`, href: sub.href, image: sub.image, all: true, sub: sub.slug },
+        ...sub.children.map((c) => ({ key: c.slug, name: c.name, href: c.href, image: c.image, own: c.match === 'catalog', sub: sub.slug })),
       ],
     };
   }
   return {
     current: sub?.href ?? basePath,
     entries: [
-      { key: `all-${main.slug}`, name: `All ${main.name}`, href: main.href, image: main.image.mobile, all: true },
-      ...main.subcategories.map((s) => ({ key: s.slug, name: s.name, href: s.href, image: s.image, own: s.match === 'catalog' })),
+      { key: `all-${main.slug}`, name: `All ${main.name}`, href: main.href, image: main.image.mobile, all: true, sub: null },
+      ...main.subcategories.map((s) => ({ key: s.slug, name: s.name, href: s.href, image: s.image, own: s.match === 'catalog', sub: s.slug })),
     ],
   };
 }
@@ -55,9 +56,12 @@ export function AppCategoryLayout({
   query,
   brands,
   filterButton,
+  railHint = null,
   children,
 }: {
   main: TaxonomyMain | null;
+  /** The sub-category section the shopper last opened (lib/category-rail.ts). */
+  railHint?: string | null;
   title: string;
   basePath: string;
   query: ListingQuery;
@@ -65,7 +69,7 @@ export function AppCategoryLayout({
   filterButton: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const rail = main ? railFor(main, basePath) : null;
+  const rail = main ? railFor(main, basePath, railHint) : null;
   // Exactly one entry is selected. Entries the catalog doesn't hold yet link to a parent's page,
   // so (like the desktop sidebar) only an entry with its own page counts; "All …" wins when it
   // is the current page, and when two entries open the same page only the first is marked.
@@ -85,9 +89,11 @@ export function AppCategoryLayout({
           {rail.entries.map((e) => {
             const on = e.key === selectedKey;
             return (
-              <Link
+              <RailLink
                 key={e.key}
                 href={e.href}
+                mainSlug={main!.slug}
+                subSlug={e.sub}
                 aria-current={on ? 'page' : undefined}
                 className={`relative flex flex-col items-center gap-[4px] px-[4px] py-[9px] text-center ${on ? 'bg-brand-popup-bg' : ''}`}
               >
@@ -102,7 +108,7 @@ export function AppCategoryLayout({
                   )}
                 </span>
                 <span className={`line-clamp-2 font-ui text-[10.5px] leading-[12.5px] ${on ? 'font-bold text-brand' : 'font-medium text-heading'}`}>{e.name}</span>
-              </Link>
+              </RailLink>
             );
           })}
         </nav>
