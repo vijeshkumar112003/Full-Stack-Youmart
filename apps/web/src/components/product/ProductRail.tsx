@@ -23,8 +23,8 @@ export function ProductRail({
     ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' });
 
   return (
-    <section className="mt-[28px]">
-      <div className="mb-[14px] flex items-center justify-between gap-[16px]">
+    <section className="mt-[16px] lg:mt-[28px]">
+      <div className="mb-[10px] flex items-center justify-between gap-[16px] lg:mb-[14px]">
         <h2 className="flex items-center gap-[12px] font-ui text-[18px] font-bold text-heading lg:text-[24px]">
           <span aria-hidden className="h-[4px] w-[30px] rounded-full bg-brand" />
           {title}
@@ -40,7 +40,7 @@ export function ProductRail({
       </div>
       <ul
         ref={ref}
-        className="flex snap-x gap-[16px] overflow-x-auto pb-[8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x gap-[10px] overflow-x-auto pb-[4px] lg:gap-[16px] lg:pb-[8px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {products.map((product) => (
           <li

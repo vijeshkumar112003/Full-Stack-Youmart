@@ -185,7 +185,7 @@ export function MapPicker({ open, onClose, onPick }: { open: boolean; onClose: (
         <button
           type="button"
           onClick={locateMe}
-          className="absolute bottom-[14px] right-[14px] z-[500] inline-flex h-[38px] items-center gap-[8px] rounded-full bg-white px-[14px] text-[13.5px] font-semibold text-brand shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-[#eef3fc]"
+          className="absolute bottom-[14px] right-[14px] z-[500] inline-flex h-[38px] items-center gap-[8px] rounded-[12px] bg-white px-[14px] text-[13.5px] font-semibold text-brand shadow-[0_4px_14px_rgba(0,0,0,0.18)] hover:bg-[#eef3fc]"
         >
           {locating ? <Loader2 aria-hidden="true" className="size-[16px] animate-spin" /> : <LocateFixed aria-hidden="true" className="size-[16px]" />}
           Use my current location

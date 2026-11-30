@@ -181,7 +181,7 @@ export function NotificationsView() {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setFilter(f.value)}
-                className={`h-[32px] rounded-full px-[14px] text-[13px] font-semibold transition lg:h-[36px] lg:px-[16px] lg:font-bold ${
+                className={`h-[32px] rounded-[12px] px-[14px] text-[13px] font-semibold transition lg:h-[36px] lg:px-[16px] lg:font-bold ${
                   on
                     ? 'bg-brand text-white lg:shadow-[0_6px_12px_rgba(1,66,170,0.3)]'
                     : 'border border-catalog-rule bg-white text-ink-strong hover:border-brand lg:border-brand-popup-border'

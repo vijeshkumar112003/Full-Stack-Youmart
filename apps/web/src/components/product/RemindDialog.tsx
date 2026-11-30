@@ -167,7 +167,7 @@ export function RemindDialog({
               setWhen(p.at);
               setPickKey(p.key);
             }}
-            className={`rounded-full border px-[14px] py-[6px] text-[13px] font-semibold transition-colors ${
+            className={`rounded-[12px] border px-[14px] py-[6px] text-[13px] font-semibold transition-colors ${
               pickKey === p.key ? 'border-brand bg-[#eef3fc] text-brand' : 'border-catalog-rule text-heading hover:border-brand'
             }`}
           >

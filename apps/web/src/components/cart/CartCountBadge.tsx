@@ -10,7 +10,7 @@ export function CartCountBadge({ count, tone }: { count: number; tone: 'onBrand'
   return (
     <span
       aria-hidden="true"
-      className={`absolute -right-[7px] -top-[7px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-[5px] font-ui text-[11px] font-bold leading-none tabular-nums ring-2 ring-white ${
+      className={`absolute -right-[7px] -top-[7px] flex h-[18px] min-w-[18px] items-center justify-center rounded-[8px] px-[5px] font-ui text-[11px] font-bold leading-none tabular-nums ring-2 ring-white ${
         tone === 'onBrand' ? 'bg-white text-brand shadow-rail-card' : 'bg-brand text-white'
       }`}
     >

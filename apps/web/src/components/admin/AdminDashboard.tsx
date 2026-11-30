@@ -157,7 +157,7 @@ function Overview() {
                           <p className="truncate text-[14px] font-medium text-[#0b1b3f]">{p.title}</p>
                           <div className="mt-[6px] h-[5px] rounded-full bg-[#eef1f6]">
                             <div
-                              className="h-full rounded-full bg-[linear-gradient(90deg,#0142aa,#4c86ef)]"
+                              className="h-full rounded-[10px] bg-[linear-gradient(90deg,#0142aa,#4c86ef)]"
                               style={{ width: `${Math.max(6, (p.quantity / max) * 100)}%` }}
                             />
                           </div>

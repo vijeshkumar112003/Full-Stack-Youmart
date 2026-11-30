@@ -558,7 +558,7 @@ export function CheckoutView() {
                     <p className="truncate text-[15px] font-bold text-heading">{authUserLabel(user)}</p>
                   </div>
                   {!order && (
-                    <LogoutButton className="rounded-full px-[12px] py-[6px] text-[13px] font-semibold text-brand hover:bg-brand-popup-bg">
+                    <LogoutButton className="rounded-[10px] px-[12px] py-[6px] text-[13px] font-semibold text-brand hover:bg-brand-popup-bg">
                       Not you? Log out
                     </LogoutButton>
                   )}
@@ -639,7 +639,7 @@ export function CheckoutView() {
                 !order ? (
                   <Link
                     href="/cart"
-                    className="rounded-full bg-brand-popup-bg px-[14px] py-[6px] text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
+                    className="rounded-[10px] bg-brand-popup-bg px-[14px] py-[6px] text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
                   >
                     Edit cart
                   </Link>
@@ -762,22 +762,22 @@ export function CheckoutView() {
     <>
       <PlacingOrderModal open={phase.step === 'placing'} steps={placingSteps} />
       <div className="px-[12px] pb-[150px] pt-[6px] font-ui">
-        <div className="mb-[12px] flex items-center justify-between">
-          <p className="flex items-center gap-[5px] rounded-full bg-[#e8f8ee] px-[10px] py-[5px] text-[12px] font-bold text-[#15803d]">
+        <div className="mb-[10px] flex items-center justify-between">
+          <p className="flex items-center gap-[5px] rounded-[8px] bg-[#e8f8ee] px-[10px] py-[5px] text-[12px] font-bold text-[#15803d]">
             <Lock aria-hidden="true" className="size-[12px]" /> Safe &amp; secure
           </p>
           <ol className="flex items-center gap-[4px] text-[11.5px] font-bold">
-            <li className="flex items-center gap-[4px] rounded-full bg-[#e8f8ee] px-[8px] py-[4px] text-[#15803d]">
+            <li className="flex items-center gap-[4px] rounded-[8px] bg-[#e8f8ee] px-[8px] py-[4px] text-[#15803d]">
               <Check aria-hidden="true" className="size-[11px]" strokeWidth={3} /> Cart
             </li>
             <li aria-hidden="true" className="h-[2px] w-[8px] rounded-full bg-brand-popup-border" />
-            <li className="rounded-full bg-brand px-[8px] py-[4px] text-white">{order ? 'Pay' : 'Checkout'}</li>
+            <li className="rounded-[8px] bg-brand px-[8px] py-[4px] text-white">{order ? 'Pay' : 'Checkout'}</li>
             <li aria-hidden="true" className="h-[2px] w-[8px] rounded-full bg-brand-popup-border" />
-            <li className="rounded-full bg-white px-[8px] py-[4px] text-ink-muted ring-1 ring-brand-popup-border">Done</li>
+            <li className="rounded-[8px] bg-white px-[8px] py-[4px] text-ink-muted ring-1 ring-brand-popup-border">Done</li>
           </ol>
         </div>
 
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-[10px]">
           <PhoneCard id="checkout-account" icon={UserRound} title={phoneUser ? 'Logged in' : 'Log in to continue'} done={loggedIn}>
             {phoneUser ? (
               <div className="flex items-center gap-[10px]">
@@ -786,12 +786,12 @@ export function CheckoutView() {
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-heading">{authUserLabel(phoneUser)}</span>
                 {!order && (
-                  <LogoutButton className="shrink-0 rounded-full bg-brand-popup-bg px-[10px] py-[5px] text-[12.5px] font-bold text-brand">Not you?</LogoutButton>
+                  <LogoutButton className="shrink-0 rounded-[8px] bg-brand-popup-bg px-[10px] py-[5px] text-[12.5px] font-bold text-brand">Not you?</LogoutButton>
                 )}
               </div>
             ) : (
               <>
-                <p className="mb-[12px] text-[13.5px] leading-[1.5] text-ink-muted">
+                <p className="mb-[8px] text-[13px] leading-[1.45] text-ink-muted">
                   Log in with your mobile number or email - new customers get an account automatically. Your cart is kept.
                 </p>
                 <OtpLoginForm mode="login" returnTo="/checkout" bare />
@@ -801,7 +801,7 @@ export function CheckoutView() {
 
           <PhoneCard id="checkout-address" icon={MapPin} title="Deliver to" done={Boolean(order) || Boolean(loggedIn && addressId)}>
             {order ? (
-              <address className="rounded-[14px] bg-[#f3f7fe] px-[12px] py-[10px] text-[14px] not-italic leading-[1.55] text-ink-body">
+              <address className="rounded-[12px] bg-[#f3f7fe] px-[10px] py-[8px] text-[13px] not-italic leading-[1.45] text-ink-body">
                 {addressLines(order.shippingAddress).map((line, i) => (
                   <span key={line} className={`block ${i === 0 ? 'font-bold text-heading' : ''}`}>
                     {line}
@@ -835,7 +835,7 @@ export function CheckoutView() {
             title={`Items (${units})`}
             right={
               !order ? (
-                <Link href="/cart" className="rounded-full bg-brand-popup-bg px-[10px] py-[5px] text-[12.5px] font-bold text-brand">
+                <Link href="/cart" className="rounded-[8px] bg-brand-popup-bg px-[10px] py-[5px] text-[12.5px] font-bold text-brand">
                   Edit cart
                 </Link>
               ) : null
@@ -851,7 +851,7 @@ export function CheckoutView() {
           </PhoneCard>
 
           {!order && cart ? (
-            <div className="rounded-[20px] bg-white p-[14px] shadow-rail-card ring-1 ring-brand-popup-border">
+            <div className="rounded-[16px] bg-white p-[12px] shadow-rail-card ring-1 ring-brand-popup-border">
               {couponNote ? (
                 <p role="status" className="mb-[8px] text-[13px] font-semibold text-woo-error">
                   {couponNote}
@@ -889,7 +889,7 @@ export function CheckoutView() {
           </PhoneCard>
 
           <PhoneCard id="checkout-price" icon={Receipt} title="Price details">
-            <dl className="space-y-[9px] text-[14px]">
+            <dl className="space-y-[6px] text-[13.5px]">
               <div className="flex justify-between">
                 <dt className="text-ink-body">
                   Price ({units} item{units === 1 ? '' : 's'})
@@ -909,7 +909,7 @@ export function CheckoutView() {
                 </div>
               ) : null}
             </dl>
-            <div className="mt-[12px] flex items-baseline justify-between border-t border-dashed border-brand-popup-border pt-[12px]">
+            <div className="mt-[9px] flex items-baseline justify-between border-t border-dashed border-brand-popup-border pt-[9px]">
               <span className="text-[16px] font-bold text-heading">Total amount</span>
               <span className="text-[20px] font-bold text-brand">{formatMoney(totals.total)}</span>
             </div>
@@ -965,12 +965,12 @@ function PhoneCard({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="rounded-[20px] bg-white p-[14px] shadow-rail-card ring-1 ring-brand-popup-border">
-      <div className="mb-[12px] flex items-center gap-[10px]">
-        <span className={`flex size-[32px] shrink-0 items-center justify-center rounded-[10px] ${done ? 'bg-[#16a34a] text-white' : 'bg-brand-popup-bg text-brand'}`}>
+    <section aria-labelledby={id} className="rounded-[16px] bg-white p-[12px] shadow-rail-card ring-1 ring-brand-popup-border">
+      <div className="mb-[9px] flex items-center gap-[9px]">
+        <span className={`flex size-[28px] shrink-0 items-center justify-center rounded-[9px] ${done ? 'bg-[#16a34a] text-white' : 'bg-brand-popup-bg text-brand'}`}>
           {done ? <Check aria-hidden="true" className="size-[16px]" strokeWidth={3} /> : <Icon aria-hidden="true" className="size-[16px]" />}
         </span>
-        <h2 id={id} className="flex-1 text-[15.5px] font-bold text-heading">
+        <h2 id={id} className="flex-1 text-[15px] font-bold text-heading">
           {title}
         </h2>
         {right}
@@ -996,8 +996,8 @@ function PhoneItems({
       {lines.map((l) => {
         const img = images[l.productId];
         return (
-          <li key={l.key} className="flex gap-[10px] py-[10px] first:pt-0 last:pb-0">
-            <span className="relative flex size-[60px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-cart-line bg-white">
+          <li key={l.key} className="flex gap-[10px] py-[8px] first:pt-0 last:pb-0">
+            <span className="relative flex size-[54px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-cart-line bg-white">
               {img ? (
                 <Image src={img} alt="" fill sizes="60px" unoptimized={skipImageOptimizer(img)} className="object-contain p-[4px]" />
               ) : (

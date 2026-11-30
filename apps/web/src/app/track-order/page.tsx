@@ -32,7 +32,7 @@ export default function TrackOrderPage({ searchParams }: TrackOrderPageProps) {
           initialOrderNumber={orderNumber}
           aside={
             <div className="hidden font-ui lg:block">
-              <span className="inline-flex items-center gap-[8px] rounded-full bg-white px-[14px] py-[6px] text-[12.5px] font-bold uppercase tracking-[0.1em] text-brand shadow-rail-card">
+              <span className="inline-flex items-center gap-[8px] rounded-[10px] bg-white px-[14px] py-[6px] text-[12.5px] font-bold uppercase tracking-[0.1em] text-brand shadow-rail-card">
                 <PackageSearch aria-hidden="true" className="size-[15px]" /> Order tracking
               </span>
               <h1 className="mt-[16px] text-[44px] font-bold leading-[1.1] text-heading">

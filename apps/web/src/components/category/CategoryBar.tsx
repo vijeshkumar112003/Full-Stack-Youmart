@@ -91,7 +91,7 @@ export function CategoryBar({
         <div className="flex items-center gap-[10px]">
           <Link
             href={ROUTES.shop}
-            className="inline-flex h-[38px] shrink-0 items-center gap-[8px] rounded-full bg-brand px-[16px] font-ui text-[13.5px] font-semibold text-white transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            className="inline-flex h-[38px] shrink-0 items-center gap-[8px] rounded-[12px] bg-brand px-[16px] font-ui text-[13.5px] font-semibold text-white transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
             <LayoutGrid aria-hidden="true" className="size-[16px]" strokeWidth={2.25} />
             All Categories
@@ -127,7 +127,7 @@ export function CategoryBar({
                       }}
                       onMouseEnter={() => later(() => setOpen(main.slug), open ? 0 : HOVER_OPEN_MS)}
                       onMouseLeave={() => !open && clearTimeout(timer.current)}
-                      className={`flex h-[38px] items-center gap-[8px] whitespace-nowrap rounded-full border bg-white pl-[4px] pr-[10px] font-ui text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                      className={`flex h-[38px] items-center gap-[8px] whitespace-nowrap rounded-[12px] border bg-white pl-[4px] pr-[10px] font-ui text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                         isOpen || current
                           ? 'border-brand text-brand'
                           : 'border-cart-line text-heading hover:border-brand hover:text-brand'
@@ -139,7 +139,7 @@ export function CategoryBar({
                         width={960}
                         height={300}
                         sizes="72px"
-                        className="h-[28px] w-[56px] rounded-full object-cover"
+                        className="h-[28px] w-[56px] rounded-[10px] object-cover"
                       />
                       {main.name}
                       <ChevronDown

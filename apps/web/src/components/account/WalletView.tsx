@@ -262,7 +262,7 @@ export function WalletView() {
                 </span>
                 Available balance
               </p>
-              <span className="rounded-full bg-white/15 px-[12px] py-[4px] text-[12.5px] font-semibold">Store credit</span>
+              <span className="rounded-[8px] bg-white/15 px-[12px] py-[4px] text-[12.5px] font-semibold">Store credit</span>
             </div>
             {wallet ? (
               <p className="relative mt-[18px] text-[48px] font-bold leading-none tracking-tight tabular-nums">
@@ -414,7 +414,7 @@ export function WalletView() {
                   role="tab"
                   aria-selected={filter === key}
                   onClick={() => setFilter(key)}
-                  className={`rounded-full px-[14px] py-[7px] text-[13.5px] font-bold transition-colors ${
+                  className={`rounded-[12px] px-[14px] py-[7px] text-[13.5px] font-bold transition-colors ${
                     filter === key
                       ? 'bg-brand text-white shadow-[0_6px_12px_rgba(1,66,170,0.3)]'
                       : 'bg-white text-heading ring-1 ring-brand-popup-border hover:ring-brand'
@@ -501,7 +501,7 @@ export function WalletView() {
                 type="button"
                 onClick={() => void more()}
                 disabled={loadingMore}
-                className="inline-flex items-center gap-[8px] rounded-full bg-brand-popup-bg px-[18px] py-[9px] text-[14px] font-bold text-brand hover:bg-[#dce8fd] disabled:opacity-60"
+                className="inline-flex items-center gap-[8px] rounded-[12px] bg-brand-popup-bg px-[18px] py-[9px] text-[14px] font-bold text-brand hover:bg-[#dce8fd] disabled:opacity-60"
               >
                 {loadingMore ? <Loader2 aria-hidden="true" className="size-[16px] animate-spin" /> : null}
                 Show older activity
@@ -594,7 +594,7 @@ export function WalletView() {
                 type="button"
                 disabled={busy}
                 onClick={() => setInput(q)}
-                className={`rounded-full border px-[14px] py-[5px] font-ui text-[13px] font-semibold transition-colors ${
+                className={`rounded-[12px] border px-[14px] py-[5px] font-ui text-[13px] font-semibold transition-colors ${
                   toAmount(input) === Number(q).toFixed(2)
                     ? 'border-brand bg-[#eef3fc] text-brand'
                     : 'border-catalog-rule text-heading hover:border-brand hover:text-brand'

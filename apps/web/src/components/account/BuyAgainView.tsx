@@ -185,7 +185,7 @@ export function BuyAgainView() {
         <ul className="grid grid-cols-2 gap-[8px] md:grid-cols-3 lg:grid-cols-4 lg:gap-[16px] min-[1360px]:grid-cols-5">
           {shown.map((b) => (
             <li key={b.productId} className="flex flex-col">
-              <p className="mb-[6px] flex items-center gap-[5px] rounded-full bg-brand-popup-bg px-[9px] py-[3px] font-ui text-[11px] font-bold text-brand lg:text-[12px]">
+              <p className="mb-[6px] flex items-center gap-[5px] rounded-[8px] bg-brand-popup-bg px-[9px] py-[3px] font-ui text-[11px] font-bold text-brand lg:text-[12px]">
                 <RefreshCw aria-hidden="true" className="size-[11px] shrink-0" />
                 <span className="truncate">
                   {b.times > 1 ? `Bought ${b.times}× · ` : 'Bought '}

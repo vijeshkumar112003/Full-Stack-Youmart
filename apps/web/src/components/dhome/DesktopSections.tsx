@@ -182,7 +182,7 @@ export function DeskRailPanels({ rails }: { rails: ProductRailSlider[] }) {
             ) : null}
             <div className="relative ml-auto flex shrink-0 items-center gap-[12px]">
               <Arrows edges={row.edges} page={row.page} tone="dark" />
-              <Link href={href} className="flex h-[40px] items-center gap-[4px] rounded-full bg-white pl-[18px] pr-[12px] font-ui text-[14px] font-bold text-heading transition-transform hover:scale-[1.04]">
+              <Link href={href} className="flex h-[40px] items-center gap-[4px] rounded-[12px] bg-white pl-[18px] pr-[12px] font-ui text-[14px] font-bold text-heading transition-transform hover:scale-[1.04]">
                 View all <ChevronRight aria-hidden="true" className="size-[16px]" />
               </Link>
             </div>
@@ -375,7 +375,7 @@ export function DeskBrandGrid() {
               type="button"
               aria-label={`Brands page ${i + 1}`}
               onClick={() => setPage(i)}
-              className={`h-[7px] rounded-full transition-all duration-300 ${i === page ? 'w-[22px] bg-brand' : 'w-[7px] bg-card-border'}`}
+              className={`h-[7px] rounded-[8px] transition-all duration-300 ${i === page ? 'w-[22px] bg-brand' : 'w-[7px] bg-card-border'}`}
             />
           ))}
         </div>
@@ -425,7 +425,7 @@ export function DeskPicks({ showcase }: { showcase: Record<ProductFilter, Produc
         title="Shop our picks"
         sub="Fresh arrivals, hot sales & the best offers"
         right={
-          <Link href={viewAll} className="flex items-center gap-[4px] rounded-full border border-brand-popup-border bg-white px-[16px] py-[8px] font-ui text-[14px] font-bold text-brand transition-colors hover:bg-brand hover:text-white">
+          <Link href={viewAll} className="flex items-center gap-[4px] rounded-[10px] border border-brand-popup-border bg-white px-[16px] py-[8px] font-ui text-[14px] font-bold text-brand transition-colors hover:bg-brand hover:text-white">
             View all <ChevronRight aria-hidden="true" className="size-[16px]" />
           </Link>
         }

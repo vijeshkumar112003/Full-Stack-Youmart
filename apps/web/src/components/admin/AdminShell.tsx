@@ -318,7 +318,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       />
                       <span className="flex-1">{item.label}</span>
                       {n > 0 && (
-                        <span className="min-w-[22px] rounded-full bg-[#ffc200] px-[7px] text-center text-[11.5px] font-bold leading-[20px] text-[#1d1500]">
+                        <span className="min-w-[22px] rounded-[10px] bg-[#ffc200] px-[7px] text-center text-[11.5px] font-bold leading-[20px] text-[#1d1500]">
                           {n > 99 ? '99+' : n}
                         </span>
                       )}

@@ -171,7 +171,7 @@ export function HelpCenterView() {
                       </span>
                       <span className="flex shrink-0 items-center gap-[8px]">
                         {t.adminReply && t.status !== 'RESOLVED' ? (
-                          <span className="rounded-full bg-brand px-[8px] py-[1px] text-[11px] font-semibold text-white">Reply</span>
+                          <span className="rounded-[8px] bg-brand px-[8px] py-[1px] text-[11px] font-semibold text-white">Reply</span>
                         ) : null}
                         <Pill tone={s.tone}>{s.label}</Pill>
                         <ChevronDown aria-hidden="true" className={`size-[16px] text-ink-muted transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -314,7 +314,7 @@ export function HelpCenterView() {
                       <span className="flex w-full items-center justify-between gap-[8px]">
                         <span className="text-[14px] font-bold text-heading">#{o.orderNumber}</span>
                         <span
-                          className="truncate rounded-full px-[8px] py-[1px] text-[11.5px] font-bold"
+                          className="truncate rounded-[8px] px-[8px] py-[1px] text-[11.5px] font-bold"
                           style={{ color: headline(o).tone.fg, background: headline(o).tone.bg }}
                         >
                           {headline(o).text}
@@ -433,7 +433,7 @@ export function HelpCenterView() {
                   My help requests
                 </h2>
                 {openCount > 0 ? (
-                  <span className="rounded-full bg-[#fff1e6] px-[10px] py-[2px] text-[12px] font-bold text-[#c2410c]">{openCount} open</span>
+                  <span className="rounded-[8px] bg-[#fff1e6] px-[10px] py-[2px] text-[12px] font-bold text-[#c2410c]">{openCount} open</span>
                 ) : null}
               </div>
               {ticketList}

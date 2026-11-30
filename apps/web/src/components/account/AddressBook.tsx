@@ -130,14 +130,14 @@ export function AddressBook() {
         }
       />
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
-      <p className={`${BODY_TEXT} mb-[25.6px] lg:hidden`}>
-        The following addresses will be used on the checkout page by default.
+      <p className="mb-[10px] font-ui text-[13px] text-ink-muted lg:hidden">
+        Your default address is picked first at checkout.
       </p>
 
       {addresses.length === 0 ? (
         <Notice tone="info">You have not set up any addresses yet.</Notice>
       ) : (
-        <ul className="mb-[24px] grid gap-[20px] md:grid-cols-2 lg:gap-[16px] min-[1360px]:grid-cols-3">
+        <ul className="mb-[14px] grid gap-[10px] md:grid-cols-2 lg:mb-[24px] lg:gap-[16px] min-[1360px]:grid-cols-3">
           {addresses.map((address) => {
             const type =
               ADDRESS_TYPES.find((t) => t.value === address.addressType)?.label ??
@@ -153,20 +153,25 @@ export function AddressBook() {
                   address.isDefault ? 'border-cart-border lg:border-brand lg:ring-1 lg:ring-brand' : 'border-catalog-rule lg:border-brand-popup-border'
                 } ${busy ? 'opacity-70' : ''}`}
               >
-                <header className="flex flex-wrap items-center gap-[8px] border-b border-catalog-rule px-[1em] py-[0.7em] lg:gap-[12px] lg:border-brand-popup-border lg:px-[18px] lg:py-[14px]">
+                <header className="flex flex-wrap items-center gap-[8px] border-b border-catalog-rule px-[12px] py-[8px] lg:gap-[12px] lg:border-brand-popup-border lg:px-[18px] lg:py-[14px]">
                   <span className={`hidden size-[40px] items-center justify-center rounded-[12px] lg:flex ${address.isDefault ? 'bg-brand text-white' : 'bg-brand-popup-bg text-brand'}`}>
                     <TypeIcon aria-hidden="true" className="size-[19px]" />
                   </span>
-                  <h3 className="font-ui text-[19.2px] font-semibold leading-[1.3] text-heading lg:flex-1 lg:text-[17px] lg:font-bold">
+                  <h3 className="font-ui text-[15px] font-bold leading-[1.3] text-heading lg:flex-1 lg:text-[17px]">
                     {type}
                   </h3>
                   {address.isDefault && (
-                    <span className="inline-flex items-center gap-[4px] rounded-full bg-brand px-[10px] py-[2px] font-ui text-[12px] font-semibold uppercase tracking-[0.04em] text-white">
+                    <span className="inline-flex items-center gap-[4px] rounded-[8px] bg-brand px-[10px] py-[2px] font-ui text-[12px] font-semibold uppercase tracking-[0.04em] text-white">
                       <Check aria-hidden="true" className="hidden size-[12px] lg:block" strokeWidth={3} /> Default
                     </span>
                   )}
                 </header>
-                <address className={`${BODY_TEXT} flex-1 px-[1em] py-[0.8em] not-italic lg:px-[18px] lg:py-[14px] lg:text-[14.5px] lg:leading-[1.6]`}>
+                <p className="px-[12px] py-[8px] font-ui text-[13px] leading-[1.45] text-ink-body lg:hidden">
+                  <span className="font-semibold text-heading">{address.fullName}</span>
+                  {' · '}
+                  {addressLines(address).slice(1).join(', ')}
+                </p>
+                <address className={`${BODY_TEXT} hidden flex-1 not-italic lg:block lg:px-[18px] lg:py-[14px] lg:text-[14.5px] lg:leading-[1.6]`}>
                   {addressLines(address).map((line, i) => (
                     <span key={line} className={`block ${i === 0 ? 'lg:font-bold lg:text-heading' : ''}`}>
                       {line}
@@ -176,7 +181,7 @@ export function AddressBook() {
                     <Phone aria-hidden="true" className="size-[13px]" /> {address.phone}
                   </span>
                 </address>
-                <div className="flex flex-wrap gap-x-[18px] gap-y-[6px] border-t border-catalog-rule px-[1em] py-[0.6em] lg:hidden">
+                <div className="flex flex-wrap gap-x-[18px] gap-y-[4px] border-t border-catalog-rule px-[12px] py-[7px] lg:hidden [&_button]:text-[14px]">
                   <button
                     type="button"
                     disabled={busy}

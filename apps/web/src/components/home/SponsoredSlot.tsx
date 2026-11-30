@@ -73,7 +73,7 @@ export function SponsoredSlot() {
         ) : null}
       </div>
       <div className="flex flex-col justify-center gap-[10px] p-[24px] font-ui">
-        <span className="w-fit rounded-full bg-[#fff4d6] px-[10px] py-[3px] text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#92400e]">
+        <span className="w-fit rounded-[8px] bg-[#fff4d6] px-[10px] py-[3px] text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#92400e]">
           Sponsored
         </span>
         <p className="text-[13px] font-semibold text-brand">{ad.advertiserName}</p>

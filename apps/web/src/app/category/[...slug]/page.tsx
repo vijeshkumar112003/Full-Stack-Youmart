@@ -88,8 +88,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           <DeskCategoryHero
             trail={context?.trail ?? [{ name: node.name, href: basePath }]}
             title={title}
-            total={listing.total}
-            brandCount={brands.length}
             image={heroImage}
           />
           <DeskBrandWall brands={brands} basePath={basePath} query={query} categoryName={title} />

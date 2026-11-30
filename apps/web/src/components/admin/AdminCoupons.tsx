@@ -100,7 +100,7 @@ export function AdminCoupons() {
                     </p>
                     {c.usageLimit && (
                       <div className="mt-[5px] h-[4px] w-[100px] rounded-full bg-[#eef1f6]">
-                        <div className="h-full rounded-full bg-[#0142aa]" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-[10px] bg-[#0142aa]" style={{ width: `${pct}%` }} />
                       </div>
                     )}
                   </td>

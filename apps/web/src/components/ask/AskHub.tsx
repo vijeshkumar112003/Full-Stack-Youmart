@@ -156,7 +156,7 @@ export function AskHub() {
               <p className="font-ui text-[18px] font-bold text-[#064e3b]">YouFind Bot</p>
               <p className="text-[13px] leading-[18px] text-ink-muted">Ask for any product - the bot answers in the room</p>
             </div>
-            <span className="flex items-center gap-[5px] rounded-full bg-[#ecfdf5] px-[10px] py-[4px] font-ui text-[11px] font-bold tracking-[1px]" style={{ color: ROOM }}>
+            <span className="flex items-center gap-[5px] rounded-[8px] bg-[#ecfdf5] px-[10px] py-[4px] font-ui text-[11px] font-bold tracking-[1px]" style={{ color: ROOM }}>
               <span className="size-[7px] animate-pulse rounded-full bg-[#10b981]" /> LIVE
             </span>
           </div>
@@ -177,7 +177,7 @@ export function AskHub() {
                     <p className="mt-[4px] flex items-center gap-[6px]">
                       <CornerDownRight aria-hidden="true" className="size-[12px] text-[#94a3b8]" />
                       <span
-                        className={`flex items-center gap-[4px] rounded-full px-[8px] py-[2px] font-ui text-[11.5px] font-bold ${m.result === 'FOUND' ? 'bg-[#d1fae5]' : 'bg-[#fef3c7]'}`}
+                        className={`flex items-center gap-[4px] rounded-[8px] px-[8px] py-[2px] font-ui text-[11.5px] font-bold ${m.result === 'FOUND' ? 'bg-[#d1fae5]' : 'bg-[#fef3c7]'}`}
                         style={{ color: m.result === 'FOUND' ? ROOM : '#b45309' }}
                       >
                         {m.result === 'FOUND' ? <CircleCheck aria-hidden="true" className="size-[11px]" /> : <Clock aria-hidden="true" className="size-[11px]" />}
@@ -189,7 +189,7 @@ export function AskHub() {
               ))}
             </ul>
           ) : null}
-          <Link href="/youfind" className="mt-[14px] flex h-[48px] items-center justify-between rounded-full border-2 border-[#a7f3d0] bg-[#f6fefb] pl-[16px] pr-[4px]">
+          <Link href="/youfind" className="mt-[14px] flex h-[48px] items-center justify-between rounded-[14px] border-2 border-[#a7f3d0] bg-[#f6fefb] pl-[16px] pr-[4px]">
             <span className="text-[14px] text-ink-muted">Which product are you looking for?</span>
             <span className="flex size-[38px] items-center justify-center rounded-full bg-[linear-gradient(120deg,#047857_0%,#10b981_100%)]">
               <Send aria-hidden="true" className="size-[15px] text-white" />

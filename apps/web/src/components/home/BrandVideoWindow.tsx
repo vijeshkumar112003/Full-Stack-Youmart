@@ -76,7 +76,7 @@ export function BrandVideoWindow() {
           />
         )}
         <div className="absolute inset-x-0 top-0 flex justify-between p-[8px]">
-          <span className="rounded-full bg-black/55 px-[8px] py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white">
+          <span className="rounded-[8px] bg-black/55 px-[8px] py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white">
             {ad ? 'Sponsored' : 'Brand video'}
           </span>
           <button type="button" onClick={close} aria-label="Close video" className="flex size-[26px] items-center justify-center rounded-full bg-black/55 text-white hover:bg-black/75">

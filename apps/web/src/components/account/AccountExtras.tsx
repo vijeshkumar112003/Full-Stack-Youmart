@@ -142,12 +142,12 @@ export function ProfileCard() {
           </p>
           <p className="mt-[8px] hidden flex-wrap gap-[8px] lg:flex">
             {user.phone ? (
-              <span className="inline-flex items-center gap-[6px] rounded-full bg-brand-popup-bg px-[12px] py-[4px] text-[13px] font-semibold text-brand">
+              <span className="inline-flex items-center gap-[6px] rounded-[8px] bg-brand-popup-bg px-[12px] py-[4px] text-[13px] font-semibold text-brand">
                 <Phone aria-hidden="true" className="size-[13px]" /> {formatPhone(user.phone)}
               </span>
             ) : null}
             {user.email ? (
-              <span className="inline-flex items-center gap-[6px] rounded-full bg-brand-popup-bg px-[12px] py-[4px] text-[13px] font-semibold text-brand">
+              <span className="inline-flex items-center gap-[6px] rounded-[8px] bg-brand-popup-bg px-[12px] py-[4px] text-[13px] font-semibold text-brand">
                 <Mail aria-hidden="true" className="size-[13px]" /> {user.email}
               </span>
             ) : null}
@@ -219,7 +219,7 @@ export function LoginSecurityPanel() {
         'Username',
         user.username ? `@${user.username}` : <span className="font-normal text-ink-muted">Not set</span>,
         user.username ? (
-          <span className="inline-flex items-center gap-[5px] rounded-full bg-[#f1f5f9] px-[10px] py-[3px] font-ui text-[12px] font-semibold text-ink-muted">
+          <span className="inline-flex items-center gap-[5px] rounded-[8px] bg-[#f1f5f9] px-[10px] py-[3px] font-ui text-[12px] font-semibold text-ink-muted">
             <Lock aria-hidden="true" className="size-[12px]" /> Permanent
           </span>
         ) : editing !== 'username' ? (

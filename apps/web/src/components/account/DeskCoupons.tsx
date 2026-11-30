@@ -123,7 +123,7 @@ export function DeskCoupons({
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`rounded-full px-[16px] py-[8px] text-[14px] font-bold transition-colors ${
+              className={`rounded-[12px] px-[16px] py-[8px] text-[14px] font-bold transition-colors ${
                 tab === id
                   ? 'bg-brand text-white shadow-[0_6px_12px_rgba(1,66,170,0.3)]'
                   : 'bg-white text-heading ring-1 ring-brand-popup-border hover:ring-brand'
@@ -185,7 +185,7 @@ export function DeskCoupons({
                   <div className="flex items-start justify-between gap-[8px]">
                     <p className="text-[16px] font-bold leading-[21px] text-heading">{c.title}</p>
                     {soon ? (
-                      <span className="shrink-0 rounded-full bg-[#fff1e6] px-[8px] py-[2px] text-[11.5px] font-bold text-[#c2410c]">Ends soon</span>
+                      <span className="shrink-0 rounded-[8px] bg-[#fff1e6] px-[8px] py-[2px] text-[11.5px] font-bold text-[#c2410c]">Ends soon</span>
                     ) : null}
                   </div>
                   {c.description ? <p className="mt-[4px] line-clamp-2 text-[13px] leading-[18px] text-ink-body">{c.description}</p> : null}
@@ -222,7 +222,7 @@ export function DeskCoupons({
                     </button>
                     <Link
                       href={fits ? '/checkout' : '/'}
-                      className="ml-auto whitespace-nowrap rounded-full px-[12px] py-[6px] text-[13.5px] font-bold text-brand hover:bg-brand-popup-bg"
+                      className="ml-auto whitespace-nowrap rounded-[10px] px-[12px] py-[6px] text-[13.5px] font-bold text-brand hover:bg-brand-popup-bg"
                     >
                       {fits ? 'Use now' : 'Shop now'}
                     </Link>

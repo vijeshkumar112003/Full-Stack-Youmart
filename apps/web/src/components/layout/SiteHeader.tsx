@@ -72,7 +72,7 @@ function DeskTile({
       <span className="relative">
         {icon}
         {badge > 0 ? (
-          <span aria-hidden="true" className="absolute -right-[10px] -top-[6px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#e11d48] px-[4px] font-ui text-[9.5px] font-bold leading-none text-white">
+          <span aria-hidden="true" className="absolute -right-[10px] -top-[6px] flex h-[17px] min-w-[17px] items-center justify-center rounded-[8px] border-[1.5px] border-white bg-[#e11d48] px-[4px] font-ui text-[9.5px] font-bold leading-none text-white">
             {badge > 99 ? '99+' : badge}
           </span>
         ) : null}
@@ -109,7 +109,7 @@ export function SiteHeader() {
                 <span className="relative">
                   <Bell aria-hidden="true" className={`size-[22px] ${unread > 0 ? 'fill-brand' : ''}`} strokeWidth={1.8} />
                   {unread > 0 ? (
-                    <span aria-hidden="true" className="absolute -right-[9px] -top-[5px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-[1.5px] border-white bg-[#e11d48] px-[4px] font-ui text-[9.5px] font-bold leading-none text-white">
+                    <span aria-hidden="true" className="absolute -right-[9px] -top-[5px] flex h-[17px] min-w-[17px] items-center justify-center rounded-[8px] border-[1.5px] border-white bg-[#e11d48] px-[4px] font-ui text-[9.5px] font-bold leading-none text-white">
                       {unread > 9 ? '9+' : unread}
                     </span>
                   ) : null}

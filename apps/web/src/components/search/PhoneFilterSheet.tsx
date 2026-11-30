@@ -27,7 +27,7 @@ export function PhoneFilterSheet({ children, activeCount }: { children: ReactNod
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="mb-[10px] inline-flex h-[36px] items-center gap-[6px] rounded-full border border-brand bg-white px-[14px] font-ui text-[14px] font-semibold text-brand lg:hidden"
+        className="mb-[10px] inline-flex h-[36px] items-center gap-[6px] rounded-[12px] border border-brand bg-white px-[14px] font-ui text-[14px] font-semibold text-brand lg:hidden"
       >
         <SlidersHorizontal aria-hidden="true" className="size-[16px]" />
         Filters{activeCount > 0 ? ` (${activeCount})` : ''}
@@ -68,7 +68,7 @@ export function PhoneFilterSheet({ children, activeCount }: { children: ReactNod
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="h-[46px] w-full rounded-full bg-brand font-ui text-[15px] font-semibold text-white"
+                className="h-[46px] w-full rounded-[14px] bg-brand font-ui text-[15px] font-semibold text-white"
               >
                 Show results
               </button>

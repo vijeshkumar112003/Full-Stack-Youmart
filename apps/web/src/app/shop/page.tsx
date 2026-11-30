@@ -89,7 +89,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       </div>
       {/* Desktop: the category layout for a wide screen. */}
       <div className="mx-auto hidden max-w-[1440px] px-[32px] pb-[32px] pt-[18px] lg:block">
-        <DeskCategoryHero trail={[{ name: title, href: basePath }]} title={title} total={listing.total} brandCount={0} image={null} />
+        <DeskCategoryHero trail={[{ name: title, href: basePath }]} title={title} image={null} />
         <DeskSortBar
           basePath={basePath}
           query={query}

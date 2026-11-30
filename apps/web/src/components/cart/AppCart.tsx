@@ -35,7 +35,7 @@ export function AppCart() {
 
   if (cart.items.length === 0) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-[16px] px-[24px] text-center">
+      <div className="flex min-h-[42vh] flex-col items-center justify-center gap-[12px] px-[24px] text-center">
         <ShoppingCart aria-hidden="true" className="size-[64px] text-card-border" strokeWidth={1.5} />
         <p className="font-ui text-[20px] font-bold text-black">Your Cart is Empty</p>
         <Link href="/" className="rounded-[10px] bg-brand px-[28px] py-[12px] font-ui text-[15px] font-semibold text-white">

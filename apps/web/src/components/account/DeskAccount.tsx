@@ -137,18 +137,18 @@ export function DeskAccount() {
             <p className="text-[14px] font-semibold text-white/75">{greeting},</p>
             <p className="truncate text-[30px] font-bold leading-[1.15]">{first}</p>
             <p className="mt-[8px] flex flex-wrap gap-[8px] text-[13px] font-semibold">
-              {user.username ? <span className="rounded-full bg-white/15 px-[12px] py-[4px]">@{user.username}</span> : null}
+              {user.username ? <span className="rounded-[8px] bg-white/15 px-[12px] py-[4px]">@{user.username}</span> : null}
               {user.phone ? (
-                <span className="inline-flex items-center gap-[6px] rounded-full bg-white/15 px-[12px] py-[4px]">
+                <span className="inline-flex items-center gap-[6px] rounded-[8px] bg-white/15 px-[12px] py-[4px]">
                   <Phone aria-hidden="true" className="size-[13px]" /> {formatPhone(user.phone)}
                 </span>
               ) : null}
               {user.email ? (
-                <span className="inline-flex max-w-[280px] items-center gap-[6px] truncate rounded-full bg-white/15 px-[12px] py-[4px]">
+                <span className="inline-flex max-w-[280px] items-center gap-[6px] truncate rounded-[8px] bg-white/15 px-[12px] py-[4px]">
                   <Mail aria-hidden="true" className="size-[13px] shrink-0" /> <span className="truncate">{user.email}</span>
                 </span>
               ) : null}
-              <Link href={ROUTES.accountDetails} className="inline-flex items-center gap-[6px] rounded-full bg-white px-[12px] py-[4px] text-brand hover:bg-brand-popup-bg">
+              <Link href={ROUTES.accountDetails} className="inline-flex items-center gap-[6px] rounded-[8px] bg-white px-[12px] py-[4px] text-brand hover:bg-brand-popup-bg">
                 <Pencil aria-hidden="true" className="size-[13px]" /> Edit profile
               </Link>
             </p>
@@ -169,7 +169,7 @@ export function DeskAccount() {
               <Skeleton className="mt-[10px] h-[28px] w-[140px]" />
             )}
             <span className="mt-[12px] flex items-center justify-between text-[13px] font-bold text-brand">
-              <span className="inline-flex items-center gap-[4px] rounded-full bg-brand-popup-bg px-[12px] py-[6px]">
+              <span className="inline-flex items-center gap-[4px] rounded-[10px] bg-brand-popup-bg px-[12px] py-[6px]">
                 <Plus aria-hidden="true" className="size-[14px]" /> Add money
               </span>
               <span className="inline-flex items-center gap-[4px]">
@@ -204,7 +204,7 @@ export function DeskAccount() {
             <span aria-hidden="true" className="h-[24px] w-[4px] rounded-full bg-brand" />
             Recent orders
           </h2>
-          <Link href={ROUTES.orders} className="inline-flex items-center gap-[4px] rounded-full bg-brand-popup-bg px-[14px] py-[7px] text-[13.5px] font-bold text-brand hover:bg-brand hover:text-white">
+          <Link href={ROUTES.orders} className="inline-flex items-center gap-[4px] rounded-[10px] bg-brand-popup-bg px-[14px] py-[7px] text-[13.5px] font-bold text-brand hover:bg-brand hover:text-white">
             All orders <ArrowRight aria-hidden="true" className="size-[14px]" />
           </Link>
         </div>
@@ -249,7 +249,7 @@ export function DeskAccount() {
               <span className="block text-[16px] font-bold">Sell on YouMart</span>
               <span className="block text-[12.5px] text-white/75">Take your business online</span>
             </span>
-            <span className="relative rounded-full border border-[#ffd23f]/60 px-[9px] py-[3px] text-[10.5px] font-bold tracking-[1px] text-[#ffd23f]">SOON</span>
+            <span className="relative rounded-[8px] border border-[#ffd23f]/60 px-[9px] py-[3px] text-[10.5px] font-bold tracking-[1px] text-[#ffd23f]">SOON</span>
           </Link>
           <Link href={ROUTES.ads} className={`${CARD} group flex items-center gap-[14px] !border-[#fde2cf] p-[18px] transition-shadow hover:shadow-product-card`}>
             <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[14px] bg-[linear-gradient(135deg,#f97316,#ea580c)] text-white">

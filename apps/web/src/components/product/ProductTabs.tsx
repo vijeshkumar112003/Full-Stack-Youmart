@@ -40,11 +40,11 @@ export function ProductTabs({ slug, description, specifications = [], title }: P
   ];
 
   return (
-    <div className="clear-both mb-[64px] pt-[32px]">
+    <div className="clear-both mb-[16px] pt-[14px]">
       <div
         role="tablist"
         aria-label="Product information"
-        className="relative mb-[16px] flex flex-wrap before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-catalog-rule"
+        className="relative mb-[10px] flex flex-wrap before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-catalog-rule"
       >
         {tabs.map((item) => {
           const active = item.key === tab;
@@ -75,20 +75,20 @@ export function ProductTabs({ slug, description, specifications = [], title }: P
         aria-labelledby={`${id}-description-tab`}
         hidden={tab !== 'description'}
       >
-        <p className="font-ui text-[16px] leading-[25.6px] text-ink-body">{description}</p>
+        <p className="font-ui text-[14.5px] leading-[22px] text-ink-body">{description}</p>
         {specifications.length > 0 && (
           // WooCommerce "Additional information" table look.
-          <table className="mt-[24px] w-full max-w-[720px] border-collapse font-ui text-[15px] leading-[1.5] text-ink-body">
+          <table className="mt-[14px] w-full max-w-[720px] border-collapse font-ui text-[14px] leading-[1.5] text-ink-body">
             <caption className="mb-[8px] text-left font-sans text-[16px] font-bold text-heading">
               Specifications
             </caption>
             <tbody>
               {specifications.map((row) => (
                 <tr key={row.label} className="border-b border-catalog-rule">
-                  <th scope="row" className="w-[40%] py-[8px] pr-[16px] text-left font-semibold">
+                  <th scope="row" className="w-[40%] py-[6px] pr-[12px] text-left font-semibold">
                     {row.label}
                   </th>
-                  <td className="py-[8px]">{row.value}</td>
+                  <td className="py-[6px]">{row.value}</td>
                 </tr>
               ))}
             </tbody>

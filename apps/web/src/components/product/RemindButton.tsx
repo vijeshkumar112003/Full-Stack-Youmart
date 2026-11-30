@@ -11,7 +11,7 @@ import { useSession } from '@/lib/session';
 import { RemindDialog } from './RemindDialog';
 
 const LINK =
-  'flex w-full items-center justify-center gap-[8px] rounded-full border border-brand/30 bg-white px-[16px] py-[8px] font-ui text-[14px] font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eef3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+  'flex w-full items-center justify-center gap-[8px] rounded-[10px] border border-brand/30 bg-white px-[16px] py-[8px] font-ui text-[14px] font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eef3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
 /** v1.18 "Remind me to buy" under Buy Now: set / change a reminder for this product. */
 export function RemindButton({ product }: { product: CartProduct }) {

@@ -79,14 +79,14 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
             <button
               type="button"
               onClick={() => setArranging(true)}
-              className="ml-[16px] inline-flex h-[40px] items-center gap-[8px] rounded-full border border-brand/30 bg-white px-[16px] font-ui text-[14px] font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eef3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="ml-[16px] inline-flex h-[40px] items-center gap-[8px] rounded-[12px] border border-brand/30 bg-white px-[16px] font-ui text-[14px] font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eef3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <LayoutGrid aria-hidden="true" className="size-[16px]" />
               {custom ? 'My order' : 'Arrange'}
             </button>
             <Link
               href={ROUTES.shop}
-              className="ml-[10px] inline-flex h-[40px] items-center gap-[10px] rounded-full bg-brand px-[22px] font-ui text-[14px] font-semibold text-white transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="ml-[10px] inline-flex h-[40px] items-center gap-[10px] rounded-[12px] bg-brand px-[22px] font-ui text-[14px] font-semibold text-white transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               View All Categories
               <ArrowRight aria-hidden="true" className="size-[16px]" strokeWidth={2.25} />

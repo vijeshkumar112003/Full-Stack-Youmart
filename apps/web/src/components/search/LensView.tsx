@@ -146,7 +146,7 @@ export function LensView({
           <p className="font-ui text-[16px] text-heading">Sign in to search with a photo.</p>
           <Link
             href="/account?returnTo=/lens"
-            className="mt-[16px] inline-block rounded-full bg-brand-accent px-[28px] py-[10px] font-ui text-[15px] font-semibold text-white"
+            className="mt-[16px] inline-block rounded-[12px] bg-brand-accent px-[28px] py-[10px] font-ui text-[15px] font-semibold text-white"
           >
             Sign in
           </Link>
@@ -224,7 +224,7 @@ export function LensView({
               type="button"
               disabled={phase.kind === 'searching'}
               onClick={() => fileRef.current?.click()}
-              className="flex items-center gap-[6px] rounded-full bg-brand-accent px-[18px] py-[9px] font-ui text-[14px] font-semibold text-white disabled:opacity-60"
+              className="flex items-center gap-[6px] rounded-[12px] bg-brand-accent px-[18px] py-[9px] font-ui text-[14px] font-semibold text-white disabled:opacity-60"
             >
               <ImageUp aria-hidden="true" className="size-[17px]" />
               {preview ? 'Another photo' : 'Choose photo'}
@@ -233,7 +233,7 @@ export function LensView({
               type="button"
               disabled={phase.kind === 'searching'}
               onClick={() => cameraRef.current?.click()}
-              className="flex items-center gap-[6px] rounded-full border-2 border-brand-accent px-[16px] py-[7px] font-ui text-[14px] font-semibold text-brand-accent disabled:opacity-60 md:hidden"
+              className="flex items-center gap-[6px] rounded-[10px] border-2 border-brand-accent px-[16px] py-[7px] font-ui text-[14px] font-semibold text-brand-accent disabled:opacity-60 md:hidden"
             >
               <Camera aria-hidden="true" className="size-[17px]" />
               Take photo
@@ -273,7 +273,7 @@ export function LensView({
                   .map((x) => (
                     <span
                       key={x}
-                      className="rounded-full bg-blue-50 px-[10px] py-[3px] font-ui text-[13px] text-brand-accent"
+                      className="rounded-[8px] bg-blue-50 px-[10px] py-[3px] font-ui text-[13px] text-brand-accent"
                     >
                       {x}
                     </span>
@@ -286,7 +286,7 @@ export function LensView({
                     <Link
                       key={c.id}
                       href={`/category/${c.slug}`}
-                      className="flex items-center gap-[2px] rounded-full bg-brand-accent py-[4px] pl-[12px] pr-[8px] font-ui text-[13px] font-semibold text-white"
+                      className="flex items-center gap-[2px] rounded-[8px] bg-brand-accent py-[4px] pl-[12px] pr-[8px] font-ui text-[13px] font-semibold text-white"
                     >
                       {c.name}
                       <ChevronRight aria-hidden="true" className="size-[14px]" />
@@ -301,7 +301,7 @@ export function LensView({
                     <Link
                       key={c.href + c.name}
                       href={c.href}
-                      className="rounded-full border border-brand-accent px-[12px] py-[3px] font-ui text-[13px] text-brand-accent hover:bg-blue-50"
+                      className="rounded-[8px] border border-brand-accent px-[12px] py-[3px] font-ui text-[13px] text-brand-accent hover:bg-blue-50"
                     >
                       {c.trail ? `${c.trail} › ${c.name}` : c.name}
                     </Link>

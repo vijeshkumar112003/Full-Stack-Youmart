@@ -85,7 +85,7 @@ export function CartTotals({ totals, destination, feeKnown = true }: CartTotalsP
       <div className="py-[16px]">
         <Link
           href="/checkout"
-          className="flex h-[36.8px] w-full items-center justify-center rounded-[30px] border-2 border-white bg-brand px-[36px] font-ui text-[16px] font-bold uppercase text-white transition-[opacity,box-shadow] duration-150 hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 lg:text-[17.6px]"
+          className="flex h-[36.8px] w-full items-center justify-center rounded-[10px] border-2 border-white bg-brand px-[36px] font-ui text-[16px] font-bold uppercase text-white transition-[opacity,box-shadow] duration-150 hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 lg:text-[17.6px]"
         >
           Checkout
         </Link>

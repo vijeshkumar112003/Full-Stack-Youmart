@@ -147,7 +147,7 @@ export function AppAccount() {
             <p className="truncate text-[13.5px] text-white/80">{loggedIn ? contact : 'Sign in to see orders, wallet & more'}</p>
           </div>
           {loggedIn ? (
-            <Link href={ROUTES.accountDetails} className="flex items-center gap-[4px] rounded-full bg-white/[0.18] px-[12px] py-[6px] font-ui text-[13px] font-semibold text-white">
+            <Link href={ROUTES.accountDetails} className="flex items-center gap-[4px] rounded-[10px] bg-white/[0.18] px-[12px] py-[6px] font-ui text-[13px] font-semibold text-white">
               <Pencil aria-hidden="true" className="size-[13px]" /> Edit
             </Link>
           ) : null}
@@ -164,7 +164,7 @@ export function AppAccount() {
               <span className="block font-ui text-[13px] text-ink-muted">YouMart Wallet</span>
               <span className="block font-ui text-[20px] font-bold text-heading">{balance ? formatMoney(balance) : '—'}</span>
             </span>
-            <span className="flex items-center gap-[2px] rounded-full bg-brand-popup-bg px-[12px] py-[7px] font-ui text-[13px] font-semibold text-brand">
+            <span className="flex items-center gap-[2px] rounded-[10px] bg-brand-popup-bg px-[12px] py-[7px] font-ui text-[13px] font-semibold text-brand">
               <Plus aria-hidden="true" className="size-[15px]" /> Add money
             </span>
           </Link>
@@ -202,7 +202,7 @@ export function AppAccount() {
           <span className="block font-ui text-[16px] font-bold text-white">Sell on YouMart</span>
           <span className="block truncate text-[13px] text-white/75">Take your business online</span>
         </span>
-        <span className="flex shrink-0 items-center gap-[5px] rounded-full border border-[#ffd23f]/60 px-[10px] py-[4px] font-ui text-[10.5px] font-bold tracking-[1px] text-[#ffd23f]">
+        <span className="flex shrink-0 items-center gap-[5px] rounded-[8px] border border-[#ffd23f]/60 px-[10px] py-[4px] font-ui text-[10.5px] font-bold tracking-[1px] text-[#ffd23f]">
           <span className="size-[6px] rounded-full bg-[#ffd23f]" /> COMING SOON
         </span>
       </Link>

@@ -46,18 +46,18 @@ type TextKey = 'fullName' | 'phone' | 'line1' | 'line2' | 'landmark' | 'city' | 
 const TYPE_ICON: Record<string, LucideIcon> = { HOME: House, WORK: Briefcase, OTHER: MapPin };
 
 const INPUT =
-  'h-[50px] w-full rounded-[14px] border bg-white pl-[42px] pr-[14px] font-ui text-[15px] text-ink-input transition-[border-color,box-shadow] placeholder:text-ink-placeholder focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
+  'h-[42px] w-full rounded-[12px] border bg-white pl-[38px] pr-[12px] font-ui text-[14.5px] lg:h-[50px] lg:rounded-[14px] lg:pl-[42px] lg:pr-[14px] lg:text-[15px] text-ink-input transition-[border-color,box-shadow] placeholder:text-ink-placeholder focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
 
 function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
-    <section className="rounded-[20px] border border-brand-popup-border bg-white p-[16px] font-ui shadow-rail-card lg:rounded-[24px] lg:p-[20px]">
-      <h3 className="mb-[14px] flex items-center gap-[10px] text-[15.5px] font-bold text-heading">
-        <span className="flex size-[32px] items-center justify-center rounded-[10px] bg-brand-popup-bg text-brand">
+    <section className="rounded-[20px] border border-brand-popup-border bg-white p-[12px] font-ui shadow-rail-card lg:rounded-[24px] lg:p-[20px]">
+      <h3 className="mb-[10px] flex items-center gap-[8px] text-[15px] font-bold text-heading lg:mb-[14px] lg:gap-[10px] lg:text-[15.5px]">
+        <span className="flex size-[28px] items-center justify-center rounded-[9px] bg-brand-popup-bg text-brand lg:size-[32px] lg:rounded-[10px]">
           <Icon aria-hidden="true" className="size-[17px]" />
         </span>
         {title}
       </h3>
-      <div className="grid gap-[14px]">{children}</div>
+      <div className="grid gap-[10px] lg:gap-[14px]">{children}</div>
     </section>
   );
 }
@@ -126,12 +126,12 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
     options: { optional?: boolean; placeholder?: string; autoComplete?: string; inputMode?: 'numeric' | 'tel'; type?: string; maxLength?: number } = {},
   ) => (
     <div>
-      <label htmlFor={`${id}-${key}`} className="mb-[6px] block text-[13px] font-semibold text-ink-muted">
+      <label htmlFor={`${id}-${key}`} className="mb-[4px] block text-[12.5px] font-semibold text-ink-muted lg:mb-[6px] lg:text-[13px]">
         {label}
         {options.optional ? <span className="font-normal"> (optional)</span> : null}
       </label>
       <div className="relative">
-        <Icon aria-hidden="true" className={`pointer-events-none absolute left-[14px] top-1/2 size-[18px] -translate-y-1/2 ${errors[key] ? 'text-woo-error' : 'text-brand'}`} />
+        <Icon aria-hidden="true" className={`pointer-events-none absolute left-[12px] top-1/2 size-[17px] -translate-y-1/2 lg:left-[14px] lg:size-[18px] ${errors[key] ? 'text-woo-error' : 'text-brand'}`} />
         <input
           id={`${id}-${key}`}
           type={options.type ?? 'text'}
@@ -161,7 +161,7 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
       className="font-ui"
     >
       {title ? (
-        <h2 id={`${id}-title`} className="mb-[14px] text-[20px] font-bold leading-[26px] text-heading">
+        <h2 id={`${id}-title`} className="mb-[10px] text-[18px] font-bold leading-[24px] text-heading lg:mb-[14px] lg:text-[20px] lg:leading-[26px]">
           {title}
         </h2>
       ) : null}
@@ -193,10 +193,10 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
         </div>
       ) : null}
 
-      <div className="grid gap-[14px] lg:grid-cols-2 lg:items-start lg:gap-[18px]">
-        <div className="grid gap-[14px] lg:gap-[18px]">
+      <div className="grid gap-[10px] lg:grid-cols-2 lg:items-start lg:gap-[18px]">
+        <div className="grid gap-[10px] lg:gap-[18px]">
           {pinned ? (
-            <div className="flex items-center gap-[12px] rounded-[20px] bg-[linear-gradient(135deg,#0142aa,#3b82f6)] p-[14px] text-white">
+            <div className="flex items-center gap-[12px] rounded-[16px] bg-[linear-gradient(135deg,#0142aa,#3b82f6)] p-[10px] text-white lg:rounded-[20px] lg:p-[14px]">
               <span className="flex size-[42px] shrink-0 items-center justify-center rounded-full bg-white/20">
                 <MapPin aria-hidden="true" className="size-[20px]" />
               </span>
@@ -205,7 +205,7 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
                 <span className="block truncate text-[15px] font-bold">{values.line1 || 'Selected spot'}</span>
                 {placeLine ? <span className="block truncate text-[12.5px] text-white/80">{placeLine}</span> : null}
               </span>
-              <button type="button" onClick={() => setMapOpen(true)} className="rounded-full bg-white px-[12px] py-[6px] text-[13px] font-bold text-brand">
+              <button type="button" onClick={() => setMapOpen(true)} className="rounded-[10px] bg-white px-[12px] py-[6px] text-[13px] font-bold text-brand">
                 Change
               </button>
             </div>
@@ -213,7 +213,7 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
             <button
               type="button"
               onClick={() => setMapOpen(true)}
-              className="flex w-full items-center gap-[10px] rounded-[16px] border border-dashed border-brand/40 bg-brand-popup-bg px-[14px] py-[13px] text-left text-[14px] font-semibold text-brand transition-colors hover:border-brand"
+              className="flex w-full items-center gap-[10px] rounded-[16px] border border-dashed border-brand/40 bg-brand-popup-bg px-[12px] py-[10px] text-left text-[13.5px] lg:px-[14px] lg:py-[13px] lg:text-[14px] font-semibold text-brand transition-colors hover:border-brand"
             >
               <MapPinned aria-hidden="true" className="size-[19px] shrink-0" />
               <span className="flex-1">Prefer the map? Drop a pin on your location</span>
@@ -238,7 +238,7 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
                     role="radio"
                     aria-checked={on}
                     onClick={() => set('addressType', type.value)}
-                    className={`inline-flex h-[40px] items-center gap-[7px] rounded-full px-[16px] text-[14px] font-bold transition-colors ${
+                    className={`inline-flex h-[36px] items-center gap-[7px] rounded-[12px] px-[14px] text-[13.5px] font-bold lg:h-[40px] lg:px-[16px] lg:text-[14px] transition-colors ${
                       on ? 'bg-brand text-white shadow-[0_6px_12px_rgba(1,66,170,0.25)]' : 'bg-white text-brand ring-1 ring-brand-popup-border hover:ring-brand'
                     }`}
                   >
@@ -247,7 +247,7 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
                 );
               })}
             </div>
-            <label className="flex cursor-pointer items-center gap-[12px] rounded-[16px] bg-[#f8faff] px-[14px] py-[12px]">
+            <label className="flex cursor-pointer items-center gap-[12px] rounded-[14px] bg-[#f8faff] px-[12px] py-[9px] lg:rounded-[16px] lg:px-[14px] lg:py-[12px]">
               <span className="min-w-0 flex-1">
                 <span className="block text-[14.5px] font-bold text-heading">Make this my default address</span>
                 <span className="block text-[12.5px] text-ink-muted">Used for deliveries and checkout</span>
@@ -280,7 +280,7 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
               State
             </label>
             <div className="relative">
-              <Globe2 aria-hidden="true" className={`pointer-events-none absolute left-[14px] top-1/2 size-[18px] -translate-y-1/2 ${errors.state ? 'text-woo-error' : 'text-brand'}`} />
+              <Globe2 aria-hidden="true" className={`pointer-events-none absolute left-[12px] top-1/2 size-[17px] -translate-y-1/2 lg:left-[14px] lg:size-[18px] ${errors.state ? 'text-woo-error' : 'text-brand'}`} />
               <select
                 id={`${id}-state`}
                 value={values.state}
@@ -305,18 +305,18 @@ export function AddressForm({ initial, title, onSave, onCancel }: AddressFormPro
         </Section>
       </div>
 
-      <div className="mt-[16px] flex gap-[10px] lg:mt-[20px] lg:justify-end">
+      <div className="mt-[12px] flex gap-[10px] lg:mt-[20px] lg:justify-end">
         <button
           type="button"
           onClick={onCancel}
-          className="h-[52px] flex-1 rounded-[16px] bg-white text-[15px] font-bold text-heading ring-1 ring-brand-popup-border transition-colors hover:ring-brand lg:w-[160px] lg:flex-none"
+          className="h-[46px] flex-1 rounded-[14px] bg-white lg:h-[52px] lg:rounded-[16px] text-[15px] font-bold text-heading ring-1 ring-brand-popup-border transition-colors hover:ring-brand lg:w-[160px] lg:flex-none"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="flex h-[52px] flex-[2] items-center justify-center gap-[8px] rounded-[16px] bg-brand text-[16px] font-bold text-white shadow-[0_10px_18px_rgba(1,66,170,0.3)] transition-colors hover:bg-[#013a96] disabled:cursor-wait disabled:opacity-70 lg:w-[240px] lg:flex-none"
+          className="flex h-[46px] flex-[2] items-center justify-center gap-[8px] rounded-[14px] bg-brand text-[15px] lg:h-[52px] lg:rounded-[16px] lg:text-[16px] font-bold text-white shadow-[0_10px_18px_rgba(1,66,170,0.3)] transition-colors hover:bg-[#013a96] disabled:cursor-wait disabled:opacity-70 lg:w-[240px] lg:flex-none"
         >
           {saving ? <Loader2 aria-hidden="true" className="size-[18px] animate-spin" /> : null}
           {saving ? 'Saving…' : 'Save address'}

@@ -11,15 +11,15 @@ export function ShopWithAssurance() {
   return (
     <section
       aria-labelledby="shop-assurance"
-      className="mb-[16px] rounded-[12px] border border-brand-popup-border bg-brand-popup-bg p-[16px]"
+      className="mb-[10px] rounded-[12px] border border-brand-popup-border bg-brand-popup-bg p-[12px]"
     >
-      <h2 id="shop-assurance" className="mb-[12px] font-ui text-[16px] font-bold text-heading">
+      <h2 id="shop-assurance" className="mb-[8px] font-ui text-[15px] font-bold text-heading">
         Shop with Assurance
       </h2>
-      <ul className="grid gap-[12px] sm:grid-cols-3">
+      <ul className="grid gap-[8px] sm:grid-cols-3">
         {POINTS.map(({ Icon, title, text }) => (
           <li key={title} className="flex items-start gap-[10px] sm:flex-col sm:items-start">
-            <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px] bg-white text-brand">
+            <span className="flex size-[32px] shrink-0 items-center justify-center rounded-[10px] bg-white text-brand">
               <Icon aria-hidden className="size-[19px]" strokeWidth={2} />
             </span>
             <span className="min-w-0">

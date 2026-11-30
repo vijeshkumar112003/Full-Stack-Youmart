@@ -199,7 +199,7 @@ export function RailPanels({ rails }: { rails: ProductRailSlider[] }) {
                 </Link>
                 <Link
                   href={`/shop?orderby=${RAIL_SORT[rail.key] ?? 'date'}`}
-                  className="flex h-[28px] shrink-0 items-center gap-[2px] rounded-full border border-white/30 bg-white/[0.18] pl-[10px] pr-[6px] font-ui text-[11.5px] font-bold text-white"
+                  className="flex h-[28px] shrink-0 items-center gap-[2px] rounded-[10px] border border-white/30 bg-white/[0.18] pl-[10px] pr-[6px] font-ui text-[11.5px] font-bold text-white"
                 >
                   View all <ChevronRight aria-hidden="true" className="size-[14px]" />
                 </Link>

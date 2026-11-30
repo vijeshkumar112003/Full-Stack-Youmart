@@ -171,7 +171,7 @@ export function SearchSuggestPanel({
                       key={b.value}
                       href={searchHref(b.value, { brand: b.value })}
                       onClick={onNavigate}
-                      className="inline-flex items-center gap-[6px] rounded-full border border-catalog-rule px-[10px] py-[4px] text-[13px] font-semibold text-heading hover:border-brand hover:text-brand"
+                      className="inline-flex items-center gap-[6px] rounded-[8px] border border-catalog-rule px-[10px] py-[4px] text-[13px] font-semibold text-heading hover:border-brand hover:text-brand"
                     >
                       <Tag aria-hidden="true" className="size-[12px]" /> {b.value}
                       <span className="font-normal text-ink-muted">{b.count.toLocaleString('en-IN')}</span>

@@ -83,7 +83,7 @@ export function CategoryTaxonomySidebar({
                 <summary className={`${ROW} cursor-pointer list-none [&::-webkit-details-marker]:hidden ${branch ? 'font-bold text-brand' : OFF}`}>
                   <Thumb src={sub.image} on={branch} />
                   <span className="min-w-0 flex-1 truncate">{sub.name}</span>
-                  <span className="shrink-0 rounded-full bg-brand-popup-bg px-[7px] py-[1px] text-[11px] font-bold text-brand">{sub.children.length}</span>
+                  <span className="shrink-0 rounded-[8px] bg-brand-popup-bg px-[7px] py-[1px] text-[11px] font-bold text-brand">{sub.children.length}</span>
                   <ChevronDown aria-hidden="true" className="size-[14px] shrink-0 text-ink-muted transition-transform group-open/sub:rotate-180" strokeWidth={2.5} />
                 </summary>
                 <ul className="mb-[6px] ml-[27px] mt-[2px] space-y-[1px] border-l-2 border-brand-popup-border pl-[8px]">

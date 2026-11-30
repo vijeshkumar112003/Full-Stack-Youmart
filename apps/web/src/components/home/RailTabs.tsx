@@ -143,7 +143,7 @@ export function RailTabs({
             role="tablist"
             aria-label="Product picks"
             onKeyDown={onKeyDown}
-            className="flex min-w-0 flex-1 gap-[4px] overflow-x-auto rounded-full bg-brand-popup-bg p-[5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex min-w-0 flex-1 gap-[4px] overflow-x-auto rounded-[10px] bg-brand-popup-bg p-[5px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {tabs.map((tab, index) => {
               const Icon = ICONS[tab.key];
@@ -161,7 +161,7 @@ export function RailTabs({
                   aria-controls={`${id}-panel-${index}`}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => select(index)}
-                  className={`flex h-[40px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-full px-[14px] font-ui text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 motion-reduce:transition-none ${
+                  className={`flex h-[40px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[12px] px-[14px] font-ui text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 motion-reduce:transition-none ${
                     selected
                       ? 'bg-brand text-white shadow-brand-button'
                       : 'text-heading hover:bg-white hover:text-brand'
@@ -171,7 +171,7 @@ export function RailTabs({
                   {tab.heading}
                   {tab.badge && (
                     <span
-                      className={`rounded-full px-[8px] py-[2px] text-[11px] font-bold leading-[1.4] ${
+                      className={`rounded-[8px] px-[8px] py-[2px] text-[11px] font-bold leading-[1.4] ${
                         selected
                           ? 'bg-white text-brand'
                           : 'bg-white text-price-discount ring-1 ring-cart-line'
@@ -187,7 +187,7 @@ export function RailTabs({
           <Link
             href={current.viewAllHref}
             aria-label={`View all - ${current.heading}`}
-            className="inline-flex h-[38px] shrink-0 items-center gap-[6px] rounded-full px-[12px] font-ui text-[13.5px] font-semibold text-brand transition-colors hover:bg-brand-popup-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex h-[38px] shrink-0 items-center gap-[6px] rounded-[12px] px-[12px] font-ui text-[13.5px] font-semibold text-brand transition-colors hover:bg-brand-popup-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             View all
             <ArrowRight aria-hidden="true" className="size-[15px]" strokeWidth={2.5} />

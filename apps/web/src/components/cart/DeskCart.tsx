@@ -181,7 +181,7 @@ export function DeskCart() {
               restore(removed.line, removed.index);
               setRemoved(null);
             }}
-            className="flex items-center gap-[6px] rounded-full bg-brand-popup-bg px-[14px] py-[7px] text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
+            className="flex items-center gap-[6px] rounded-[10px] bg-brand-popup-bg px-[14px] py-[7px] text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
           >
             <Undo2 aria-hidden="true" className="size-[14px]" /> Undo
           </button>
@@ -420,7 +420,7 @@ function Steps() {
       <ol className="flex items-center gap-[10px] font-ui">
         {steps.map((s, i) => (
           <li key={s} className="flex items-center gap-[10px]">
-            <span className={`flex items-center gap-[8px] rounded-full px-[14px] py-[7px] text-[13.5px] font-bold ${i === 0 ? 'bg-brand text-white shadow-[0_6px_12px_rgba(1,66,170,0.3)]' : 'bg-white text-ink-muted ring-1 ring-brand-popup-border'}`}>
+            <span className={`flex items-center gap-[8px] rounded-[10px] px-[14px] py-[7px] text-[13.5px] font-bold ${i === 0 ? 'bg-brand text-white shadow-[0_6px_12px_rgba(1,66,170,0.3)]' : 'bg-white text-ink-muted ring-1 ring-brand-popup-border'}`}>
               <span className={`flex size-[20px] items-center justify-center rounded-full text-[11.5px] ${i === 0 ? 'bg-white text-brand' : 'bg-brand-popup-bg text-brand'}`}>{i + 1}</span>
               {s}
             </span>
@@ -435,7 +435,7 @@ function Steps() {
 function DeliverTo({ address, signedIn }: { address: { fullName: string; city: string; state: string; pincode?: string } | null; signedIn: boolean }) {
   if (address) {
     return (
-      <span className="flex max-w-[380px] items-center gap-[8px] rounded-full bg-brand-popup-bg px-[12px] py-[6px] font-ui text-[13px] text-ink-body">
+      <span className="flex max-w-[380px] items-center gap-[8px] rounded-[10px] bg-brand-popup-bg px-[12px] py-[6px] font-ui text-[13px] text-ink-body">
         <MapPin aria-hidden="true" className="size-[15px] shrink-0 text-brand" />
         <span className="truncate">
           Deliver to <span className="font-bold text-heading">{address.fullName}</span>, {address.city}
@@ -447,7 +447,7 @@ function DeliverTo({ address, signedIn }: { address: { fullName: string; city: s
   return (
     <Link
       href={signedIn ? '/account/addresses' : loginHref('/cart')}
-      className="flex items-center gap-[8px] rounded-full bg-brand-popup-bg px-[12px] py-[6px] font-ui text-[13px] font-semibold text-brand hover:bg-brand hover:text-white"
+      className="flex items-center gap-[8px] rounded-[10px] bg-brand-popup-bg px-[12px] py-[6px] font-ui text-[13px] font-semibold text-brand hover:bg-brand hover:text-white"
     >
       <MapPin aria-hidden="true" className="size-[15px]" />
       {signedIn ? 'Add a delivery address' : 'Sign in to set delivery address'}

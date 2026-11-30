@@ -46,7 +46,7 @@ export function FreeDeliveryProgress({ subtotal, tone = 'light' }: { subtotal: M
         aria-valuenow={Math.round(p.ratio * 100)}
       >
         <div
-          className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${
+          className={`h-full rounded-[10px] transition-[width] duration-500 motion-reduce:transition-none ${
             dark ? 'bg-white' : p.unlocked ? 'bg-[#22c55e]' : 'bg-brand'
           }`}
           style={{ width: `${p.ratio * 100}%` }}

@@ -65,7 +65,7 @@ const TONES: Record<Tone, string> = {
 export function Badge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-[5px] whitespace-nowrap rounded-full px-[9px] py-[2px] text-[12px] font-semibold ring-1 ring-inset ${TONES[tone]}`}
+      className={`inline-flex items-center gap-[5px] whitespace-nowrap rounded-[8px] px-[9px] py-[2px] text-[12px] font-semibold ring-1 ring-inset ${TONES[tone]}`}
     >
       <span aria-hidden="true" className="size-[6px] rounded-full bg-current opacity-80" />
       {children}
@@ -141,7 +141,7 @@ export function Tabs<T extends string>({
             {tab.label}
             {tab.count !== undefined && (
               <span
-                className={`rounded-full px-[7px] text-[11.5px] ${
+                className={`rounded-[10px] px-[7px] text-[11.5px] ${
                   active ? 'bg-[#0142aa] text-white' : 'bg-[#dfe4ee] text-[#4a5670]'
                 }`}
               >

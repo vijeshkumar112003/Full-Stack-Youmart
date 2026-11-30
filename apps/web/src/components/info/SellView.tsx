@@ -217,7 +217,7 @@ export function SellView() {
 
   const label = 'mb-[6px] block text-[13.5px] font-semibold text-heading';
   const chip = (on: boolean) =>
-    `rounded-full border px-[14px] py-[6px] text-[13.5px] font-semibold transition-colors ${on ? 'border-brand bg-[#eef3fc] text-brand' : 'border-catalog-rule text-heading hover:border-brand'}`;
+    `rounded-[10px] border px-[14px] py-[6px] text-[13.5px] font-semibold transition-colors ${on ? 'border-brand bg-[#eef3fc] text-brand' : 'border-catalog-rule text-heading hover:border-brand'}`;
 
   return (
     <div className="font-ui">
@@ -228,7 +228,7 @@ export function SellView() {
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-[40px] px-[20px] py-[56px] lg:max-w-[1440px] lg:grid-cols-[1.1fr_1fr] lg:gap-[64px] lg:px-[32px] lg:py-[64px]">
           <div>
             <span
-              className="inline-flex items-center gap-[8px] rounded-full bg-white/10 px-[12px] py-[5px] text-[12.5px] font-bold uppercase tracking-[0.1em]"
+              className="inline-flex items-center gap-[8px] rounded-[8px] bg-white/10 px-[12px] py-[5px] text-[12.5px] font-bold uppercase tracking-[0.1em]"
               style={{ color: GOLD }}
             >
               <span className="size-[7px] animate-pulse rounded-full" style={{ background: GOLD }} /> Launching soon · early
@@ -253,7 +253,7 @@ export function SellView() {
               {['No fees to apply', 'Takes about a minute', '5 lakh+ products already live'].map((t) => (
                 <li
                   key={t}
-                  className="flex items-center gap-[6px] rounded-full bg-white/[0.08] px-[12px] py-[6px] text-[13px] font-semibold ring-1 ring-white/15"
+                  className="flex items-center gap-[6px] rounded-[10px] bg-white/[0.08] px-[12px] py-[6px] text-[13px] font-semibold ring-1 ring-white/15"
                 >
                   <CheckCircle2 aria-hidden="true" className="size-[14px]" style={{ color: GOLD }} />
                   {t}

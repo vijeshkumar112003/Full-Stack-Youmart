@@ -106,13 +106,14 @@ export async function getProductDetail(slug: string): Promise<ProductDetailData 
     const detail = await catalogApi.catalog.getProduct(slug);
     const related = await catalogApi.catalog.listProducts({
       category: detail.category.slug,
-      limit: 5,
+      limit: 13,
     });
+    // "Complete your choice": 12 from the same category (4 left the desktop row half empty).
     return toProductDetailData(
       detail,
       related.items
         .filter((item) => item.id !== detail.id)
-        .slice(0, 4)
+        .slice(0, 12)
         .map(toCardData),
     );
   } catch (err) {

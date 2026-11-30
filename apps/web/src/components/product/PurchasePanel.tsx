@@ -60,7 +60,7 @@ export function PurchasePanel({ product, title }: PurchasePanelProps) {
   const step =
     'flex h-[35px] w-[30px] items-center justify-center border border-catalog-qtyBorder bg-brand font-sans text-[18px] font-semibold leading-none text-white disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1';
   const pill =
-    'h-[35px] w-full rounded-full bg-brand px-[20px] font-sans text-[14px] font-semibold uppercase leading-none text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-wait';
+    'h-[35px] w-full rounded-[10px] bg-brand px-[20px] font-sans text-[14px] font-semibold uppercase leading-none text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-wait';
 
   return (
     <form onSubmit={onSubmit}>
@@ -98,7 +98,7 @@ export function PurchasePanel({ product, title }: PurchasePanelProps) {
       {inCart ? (
         <Link
           href="/cart"
-          className="flex h-[35px] w-full items-center justify-center gap-[6px] rounded-full bg-[#ffc200] px-[20px] font-sans text-[14px] font-semibold uppercase leading-none text-heading transition-[filter] hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc200] focus-visible:ring-offset-2"
+          className="flex h-[35px] w-full items-center justify-center gap-[6px] rounded-[10px] bg-[#ffc200] px-[20px] font-sans text-[14px] font-semibold uppercase leading-none text-heading transition-[filter] hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc200] focus-visible:ring-offset-2"
         >
           <CheckCircle2 aria-hidden="true" className="size-[16px]" />
           Go to Cart

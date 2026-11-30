@@ -133,7 +133,7 @@ export function BestCategoriesShowcase({ slides }: { slides: BestCategorySlide[]
             <div className="flex shrink-0 items-center gap-[10px]">
               <Link
                 href={slide.href}
-                className="mr-[6px] inline-flex h-[40px] items-center gap-[8px] rounded-full bg-brand px-[18px] font-ui text-[13.5px] font-semibold text-white transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                className="mr-[6px] inline-flex h-[40px] items-center gap-[8px] rounded-[12px] bg-brand px-[18px] font-ui text-[13.5px] font-semibold text-white transition-[opacity,box-shadow] hover:opacity-90 hover:shadow-brand-button focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               >
                 Shop {slide.name}
                 <ArrowRight aria-hidden="true" className="size-[15px]" strokeWidth={2.5} />
@@ -184,7 +184,7 @@ export function BestCategoriesShowcase({ slides }: { slides: BestCategorySlide[]
                     type="button"
                     aria-current={current ? 'true' : undefined}
                     onClick={() => go(i)}
-                    className={`relative h-[34px] overflow-hidden whitespace-nowrap rounded-full border px-[14px] font-ui text-[12.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    className={`relative h-[34px] overflow-hidden whitespace-nowrap rounded-[12px] border px-[14px] font-ui text-[12.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       current
                         ? 'border-brand bg-brand text-white shadow-brand-button'
                         : 'border-cart-line bg-white text-heading hover:border-brand hover:text-brand'

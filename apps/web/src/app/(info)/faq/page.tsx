@@ -8,16 +8,16 @@ import { RichText } from '@/components/info/RichText';
 
 export const metadata: Metadata = { title: 'FAQ - You Mart' };
 
-const TEXT = 'font-ui text-[14.6px] leading-[1.6] text-ink-body lg:text-[16px]';
+const TEXT = 'font-ui text-[13.5px] leading-[1.5] text-ink-body lg:text-[16px] lg:leading-[1.6]';
 
 // Live Elementor accordion: 1px #ececec rules, 16px bold titles, +/- icon, one item open at a time.
 export default function FaqPage() {
   return (
     <>
       <PageHero title={FAQ_PAGE.title} text={FAQ_PAGE.subtitle} />
-      <div className="mx-auto max-w-[1240px] px-[20px] py-[50px] lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-[32px] lg:py-[64px]">
+      <div className="mx-auto max-w-[1240px] px-[12px] py-[14px] lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-[32px] lg:px-[20px] lg:py-[64px]">
         <div>
-          <h2 className="mb-[24px] font-ui text-[24px] font-semibold uppercase leading-[1.3] text-info-faqHeading lg:mb-[20px] lg:text-[28px] lg:font-bold lg:normal-case lg:text-heading">
+          <h2 className="mb-[10px] font-ui text-[18px] font-semibold uppercase leading-[1.3] text-info-faqHeading lg:mb-[20px] lg:text-[28px] lg:font-bold lg:normal-case lg:text-heading">
             {FAQ_PAGE.heading}
           </h2>
           <div className="border-x border-t border-info-accordionLine lg:flex lg:flex-col lg:gap-[12px] lg:border-0">
@@ -28,7 +28,7 @@ export default function FaqPage() {
                 open={index === 0}
                 className="group border-b border-info-accordionLine lg:rounded-[20px] lg:border lg:border-brand-popup-border lg:bg-white lg:shadow-rail-card lg:transition-shadow lg:open:shadow-[0_12px_28px_rgba(1,66,170,0.12)] lg:open:ring-1 lg:open:ring-brand/30"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-[16px] p-[16px] font-ui text-[15px] font-bold leading-[1.3] text-ink-body group-open:text-info-accordionIcon lg:px-[20px] lg:py-[18px] lg:text-[16.5px] lg:text-heading lg:group-open:text-brand [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-[12px] px-[12px] py-[11px] font-ui text-[14px] font-bold leading-[1.3] text-ink-body group-open:text-info-accordionIcon lg:px-[20px] lg:py-[18px] lg:text-[16.5px] lg:text-heading lg:group-open:text-brand [&::-webkit-details-marker]:hidden">
                   <span className="flex items-center gap-[14px]">
                     <span aria-hidden="true" className="hidden size-[34px] shrink-0 items-center justify-center rounded-[11px] bg-brand-popup-bg text-[14px] font-bold text-brand group-open:bg-brand group-open:text-white lg:flex">
                       {index + 1}
@@ -44,11 +44,11 @@ export default function FaqPage() {
                   </span>
                 </summary>
                 <div
-                  className={`${TEXT} border-t border-info-accordionLine px-[16px] pb-[16px] pt-[5px] lg:border-brand-popup-border lg:px-[20px] lg:pb-[20px] lg:pl-[68px] lg:pt-[8px]`}
+                  className={`${TEXT} border-t border-info-accordionLine px-[12px] pb-[10px] pt-[2px] lg:border-brand-popup-border lg:px-[20px] lg:pb-[20px] lg:pl-[68px] lg:pt-[8px]`}
                 >
                   {item.answer.map((part, partIndex) =>
                     typeof part === 'string' ? (
-                      <p key={partIndex} className="mt-[10px]">
+                      <p key={partIndex} className="mt-[6px] lg:mt-[10px]">
                         <RichText text={part} />
                       </p>
                     ) : (
@@ -65,14 +65,14 @@ export default function FaqPage() {
           </div>
         </div>
 
-        <aside className="mt-[30px] space-y-[16px] font-ui lg:sticky lg:top-[16px] lg:mt-[56px]">
-          <div className="rounded-[24px] bg-[linear-gradient(140deg,#0142aa,#3b82f6)] p-[22px] text-white shadow-[0_14px_32px_rgba(1,66,170,0.25)]">
-            <span className="flex size-[46px] items-center justify-center rounded-[14px] bg-white/15">
+        <aside className="mt-[14px] space-y-[10px] font-ui lg:space-y-[16px] lg:sticky lg:top-[16px] lg:mt-[56px]">
+          <div className="rounded-[18px] bg-[linear-gradient(140deg,#0142aa,#3b82f6)] p-[14px] text-white lg:rounded-[24px] lg:p-[22px] shadow-[0_14px_32px_rgba(1,66,170,0.25)]">
+            <span className="hidden size-[46px] items-center justify-center rounded-[14px] bg-white/15 lg:flex">
               <MessageCircleQuestion aria-hidden="true" className="size-[22px]" />
             </span>
-            <p className="mt-[12px] text-[19px] font-bold">Still have a question?</p>
+            <p className="text-[17px] font-bold lg:mt-[12px] lg:text-[19px]">Still have a question?</p>
             <p className="mt-[4px] text-[14px] text-white/80">Ask Yumo for an instant answer, or talk to our team.</p>
-            <div className="mt-[16px] grid gap-[8px]">
+            <div className="mt-[10px] grid gap-[8px] lg:mt-[16px]">
               <Link href="/ask/yumo" className="flex items-center justify-center gap-[8px] rounded-[12px] bg-white py-[10px] text-[14.5px] font-bold text-brand hover:bg-brand-popup-bg">
                 <Sparkles aria-hidden="true" className="size-[16px]" /> Ask Yumo
               </Link>

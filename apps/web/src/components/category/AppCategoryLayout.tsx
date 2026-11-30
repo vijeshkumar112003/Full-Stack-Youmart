@@ -134,7 +134,7 @@ export function AppCategoryLayout({
                 <Link
                   key={b.value}
                   href={brandHref(on ? null : b.value)}
-                  aria-label={`${b.value} (${b.count})`}
+                  aria-label={b.value}
                   className={`flex h-[48px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border bg-white px-[4px] [&_img]:!max-h-[30px] [&_span]:!text-[11px] ${on ? 'border-brand ring-1 ring-brand' : 'border-[#e3e9f3]'}`}
                 >
                   <BrandLogo name={b.value} />

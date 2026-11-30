@@ -96,7 +96,7 @@ export function DeskAds({
         <Megaphone aria-hidden="true" className="absolute bottom-[-26px] right-[330px] size-[150px] rotate-[-12deg] text-white/[0.06]" />
         <div className="relative flex items-center gap-[32px]">
           <div className="min-w-0 flex-1">
-            <span className="inline-flex items-center gap-[6px] rounded-full bg-white/10 px-[12px] py-[5px] text-[12px] font-bold tracking-[0.12em]">
+            <span className="inline-flex items-center gap-[6px] rounded-[8px] bg-white/10 px-[12px] py-[5px] text-[12px] font-bold tracking-[0.12em]">
               <Megaphone aria-hidden="true" className="size-[13px]" style={{ color: ORANGE }} /> YOUMART ADS
             </span>
             <p className="mt-[14px] text-[36px] font-bold leading-[1.15]">
@@ -190,7 +190,7 @@ export function DeskAds({
           </h2>
           <Link
             href={ROUTES.adsNew}
-            className="inline-flex items-center gap-[6px] rounded-full bg-[#3b1a8f] px-[16px] py-[8px] text-[14px] font-bold text-white transition-colors hover:bg-[#2e1470]"
+            className="inline-flex items-center gap-[6px] rounded-[10px] bg-[#3b1a8f] px-[16px] py-[8px] text-[14px] font-bold text-white transition-colors hover:bg-[#2e1470]"
           >
             <Plus aria-hidden="true" className="size-[16px]" /> Create an ad
           </Link>
@@ -252,13 +252,13 @@ export function DeskAds({
                       ) : (
                         <PlayCircle aria-hidden="true" className="size-[30px] text-white" />
                       )}
-                      <span className="absolute left-[6px] top-[6px] inline-flex items-center gap-[4px] rounded-full bg-black/60 px-[7px] py-[1px] text-[10.5px] font-semibold text-white">
+                      <span className="absolute left-[6px] top-[6px] inline-flex items-center gap-[4px] rounded-[8px] bg-black/60 px-[7px] py-[1px] text-[10.5px] font-semibold text-white">
                         {ad.kind === 'IMAGE' ? <ImageIcon aria-hidden="true" className="size-[11px]" /> : <Video aria-hidden="true" className="size-[11px]" />}
                         {ad.kind === 'IMAGE' ? `${ad.media.length} photo${ad.media.length === 1 ? '' : 's'}` : 'Video'}
                       </span>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <span className="inline-flex items-center gap-[4px] rounded-full px-[9px] py-[2px] text-[12px] font-bold" style={{ background: st.bg, color: st.fg }}>
+                      <span className="inline-flex items-center gap-[4px] rounded-[8px] px-[9px] py-[2px] text-[12px] font-bold" style={{ background: st.bg, color: st.fg }}>
                         <st.Icon aria-hidden="true" className="size-[12px]" /> {st.label}
                       </span>
                       <p className="mt-[5px] truncate text-[16px] font-bold text-heading">{ad.headline}</p>

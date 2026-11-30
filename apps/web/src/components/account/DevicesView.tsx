@@ -90,7 +90,7 @@ export function DevicesView() {
           <p className="flex flex-wrap items-center gap-[8px] text-[15px] font-semibold text-heading">
             {d.label}
             {d.current ? (
-              <span className="rounded-full bg-[#e8f7ee] px-[8px] py-[1px] text-[11.5px] font-semibold text-[#15803d]">
+              <span className="rounded-[8px] bg-[#e8f7ee] px-[8px] py-[1px] text-[11.5px] font-semibold text-[#15803d]">
                 This browser
               </span>
             ) : null}

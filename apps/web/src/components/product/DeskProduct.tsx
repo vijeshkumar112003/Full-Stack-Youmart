@@ -203,7 +203,7 @@ export function DeskProductMain({ product, children }: { product: ProductDetailD
               <span>Inclusive of all taxes</span>
             </div>
             {off > 0 ? (
-              <span className="mt-[8px] inline-flex items-center gap-[5px] rounded-full bg-[#fff1f1] px-[10px] py-[4px] text-[12.5px] font-bold text-[#e11d48]">
+              <span className="mt-[8px] inline-flex items-center gap-[5px] rounded-[8px] bg-[#fff1f1] px-[10px] py-[4px] text-[12.5px] font-bold text-[#e11d48]">
                 <Tag aria-hidden="true" className="size-[12px]" /> You save {money((Number(mrp) - Number(price)).toFixed(2) as Money)}
               </span>
             ) : null}
@@ -377,7 +377,7 @@ function DeskGallery({
           type="button"
           onClick={() => setLightbox(true)}
           aria-label="View images full screen"
-          className="absolute bottom-[14px] right-[14px] flex items-center gap-[6px] rounded-full bg-white/95 px-[12px] py-[7px] font-ui text-[12.5px] font-semibold text-heading shadow-[0_4px_12px_rgba(1,66,170,0.15)] hover:text-brand"
+          className="absolute bottom-[14px] right-[14px] flex items-center gap-[6px] rounded-[10px] bg-white/95 px-[12px] py-[7px] font-ui text-[12.5px] font-semibold text-heading shadow-[0_4px_12px_rgba(1,66,170,0.15)] hover:text-brand"
         >
           <Maximize2 aria-hidden="true" className="size-[14px]" />
           {count > 1 ? `${index + 1} / ${count}` : 'Full view'}
@@ -733,8 +733,8 @@ function DeskReviews({ slug, title, rating, count }: { slug: string; title: stri
             {dist.map(({ n, c }) => (
               <li key={n} className="flex items-center gap-[8px] text-[12.5px] font-semibold text-ink-body">
                 <span className="w-[22px]">{n}★</span>
-                <span className="h-[8px] flex-1 overflow-hidden rounded-full bg-white">
-                  <span className="block h-full rounded-full bg-[#f5a524]" style={{ width: `${(c / shownTotal) * 100}%` }} />
+                <span className="h-[8px] flex-1 overflow-hidden rounded-[8px] bg-white">
+                  <span className="block h-full rounded-[10px] bg-[#f5a524]" style={{ width: `${(c / shownTotal) * 100}%` }} />
                 </span>
                 <span className="w-[20px] text-right text-ink-muted">{c}</span>
               </li>
@@ -772,7 +772,7 @@ function DeskReviews({ slug, title, rating, count }: { slug: string; title: stri
                       <p className="flex items-center gap-[8px] text-[14px] font-bold text-heading">
                         {r.author}
                         {r.verifiedPurchase ? (
-                          <span className="inline-flex items-center gap-[3px] rounded-full bg-[#e8f8ee] px-[8px] py-[1px] text-[11px] font-bold text-[#15803d]">
+                          <span className="inline-flex items-center gap-[3px] rounded-[8px] bg-[#e8f8ee] px-[8px] py-[1px] text-[11px] font-bold text-[#15803d]">
                             <BadgeCheck aria-hidden="true" className="size-[12px]" /> Verified buyer
                           </span>
                         ) : null}
@@ -792,7 +792,7 @@ function DeskReviews({ slug, title, rating, count }: { slug: string; title: stri
             </ol>
           )}
           {state.hasMore ? (
-            <button type="button" onClick={state.loadMore} className="mt-[14px] rounded-full bg-brand-popup-bg px-[18px] py-[9px] font-ui text-[14px] font-bold text-brand hover:bg-brand hover:text-white">
+            <button type="button" onClick={state.loadMore} className="mt-[14px] rounded-[12px] bg-brand-popup-bg px-[18px] py-[9px] font-ui text-[14px] font-bold text-brand hover:bg-brand hover:text-white">
               Show more reviews
             </button>
           ) : null}

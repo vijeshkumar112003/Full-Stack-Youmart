@@ -302,7 +302,7 @@ export function YouFindRoom() {
             <h2 className="mb-[10px] text-[16px] font-semibold text-heading">Try asking</h2>
             <div className="flex flex-wrap gap-[8px]">
               {EXAMPLES.map((e) => (
-                <button key={e} type="button" onClick={() => void ask(e)} disabled={!!sending} className="rounded-full border border-catalog-rule px-[12px] py-[5px] text-[13px] text-heading hover:border-[#059669] hover:text-[#047857]">
+                <button key={e} type="button" onClick={() => void ask(e)} disabled={!!sending} className="rounded-[8px] border border-catalog-rule px-[12px] py-[5px] text-[13px] text-heading hover:border-[#059669] hover:text-[#047857]">
                   {e}
                 </button>
               ))}

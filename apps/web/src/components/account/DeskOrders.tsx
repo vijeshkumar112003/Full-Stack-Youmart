@@ -186,7 +186,7 @@ export function DeskOrdersView({
               setQuery('');
               setFilter('all');
             }}
-            className="mt-[6px] rounded-full bg-brand-popup-bg px-[16px] py-[8px] text-[13.5px] font-bold text-brand hover:bg-brand hover:text-white"
+            className="mt-[6px] rounded-[10px] bg-brand-popup-bg px-[16px] py-[8px] text-[13.5px] font-bold text-brand hover:bg-brand hover:text-white"
           >
             Show all orders
           </button>
@@ -215,7 +215,7 @@ export function DeskOrdersView({
           type="button"
           onClick={() => void loadMore()}
           disabled={loadingMore}
-          className="mx-auto mt-[8px] flex items-center gap-[8px] rounded-full border border-brand bg-white px-[22px] py-[11px] text-[14px] font-bold text-brand hover:bg-brand hover:text-white"
+          className="mx-auto mt-[8px] flex items-center gap-[8px] rounded-[12px] border border-brand bg-white px-[22px] py-[11px] text-[14px] font-bold text-brand hover:bg-brand hover:text-white"
         >
           {loadingMore ? <Loader2 aria-hidden="true" className="size-[16px] animate-spin" /> : null} Show older orders
         </button>
@@ -267,7 +267,7 @@ export function DeskOrderCard({ order, cards }: { order: OrderListItem; cards: R
             <dd className="flex items-center justify-end gap-[6px] text-[15px] font-bold">
               {order.paymentMethod ? (
                 <span
-                  className={`flex items-center gap-[3px] rounded-full px-[7px] py-[1px] text-[10.5px] font-bold ${order.paymentMethod === 'COD' ? 'bg-[#fef3c7] text-[#92400e]' : 'bg-[#e8f7ee] text-[#15803d]'}`}
+                  className={`flex items-center gap-[3px] rounded-[8px] px-[7px] py-[1px] text-[10.5px] font-bold ${order.paymentMethod === 'COD' ? 'bg-[#fef3c7] text-[#92400e]' : 'bg-[#e8f7ee] text-[#15803d]'}`}
                 >
                   {order.paymentMethod === 'COD' ? <Banknote aria-hidden="true" className="size-[11px]" /> : <CreditCard aria-hidden="true" className="size-[11px]" />}
                   {order.paymentMethod === 'COD' ? 'COD' : 'Paid'}
@@ -323,13 +323,13 @@ export function DeskOrderCard({ order, cards }: { order: OrderListItem; cards: R
                   </div>
                   {l.sellerStatus === 'DELIVERED' && card?.slug ? (
                     <div className="flex shrink-0 items-center gap-[8px]">
-                      <Link href={`/product/${card.slug}#d-reviews`} className="flex items-center gap-[2px] rounded-full border border-brand-popup-border bg-white px-[10px] py-[6px] hover:border-[#f5a524]">
+                      <Link href={`/product/${card.slug}#d-reviews`} className="flex items-center gap-[2px] rounded-[10px] border border-brand-popup-border bg-white px-[10px] py-[6px] hover:border-[#f5a524]">
                         {[1, 2, 3, 4, 5].map((n) => (
                           <Star key={n} aria-hidden="true" className="size-[13px] fill-[#c2cad6] text-[#c2cad6]" />
                         ))}
                         <span className="ml-[4px] text-[12.5px] font-bold text-heading">Rate</span>
                       </Link>
-                      <Link href={`/product/${card.slug}`} className="flex items-center gap-[5px] rounded-full bg-brand px-[12px] py-[7px] text-[12.5px] font-bold text-white hover:bg-[#013a96]">
+                      <Link href={`/product/${card.slug}`} className="flex items-center gap-[5px] rounded-[10px] bg-brand px-[12px] py-[7px] text-[12.5px] font-bold text-white hover:bg-[#013a96]">
                         <RefreshCw aria-hidden="true" className="size-[13px]" /> Buy again
                       </Link>
                     </div>

@@ -50,7 +50,7 @@ export function DeskCheckoutSteps({ paying }: { paying: boolean }) {
         {steps.map((s, i) => {
           const chip = (
             <span
-              className={`flex items-center gap-[8px] rounded-full px-[14px] py-[7px] text-[13.5px] font-bold ${
+              className={`flex items-center gap-[8px] rounded-[12px] px-[14px] py-[7px] text-[13.5px] font-bold ${
                 s.state === 'on'
                   ? 'bg-brand text-white shadow-[0_6px_12px_rgba(1,66,170,0.3)]'
                   : s.state === 'done'
@@ -201,7 +201,7 @@ export function DeskItems({
                 </button>
               </span>
             ) : (
-              <span className="rounded-full bg-white px-[10px] py-[4px] text-[13px] font-bold text-heading ring-1 ring-cart-line">× {l.quantity}</span>
+              <span className="rounded-[8px] bg-white px-[10px] py-[4px] text-[13px] font-bold text-heading ring-1 ring-cart-line">× {l.quantity}</span>
             )}
             <span className="w-[100px] shrink-0 text-right text-[15.5px] font-bold text-heading">{formatMoney(l.lineTotal)}</span>
           </li>

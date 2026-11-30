@@ -231,7 +231,6 @@ export function FilterSheet({
             key={v.value}
             round={!multiple}
             label={valueLabel(facet, v.value)}
-            count={v.count}
             on={sel.includes(v.value)}
             onClick={() =>
               multiple
@@ -258,7 +257,7 @@ export function FilterSheet({
         <SlidersHorizontal aria-hidden="true" className="size-[16px]" />
         Filters
         {count > 0 ? (
-          <span className="flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-white px-[5px] text-[11.5px] text-brand">{count}</span>
+          <span className="flex h-[20px] min-w-[20px] items-center justify-center rounded-[8px] bg-white px-[5px] text-[11.5px] text-brand">{count}</span>
         ) : null}
       </button>
     ) : (
@@ -266,12 +265,12 @@ export function FilterSheet({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex shrink-0 items-center gap-[5px] rounded-full border border-brand/30 bg-white px-[10px] py-[4px] font-ui text-[12.5px] font-semibold text-brand"
+        className="flex shrink-0 items-center gap-[5px] rounded-[8px] border border-brand/30 bg-white px-[10px] py-[4px] font-ui text-[12.5px] font-semibold text-brand"
       >
         <SlidersHorizontal aria-hidden="true" className="size-[13px]" />
         Filter &amp; Sort
         {count > 0 ? (
-          <span className="flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-brand px-[4px] text-[10px] font-bold text-white">{count}</span>
+          <span className="flex h-[16px] min-w-[16px] items-center justify-center rounded-[8px] bg-brand px-[4px] text-[10px] font-bold text-white">{count}</span>
         ) : null}
       </button>
     );
@@ -335,7 +334,7 @@ export function FilterSheet({
                     {on ? <span aria-hidden="true" className="absolute inset-y-[8px] left-0 w-[4px] rounded-r-[4px] bg-brand" /> : null}
                     <span className="min-w-0 flex-1">{s.label}</span>
                     {n > 0 && s.key !== 'sort' ? (
-                      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-[5px] text-[10.5px] font-bold text-white">{n}</span>
+                      <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-[8px] bg-brand px-[5px] text-[10.5px] font-bold text-white">{n}</span>
                     ) : n > 0 ? (
                       <span aria-hidden="true" className="size-[7px] rounded-full bg-brand" />
                     ) : null}
@@ -383,13 +382,11 @@ function Row({
   on,
   onClick,
   round = false,
-  count,
 }: {
   label: React.ReactNode;
   on: boolean;
   onClick: () => void;
   round?: boolean;
-  count?: number;
 }) {
   return (
     <button
@@ -411,7 +408,6 @@ function Row({
         </span>
       )}
       <span className={`min-w-0 flex-1 truncate text-[14px] ${on ? 'font-semibold text-heading' : 'text-ink-body'}`}>{label}</span>
-      {count != null ? <span className="shrink-0 text-[12px] text-ink-muted">{count}</span> : null}
     </button>
   );
 }

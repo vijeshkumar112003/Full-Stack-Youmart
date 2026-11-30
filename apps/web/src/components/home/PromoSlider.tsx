@@ -89,7 +89,7 @@ export function PromoSlider() {
                       />
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-[16px] right-[16px] inline-flex translate-y-[6px] items-center gap-[6px] rounded-full bg-white px-[16px] py-[8px] font-ui text-[13px] font-semibold text-brand opacity-0 shadow-[0_6px_18px_rgba(0,0,0,0.18)] transition-[opacity,transform] duration-500 group-hover/banner:translate-y-0 group-hover/banner:opacity-100 group-focus-visible/banner:translate-y-0 group-focus-visible/banner:opacity-100"
+                        className="absolute bottom-[16px] right-[16px] inline-flex translate-y-[6px] items-center gap-[6px] rounded-[10px] bg-white px-[16px] py-[8px] font-ui text-[13px] font-semibold text-brand opacity-0 shadow-[0_6px_18px_rgba(0,0,0,0.18)] transition-[opacity,transform] duration-500 group-hover/banner:translate-y-0 group-hover/banner:opacity-100 group-focus-visible/banner:translate-y-0 group-focus-visible/banner:opacity-100"
                       >
                         Shop now
                         <ArrowRight className="size-[14px]" strokeWidth={2.5} />
@@ -136,7 +136,7 @@ export function PromoSlider() {
                   onClick={() => go(slide)}
                   aria-label={`Show offers ${slide + 1} of ${count}`}
                   aria-current={current ? 'true' : undefined}
-                  className={`relative h-[8px] overflow-hidden rounded-full transition-[width,background-color] duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                  className={`relative h-[8px] overflow-hidden rounded-[8px] transition-[width,background-color] duration-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 motion-reduce:transition-none ${
                     current ? 'w-[40px] bg-brand/20' : 'w-[8px] bg-brand/25 hover:bg-brand/50'
                   }`}
                 >
@@ -144,7 +144,7 @@ export function PromoSlider() {
                     <span
                       key={`${index}-${running}`}
                       aria-hidden="true"
-                      className={`absolute inset-0 origin-left rounded-full bg-brand ${
+                      className={`absolute inset-0 origin-left rounded-[10px] bg-brand ${
                         running ? 'animate-slide-progress' : ''
                       }`}
                       style={

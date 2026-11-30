@@ -15,7 +15,7 @@ export function RegisterMethods({ returnTo }: { returnTo?: string }) {
       role="tab"
       aria-selected={method === value}
       onClick={() => setMethod(value)}
-      className={`flex-1 rounded-full px-[14px] py-[9px] font-ui text-[14px] font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+      className={`flex-1 rounded-[12px] px-[14px] py-[9px] font-ui text-[14px] font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
         method === value ? 'bg-brand text-white shadow-brand-button' : 'text-brand hover:bg-white'
       }`}
     >
@@ -27,7 +27,7 @@ export function RegisterMethods({ returnTo }: { returnTo?: string }) {
       <div
         role="tablist"
         aria-label="Register method"
-        className="mb-[16px] mt-[12px] flex gap-[6px] rounded-full bg-brand-popup-bg p-[5px]"
+        className="mb-[16px] mt-[12px] flex gap-[6px] rounded-[10px] bg-brand-popup-bg p-[5px]"
       >
         {tab('otp', 'Quick sign-up (OTP)')}
         {tab('username', 'Username & password')}

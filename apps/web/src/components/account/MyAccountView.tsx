@@ -70,7 +70,7 @@ function LoginView({ returnTo }: { returnTo?: string }) {
               { Icon: Wallet, text: 'Instant refunds' },
               { Icon: Zap, text: 'Faster checkout' },
             ].map(({ Icon, text }) => (
-              <li key={text} className="flex items-center gap-[8px] rounded-full bg-white/15 px-[14px] py-[8px] text-[13.5px] font-semibold">
+              <li key={text} className="flex items-center gap-[8px] rounded-[10px] bg-white/15 px-[14px] py-[8px] text-[13.5px] font-semibold">
                 <Icon aria-hidden="true" className="size-[16px] text-[#ffd60a]" /> {text}
               </li>
             ))}

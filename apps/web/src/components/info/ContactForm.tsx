@@ -49,11 +49,11 @@ export function ContactForm() {
       onSubmit={onSubmit}
       noValidate
       aria-labelledby={`${id}-title`}
-      className="rounded-[10px] border border-catalog-rule bg-white p-[20px] lg:rounded-[28px] lg:border-brand-popup-border lg:p-[30px] lg:shadow-rail-card"
+      className="rounded-[14px] border border-catalog-rule bg-white p-[12px] lg:rounded-[28px] lg:border-brand-popup-border lg:p-[30px] lg:shadow-rail-card"
     >
       <h2
         id={`${id}-title`}
-        className="mb-[16px] font-ui text-[20px] font-semibold uppercase leading-[1.3] text-heading lg:mb-[4px] lg:text-[24px] lg:font-bold lg:normal-case"
+        className="mb-[10px] font-ui text-[17px] font-semibold uppercase leading-[1.3] text-heading lg:mb-[4px] lg:text-[24px] lg:font-bold lg:normal-case"
       >
         Send Us a Message
       </h2>

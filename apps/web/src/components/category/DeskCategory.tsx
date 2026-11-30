@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Check, ChevronRight, LayoutGrid, Search, Tag, X, XCircle } from 'lucide-react';
+import { Check, ChevronRight, LayoutGrid, Search, X, XCircle } from 'lucide-react';
 import {
   listingQueryString,
   selectedValues,
@@ -24,14 +24,10 @@ type Brand = { value: string; count: number };
 export function DeskCategoryHero({
   trail,
   title,
-  total,
-  brandCount,
   image,
 }: {
   trail: readonly { name: string; href: string }[];
   title: string;
-  total: number;
-  brandCount: number;
   image: string | null;
 }) {
   const crumbs = [{ name: 'Home', href: '/' }, ...trail];
@@ -69,18 +65,6 @@ export function DeskCategoryHero({
           </ol>
         </nav>
         <h1 className="mt-[8px] max-w-[60%] font-ui text-[32px] font-bold leading-[1.15] text-white">{title}</h1>
-        <div className="mt-[12px] flex flex-wrap gap-[8px]">
-          <span className="flex items-center gap-[6px] rounded-full bg-white/[0.14] px-[12px] py-[5px] font-ui text-[13px] font-semibold text-white backdrop-blur">
-            <LayoutGrid aria-hidden="true" className="size-[14px] text-[#ffd23f]" />
-            {total.toLocaleString('en-IN')} product{total === 1 ? '' : 's'}
-          </span>
-          {brandCount > 0 ? (
-            <span className="flex items-center gap-[6px] rounded-full bg-white/[0.14] px-[12px] py-[5px] font-ui text-[13px] font-semibold text-white backdrop-blur">
-              <Tag aria-hidden="true" className="size-[14px] text-[#ffd23f]" />
-              {brandCount} brand{brandCount === 1 ? '' : 's'}
-            </span>
-          ) : null}
-        </div>
       </div>
     </section>
   );
@@ -122,17 +106,15 @@ export function DeskBrandWall({
             <span aria-hidden="true" className="h-[4px] w-[26px] rounded-full bg-brand" />
             Shop by <span className="-ml-[4px] text-brand">brand</span>
           </h2>
-          <p className="mt-[2px] font-ui text-[13px] text-ink-muted">
-            {brands.length} brand{brands.length === 1 ? '' : 's'} in {categoryName}
-          </p>
+          <p className="mt-[2px] font-ui text-[13px] text-ink-muted">Pick a brand to see its products</p>
         </div>
         {more ? (
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="flex items-center gap-[4px] rounded-full bg-brand-popup-bg px-[14px] py-[7px] font-ui text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
+            className="flex items-center gap-[4px] rounded-[10px] bg-brand-popup-bg px-[14px] py-[7px] font-ui text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
           >
-            View all {brands.length} <ChevronRight aria-hidden="true" className="size-[14px]" />
+            View all <ChevronRight aria-hidden="true" className="size-[14px]" />
           </button>
         ) : null}
       </div>
@@ -160,17 +142,14 @@ function BrandTile({ brand, on, href, onClick }: { brand: Brand; on: boolean; hr
     <Link
       href={href}
       onClick={onClick}
-      aria-label={`${brand.value} (${brand.count} products)`}
-      title={`${brand.value} - ${brand.count} product${brand.count === 1 ? '' : 's'}`}
+      aria-label={brand.value}
+      title={brand.value}
       aria-current={on ? 'true' : undefined}
-      className={`group relative flex h-[76px] items-center justify-center overflow-hidden rounded-[14px] border bg-white px-[8px] pb-[12px] transition-all [&_img]:!max-h-[34px] ${
+      className={`group relative flex h-[76px] items-center justify-center overflow-hidden rounded-[14px] border bg-white px-[8px] transition-all [&_img]:!max-h-[34px] ${
         on ? 'border-brand ring-2 ring-brand' : 'border-[#e3e9f3] hover:-translate-y-[2px] hover:border-brand hover:shadow-[0_8px_16px_-6px_rgba(1,66,170,0.3)]'
       }`}
     >
       <BrandLogo name={brand.value} />
-      <span className="absolute inset-x-0 bottom-[4px] truncate px-[6px] text-center font-ui text-[10.5px] font-semibold text-ink-muted">
-        <span className="text-heading">{brand.value}</span> · {brand.count}
-      </span>
       {on ? (
         <span className="absolute right-[5px] top-[5px] flex size-[18px] items-center justify-center rounded-full bg-brand">
           <Check aria-hidden="true" className="size-[11px] text-white" strokeWidth={3} />
@@ -208,7 +187,7 @@ function BrandDialog({
         <div className="flex items-center gap-[16px] border-b border-cart-line px-[24px] py-[16px]">
           <div className="min-w-0 flex-1">
             <h2 className="text-[20px] font-bold text-heading">Brands in {categoryName}</h2>
-            <p className="text-[12.5px] text-ink-muted">{brands.length} brands · pick one or more</p>
+            <p className="text-[12.5px] text-ink-muted">Pick one or more</p>
           </div>
           <label className="flex h-[42px] w-[300px] items-center gap-[8px] rounded-[12px] border border-brand-popup-border px-[12px] focus-within:border-brand">
             <Search aria-hidden="true" className="size-[16px] text-ink-muted" />
@@ -306,7 +285,7 @@ export function DeskSortBar({
                 key={s.value}
                 href={to({ ...query, sort: s.value })}
                 aria-current={on ? 'true' : undefined}
-                className={`rounded-full border px-[14px] py-[7px] font-ui text-[13px] font-semibold transition-colors ${
+                className={`rounded-[12px] border px-[14px] py-[7px] font-ui text-[13px] font-semibold transition-colors ${
                   on ? 'border-brand bg-brand text-white' : 'border-[#e3e9f3] bg-white text-ink-body hover:border-brand hover:text-brand'
                 }`}
               >
@@ -325,7 +304,7 @@ export function DeskSortBar({
               key={c.key}
               href={c.href}
               aria-label={`Remove ${c.label}`}
-              className="flex items-center gap-[6px] rounded-full bg-brand-popup-bg py-[5px] pl-[12px] pr-[8px] font-ui text-[12.5px] font-semibold text-brand hover:bg-brand hover:text-white"
+              className="flex items-center gap-[6px] rounded-[8px] bg-brand-popup-bg py-[5px] pl-[12px] pr-[8px] font-ui text-[12.5px] font-semibold text-brand hover:bg-brand hover:text-white"
             >
               {c.label}
               <X aria-hidden="true" className="size-[13px]" strokeWidth={2.5} />

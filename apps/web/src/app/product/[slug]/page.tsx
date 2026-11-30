@@ -127,10 +127,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </DeskProductMain>
       </div>
       {/* Phones / tablets. */}
-      <div className="mx-auto mt-[10px] max-w-[1240px] px-[20px] lg:hidden">
+      <div className="mx-auto mt-[6px] max-w-[1240px] px-[12px] lg:hidden">
         <ProductTopBar title={product.title} />
         <ProductHero product={product} reviewCount={reviewCount}>
-            <div className="mt-[16px]">
+            <div className="mt-[10px]">
               <ShopWithAssurance />
             </div>
 
@@ -149,13 +149,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
               ))}
             </div>
 
-            <fieldset className="mb-[16px] rounded-[4px] border border-catalog-rule px-[20px] pb-[18px] pt-[13px]">
-              <legend className="mx-auto px-[8px] font-sans text-[16px] font-semibold leading-[25.6px] text-ink-body">
+            <fieldset className="mb-[10px] rounded-[10px] border border-catalog-rule px-[10px] pb-[6px] pt-[6px]">
+              <legend className="mx-auto px-[8px] font-sans text-[14px] font-semibold leading-[22px] text-ink-body">
                 {SAFE_CHECKOUT_LABEL}
               </legend>
               <ul className="flex flex-wrap justify-center">
                 {SAFE_CHECKOUT_METHODS.map((method) => (
-                  <li key={method} className="mx-[8px] mb-[8px]">
+                  <li key={method} className="mx-[6px] mb-[4px]">
                     <Image
                       src={CARD_ICONS[method]}
                       alt={method}
@@ -207,8 +207,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <ProductRail title="Complete your choice" products={product.related} />
             <ProductRail title="Similar products" products={similar} />
             {gridInitial.length > 0 && (
-              <div className="mt-[28px]">
-                <h2 className="mb-[14px] flex items-center gap-[12px] font-ui text-[18px] font-bold text-heading lg:text-[24px]">
+              <div className="mt-[16px]">
+                <h2 className="mb-[10px] flex items-center gap-[12px] font-ui text-[18px] font-bold text-heading lg:text-[24px]">
                   <span aria-hidden className="h-[4px] w-[30px] rounded-full bg-brand" />
                   More to Explore
                 </h2>

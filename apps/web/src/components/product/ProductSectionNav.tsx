@@ -49,7 +49,7 @@ export function ProductSectionNav() {
           key={s.id}
           href={`#${s.id}`}
           onClick={go(s.id)}
-          className={`rounded-full px-[16px] py-[7px] font-ui text-[14px] font-semibold transition-colors ${
+          className={`rounded-[12px] px-[16px] py-[7px] font-ui text-[14px] font-semibold transition-colors ${
             active === s.id
               ? 'bg-brand text-white'
               : 'text-ink-body hover:bg-brand-popup-bg hover:text-brand'

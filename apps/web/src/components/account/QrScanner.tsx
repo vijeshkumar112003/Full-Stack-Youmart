@@ -165,7 +165,7 @@ export function QrScanner({ fromLink = false }: { fromLink?: boolean }) {
             <video ref={video} playsInline muted className="size-full object-cover" />
             <span aria-hidden="true" className="absolute inset-x-[8px] top-[8px] h-[3px] animate-[ym-scanline_1.8s_ease-in-out_infinite_alternate] rounded-full bg-[#38bdf8] shadow-[0_0_12px_#38bdf8]" />
           </div>
-          {toast ? <p className="mt-[16px] rounded-full bg-white/15 px-[14px] py-[6px] text-[13px]">{toast}</p> : null}
+          {toast ? <p className="mt-[16px] rounded-[10px] bg-white/15 px-[14px] py-[6px] text-[13px]">{toast}</p> : null}
         </div>
       )}
 

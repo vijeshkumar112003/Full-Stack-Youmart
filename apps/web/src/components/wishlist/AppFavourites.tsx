@@ -68,13 +68,13 @@ export function AppFavourites({ size = 'phone' }: { size?: 'phone' | 'desktop' }
 
   if (items.length === 0) {
     return (
-      <div className={`flex min-h-[60vh] flex-col items-center justify-center px-[24px] text-center ${d ? 'min-h-[420px] rounded-[28px] border border-brand-popup-border bg-white shadow-rail-card' : ''}`}>
-        <span className="flex size-[96px] items-center justify-center rounded-full bg-[#e8f1fb]">
+      <div className={`flex flex-col items-center justify-center px-[24px] text-center ${d ? 'min-h-[420px] rounded-[28px] border border-brand-popup-border bg-white shadow-rail-card' : 'min-h-[42vh]'}`}>
+        <span className={`flex items-center justify-center rounded-full bg-[#e8f1fb] ${d ? 'size-[96px]' : 'size-[72px]'}`}>
           <Bookmark aria-hidden="true" className="size-[40px] text-brand" strokeWidth={2} />
         </span>
-        <p className="mt-[18px] font-ui text-[22px] font-bold text-black">No saved items yet</p>
+        <p className={`font-ui font-bold text-black ${d ? 'mt-[18px] text-[22px]' : 'mt-[12px] text-[19px]'}`}>No saved items yet</p>
         <p className="mt-[8px] text-[15px] text-[#475569]">Tap the bookmark on any product to save it here.</p>
-        <Link href="/" className="mt-[24px] rounded-[12px] bg-brand px-[30px] py-[14px] font-ui text-[17px] font-bold text-white">
+        <Link href="/" className={`rounded-[12px] bg-brand font-ui font-bold text-white ${d ? 'mt-[24px] px-[30px] py-[14px] text-[17px]' : 'mt-[16px] px-[24px] py-[11px] text-[15px]'}`}>
           Explore products
         </Link>
       </div>
@@ -101,7 +101,7 @@ export function AppFavourites({ size = 'phone' }: { size?: 'phone' | 'desktop' }
   };
 
   return (
-    <div className={d ? 'font-ui' : 'px-[12px] pb-[24px] pt-[12px]'}>
+    <div className={d ? 'font-ui' : 'px-[12px] pb-[16px] pt-[10px]'}>
       {d ? (
         <div className="relative mb-[18px] flex items-center gap-[16px] overflow-hidden rounded-[24px] border border-brand-popup-border bg-[linear-gradient(115deg,#ffffff_45%,#eaf1ff_100%)] px-[24px] py-[20px] shadow-rail-card">
           <span className="flex size-[56px] items-center justify-center rounded-[18px] bg-[linear-gradient(140deg,#0142aa,#3b82f6)] text-white shadow-[0_10px_20px_rgba(1,66,170,0.28)]">
@@ -118,7 +118,7 @@ export function AppFavourites({ size = 'phone' }: { size?: 'phone' | 'desktop' }
           </Link>
         </div>
       ) : (
-        <p className="mb-[12px] flex items-center gap-[8px] px-[4px] font-ui text-[15px] font-bold text-heading">
+        <p className="mb-[8px] flex items-center gap-[8px] px-[4px] font-ui text-[15px] font-bold text-heading">
           <span className="flex size-[22px] items-center justify-center rounded-full bg-brand">
             <Bookmark aria-hidden="true" className="size-[12px] fill-white text-white" />
           </span>

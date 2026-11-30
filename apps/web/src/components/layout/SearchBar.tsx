@@ -145,7 +145,7 @@ export function SearchBar({ id, className = '', size = 'desktop' }: SearchBarPro
         className={
           app
             ? 'h-[42px] w-full rounded-[10px] border-2 border-brand-accent bg-white py-[7px] pl-[42px] pr-[84px] font-sans text-[16px] text-ink-input transition-shadow placeholder:text-[15px] placeholder:text-ink-placeholder focus:shadow-search-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden'
-            : `h-[36px] w-full rounded-full border-2 border-brand-accent bg-white py-[7px] pl-[15px] font-sans text-[16px] text-ink-input transition-shadow placeholder:text-ink-placeholder focus:shadow-search-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden ${mobile ? 'pr-[45px]' : 'pr-[75px]'}`
+            : `h-[36px] w-full rounded-[12px] border-2 border-brand-accent bg-white py-[7px] pl-[15px] font-sans text-[16px] text-ink-input transition-shadow placeholder:text-ink-placeholder focus:shadow-search-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden ${mobile ? 'pr-[45px]' : 'pr-[75px]'}`
         }
       />
       {app ? (

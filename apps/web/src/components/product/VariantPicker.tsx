@@ -56,7 +56,7 @@ export function VariantPicker({
   };
 
   return (
-    <div className="mb-[18px] space-y-[16px] font-ui">
+    <div className="mb-[12px] space-y-[12px] font-ui lg:mb-[18px] lg:space-y-[16px]">
       {dims.map((dim, d) => {
         const earlier = dims.slice(0, d);
         const fits = (options: Readonly<Record<string, string>>) => earlier.every((e) => same(options[e.key], sel.options[e.key]));

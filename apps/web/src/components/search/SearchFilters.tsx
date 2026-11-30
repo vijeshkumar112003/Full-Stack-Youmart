@@ -200,7 +200,7 @@ export function SearchFilters({ groups, price }: { groups: SearchFilterGroup[]; 
               key={c.label}
               type="button"
               onClick={c.clear}
-              className="inline-flex items-center gap-[4px] rounded-full bg-[#eef3fc] px-[10px] py-[4px] text-[12.5px] font-semibold text-brand hover:bg-[#dfe9fb]"
+              className="inline-flex items-center gap-[4px] rounded-[8px] bg-[#eef3fc] px-[10px] py-[4px] text-[12.5px] font-semibold text-brand hover:bg-[#dfe9fb]"
             >
               {c.label} <X aria-hidden="true" className="size-[12px]" />
             </button>

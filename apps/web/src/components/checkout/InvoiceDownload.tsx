@@ -90,7 +90,7 @@ export function InvoiceDownload({ orderId }: { orderId: string }) {
         type="button"
         onClick={() => void download(state.invoice)}
         disabled={downloading}
-        className="inline-flex h-[40px] items-center gap-[8px] rounded-[30px] border-2 border-brand bg-white px-[22px] font-ui text-[14px] font-bold uppercase text-brand transition-colors hover:bg-cart-rowHover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex h-[40px] items-center gap-[8px] rounded-[10px] border-2 border-brand bg-white px-[22px] font-ui text-[14px] font-bold uppercase text-brand transition-colors hover:bg-cart-rowHover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
       >
         {downloading ? (
           <Loader2 aria-hidden="true" className="size-[16px] animate-spin" />

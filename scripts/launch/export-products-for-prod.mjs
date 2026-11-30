@@ -11,6 +11,10 @@
 //   - adds stock only for SKUs that have none on the live site (live stock is never reset).
 //
 // Usage (PC):     node scripts/launch/export-products-for-prod.mjs <out.sql> <file.json>...
+// ORDER on the live site: push the import commit (its categories.ts links), run "Deploy to
+// production", THEN apply this file. The script refuses to write it while a category these products
+// use has no storefront link on origin/main - the live menu would point that item at its parent
+// page (2026-11-30: Smart Lights / Fairy Lights opened "All Decorative Lights").
 // Then gzip it, upload to S3 restore/, and on the server (deploy/README.md):
 //   aws s3 cp s3://<bucket>/restore/<file>.sql.gz - | gunzip | docker compose -f docker-compose.prod.yml \
 //     --env-file .env exec -T postgres psql -U youmart -d youmart -v ON_ERROR_STOP=1
@@ -22,7 +26,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 process.loadEnvFile(path.join(root, '.env'));
 const env = process.env;
-const [out, ...files] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const [out, ...files] = args.filter((a) => !a.startsWith('--'));
 if (!out || !files.length) {
   console.error('usage: node scripts/launch/export-products-for-prod.mjs <out.sql> <file.json>...');
   process.exit(1);
@@ -79,6 +84,33 @@ const TABLES = [
     `SELECT * FROM inventory.stock_level WHERE deleted_at IS NULL
        AND sku_id IN (SELECT id FROM catalog.sku WHERE product_id IN (SELECT id FROM x_product))`],
 ];
+
+// --- Website links: every category these products are listed on must be linked in the code that is
+// on GitHub main (what "Deploy to production" ships), or its menu item opens the parent page. ---
+const usedSlugs = psql(`${SETUP}
+SELECT DISTINCT c.slug FROM catalog.category c WHERE c.deleted_at IS NULL AND c.id IN (
+  SELECT category_id FROM x_product
+  UNION SELECT category_id FROM catalog.product_extra_category WHERE product_id IN (SELECT id FROM x_product));`)
+  .split(/\r?\n/)
+  .map((l) => l.trim())
+  .filter(Boolean);
+execFileSync('git', ['fetch', '-q', 'origin', 'main'], { cwd: root });
+const mainLinks = execFileSync('git', ['show', 'origin/main:packages/shared-client/src/categories.ts'], {
+  cwd: root,
+  maxBuffer: 64 * 1024 * 1024,
+}).toString();
+// Slugs are only a-z, 0-9 and "-", so they go into the pattern as they are.
+const linked = (slug) => new RegExp(`(^|[^a-z0-9-])${slug}([^a-z0-9-]|$)`).test(mainLinks);
+const unlinked = usedSlugs.filter((slug) => !linked(slug));
+if (unlinked.length && !args.includes('--skip-link-check')) {
+  console.error(
+    `STOPPED: ${unlinked.length} categor${unlinked.length === 1 ? 'y has' : 'ies have'} no website link on origin/main ` +
+      `(packages/shared-client/src/categories.ts): ${unlinked.join(', ')}\n` +
+      'Commit + push the import changes, run "Deploy to production", then export again.',
+  );
+  process.exit(1);
+}
+console.log(`website links: all ${usedSlugs.length} categories are linked on origin/main`);
 
 const lit = (s) => `'${s.replace(/'/g, "''")}'`;
 const stream = createWriteStream(out);
@@ -166,3 +198,4 @@ COMMIT;
 stream.end();
 await new Promise((r) => stream.on('finish', r));
 console.log(`wrote ${out}`);
+console.log('Next: make sure "Deploy to production" has finished for the commit with these links, then apply the file on the server.');

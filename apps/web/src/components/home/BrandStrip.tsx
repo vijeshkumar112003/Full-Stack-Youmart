@@ -65,7 +65,7 @@ export function BrandStrip({ brands }: BrandStripProps) {
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-[10px] right-[10px] inline-flex translate-y-[6px] items-center gap-[4px] rounded-full bg-white px-[10px] py-[5px] font-ui text-[11.5px] font-semibold text-brand opacity-0 shadow-[0_6px_16px_rgba(0,0,0,0.2)] transition-[opacity,transform] duration-300 group-hover/brand:translate-y-0 group-hover/brand:opacity-100 group-focus-within/brand:translate-y-0 group-focus-within/brand:opacity-100"
+                  className="absolute bottom-[10px] right-[10px] inline-flex translate-y-[6px] items-center gap-[4px] rounded-[8px] bg-white px-[10px] py-[5px] font-ui text-[11.5px] font-semibold text-brand opacity-0 shadow-[0_6px_16px_rgba(0,0,0,0.2)] transition-[opacity,transform] duration-300 group-hover/brand:translate-y-0 group-hover/brand:opacity-100 group-focus-within/brand:translate-y-0 group-focus-within/brand:opacity-100"
                 >
                   Shop
                   <ArrowRight className="size-[12px]" strokeWidth={2.5} />

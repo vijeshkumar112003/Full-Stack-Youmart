@@ -141,7 +141,7 @@ export function AdsView() {
                       ) : thumb ? (
                         <video src={adUrl(thumb)} muted className="size-full object-cover" />
                       ) : null}
-                      <span className="absolute left-[6px] top-[6px] inline-flex items-center gap-[4px] rounded-full bg-black/60 px-[7px] py-[1px] text-[10.5px] font-semibold text-white">
+                      <span className="absolute left-[6px] top-[6px] inline-flex items-center gap-[4px] rounded-[8px] bg-black/60 px-[7px] py-[1px] text-[10.5px] font-semibold text-white">
                         {ad.kind === 'IMAGE' ? <ImageIcon aria-hidden="true" className="size-[11px]" /> : <Video aria-hidden="true" className="size-[11px]" />}
                         {ad.kind === 'IMAGE' ? `${ad.media.length} photo${ad.media.length === 1 ? '' : 's'}` : 'Video'}
                       </span>

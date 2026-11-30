@@ -210,7 +210,7 @@ export function AdCreateView() {
             {steps.map((s, i) => (
               <li key={s.title} className="flex items-center gap-[6px]">
                 <span
-                  className={`inline-flex items-center gap-[6px] rounded-full px-[11px] py-[5px] text-[12.5px] font-bold ${
+                  className={`inline-flex items-center gap-[6px] rounded-[12px] px-[11px] py-[5px] text-[12.5px] font-bold ${
                     s.done ? 'bg-[#e8f8ee] text-[#15803d]' : 'bg-white text-ink-muted ring-1 ring-brand-popup-border'
                   }`}
                 >
@@ -272,7 +272,7 @@ export function AdCreateView() {
             title={kind === 'IMAGE' ? 'Add your photos' : 'Add your video'}
             aside={
               kind === 'IMAGE' ? (
-                <span className="rounded-full bg-[#f5f0ff] px-[10px] py-[2px] font-ui text-[12.5px] font-bold text-[#6d28d9]">
+                <span className="rounded-[8px] bg-[#f5f0ff] px-[10px] py-[2px] font-ui text-[12.5px] font-bold text-[#6d28d9]">
                   {items.length}/{AD_MAX_IMAGES}
                 </span>
               ) : null
@@ -296,7 +296,7 @@ export function AdCreateView() {
                     <video src={x.preview} muted className="size-full object-cover" />
                   )}
                   {kind === 'IMAGE' ? (
-                    <span className="absolute left-[6px] top-[6px] rounded-full bg-black/60 px-[8px] py-[1px] font-ui text-[11px] font-bold text-white">
+                    <span className="absolute left-[6px] top-[6px] rounded-[8px] bg-black/60 px-[8px] py-[1px] font-ui text-[11px] font-bold text-white">
                       {i === 0 ? 'Cover' : i + 1}
                     </span>
                   ) : null}
@@ -567,7 +567,7 @@ export function AdCreateView() {
           <div className="overflow-hidden rounded-[16px] border border-catalog-rule bg-white font-ui shadow-rail-card lg:rounded-[24px] lg:border-brand-popup-border">
             <p className="flex items-center justify-between border-b border-catalog-rule px-[16px] py-[10px] text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-muted lg:border-brand-popup-border lg:font-bold">
               Live preview
-              <span className="hidden items-center gap-[5px] rounded-full bg-[#e8f8ee] px-[8px] py-[1px] text-[11px] normal-case tracking-normal text-[#15803d] lg:inline-flex">
+              <span className="hidden items-center gap-[5px] rounded-[8px] bg-[#e8f8ee] px-[8px] py-[1px] text-[11px] normal-case tracking-normal text-[#15803d] lg:inline-flex">
                 <span className="size-[6px] animate-pulse rounded-full bg-[#16a34a]" /> Updates as you type
               </span>
             </p>
@@ -592,19 +592,19 @@ export function AdCreateView() {
                       <span key={p.key} className={`h-[6px] rounded-full ${i === slide % previewPhotos.length ? 'w-[16px] bg-white' : 'w-[6px] bg-white/50'}`} />
                     ))}
                   </span>
-                  <button type="button" onClick={() => setSlide((s) => s + 1)} className="absolute bottom-[8px] right-[8px] rounded-full bg-white/85 px-[10px] py-[2px] text-[11.5px] font-semibold text-heading">
+                  <button type="button" onClick={() => setSlide((s) => s + 1)} className="absolute bottom-[8px] right-[8px] rounded-[8px] bg-white/85 px-[10px] py-[2px] text-[11.5px] font-semibold text-heading">
                     Next photo
                   </button>
                 </>
               ) : null}
             </div>
             <div className="p-[14px] lg:p-[16px]">
-              <span className="rounded-full bg-[#fff4d6] px-[8px] py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#92400e]">Sponsored</span>
+              <span className="rounded-[8px] bg-[#fff4d6] px-[8px] py-[2px] text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#92400e]">Sponsored</span>
               <p className="mt-[6px] text-[12.5px] font-semibold text-brand">{advertiserName || 'Your brand'}</p>
               <p className="text-[16px] font-semibold leading-[1.3] text-heading lg:font-bold">{headline || 'Your headline'}</p>
               {caption ? <p className="mt-[4px] text-[13px] text-ink-muted">{caption}</p> : null}
               {linkUrl && !linkBad ? (
-                <span className="mt-[10px] hidden items-center gap-[4px] rounded-full bg-brand px-[12px] py-[5px] text-[12.5px] font-bold text-white lg:inline-flex">
+                <span className="mt-[10px] hidden items-center gap-[4px] rounded-[8px] bg-brand px-[12px] py-[5px] text-[12.5px] font-bold text-white lg:inline-flex">
                   Shop now <ExternalLink aria-hidden="true" className="size-[12px]" />
                 </span>
               ) : null}

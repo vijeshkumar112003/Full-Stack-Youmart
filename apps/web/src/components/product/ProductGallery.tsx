@@ -21,7 +21,7 @@ export function ProductGallery({ images, title }: ProductGalleryProps) {
   const count = images.length;
 
   return (
-    <div className="mb-[32px] w-full md:max-w-[650px] lg:w-[600px] lg:shrink-0">
+    <div className="mb-[12px] w-full lg:mb-[32px] md:max-w-[650px] lg:w-[600px] lg:shrink-0">
       <div className="relative overflow-hidden">
         {images.map((src, i) => (
           <Image

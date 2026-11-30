@@ -228,7 +228,7 @@ export function AppOrders() {
   }
   if (orders.length === 0) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-[10px] text-center">
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-[8px] text-center">
         <span className="flex size-[80px] items-center justify-center rounded-full bg-[#e8f1fb]">
           <ShoppingBag aria-hidden="true" className="size-[38px] text-brand" />
         </span>
@@ -244,7 +244,7 @@ export function AppOrders() {
   return (
     <div>
       <div className="sticky top-[60px] z-20 -mx-[16px] bg-page px-[16px] pb-[8px]">
-        <label className="flex h-[44px] items-center gap-[8px] rounded-[14px] border border-[#d6e2f2] bg-white px-[12px]">
+        <label className="flex h-[40px] items-center gap-[8px] rounded-[12px] border border-[#d6e2f2] bg-white px-[12px]">
           <Search aria-hidden="true" className="size-[17px] text-ink-muted" />
           <span className="sr-only">Search your orders</span>
           <input
@@ -259,8 +259,8 @@ export function AppOrders() {
             </button>
           ) : null}
         </label>
-        <div className="-mx-[16px] mt-[10px] flex gap-[8px] overflow-x-auto px-[16px] [scrollbar-width:none]">
-          <Link href={ROUTES.buyAgain} className="flex shrink-0 items-center gap-[5px] rounded-full bg-brand-popup-bg px-[12px] py-[7px] text-[13px] font-bold text-brand">
+        <div className="-mx-[16px] mt-[8px] flex gap-[6px] overflow-x-auto px-[16px] [scrollbar-width:none]">
+          <Link href={ROUTES.buyAgain} className="flex shrink-0 items-center gap-[5px] rounded-[10px] bg-brand-popup-bg px-[12px] py-[7px] text-[13px] font-bold text-brand">
             <RefreshCw aria-hidden="true" className="size-[13px]" /> Buy it again
           </Link>
           {FILTERS.map((f) => {
@@ -270,10 +270,10 @@ export function AppOrders() {
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
-                className={`flex shrink-0 items-center gap-[6px] rounded-full border px-[12px] py-[7px] font-ui text-[13px] font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-[#d6e2f2] bg-white text-heading'}`}
+                className={`flex shrink-0 items-center gap-[6px] rounded-[10px] border px-[12px] py-[7px] font-ui text-[13px] font-semibold ${on ? 'border-brand bg-brand text-white' : 'border-[#d6e2f2] bg-white text-heading'}`}
               >
                 {f.label}
-                <span className={`rounded-full px-[6px] text-[11px] font-bold ${on ? 'bg-white/25 text-white' : 'bg-[#eef3fb] text-brand'}`}>{counts[f.key]}</span>
+                <span className={`rounded-[10px] px-[6px] text-[11px] font-bold ${on ? 'bg-white/25 text-white' : 'bg-[#eef3fb] text-brand'}`}>{counts[f.key]}</span>
               </button>
             );
           })}
@@ -302,7 +302,7 @@ export function AppOrders() {
           type="button"
           onClick={() => void loadMore()}
           disabled={loadingMore}
-          className="mx-auto mt-[16px] flex items-center gap-[6px] rounded-full border border-brand bg-white px-[18px] py-[9px] font-ui text-[14px] font-semibold text-brand"
+          className="mx-auto mt-[16px] flex items-center gap-[6px] rounded-[12px] border border-brand bg-white px-[18px] py-[9px] font-ui text-[14px] font-semibold text-brand"
         >
           {loadingMore ? <Loader2 aria-hidden="true" className="size-[15px] animate-spin" /> : null} Older orders
         </button>
@@ -343,7 +343,7 @@ export function OrderCard({ order, cards }: { order: OrderListItem; cards: Recor
       </Link>
 
       {showSteps ? (
-        <ol className="flex px-[8px] pb-[4px] pt-[12px]">
+        <ol className="flex px-[8px] pb-[2px] pt-[9px]">
           {TRACKING_STEPS.map((label, i) => (
             <li key={label} className="flex flex-1 flex-col items-center gap-[5px]">
               <span className="flex w-full items-center">
@@ -363,7 +363,7 @@ export function OrderCard({ order, cards }: { order: OrderListItem; cards: Recor
         const card = cards[l.productId];
         const mixed = ls.some((x) => x.sellerStatus !== l.sellerStatus);
         return (
-          <div key={l.orderItemId} className="flex gap-[10px] px-[12px] py-[10px]">
+          <div key={l.orderItemId} className="flex gap-[10px] px-[12px] py-[8px]">
             <Link href={href} className="relative flex size-[62px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#f4f7fd]">
               {card?.image ? (
                 <Image src={card.image} alt="" fill sizes="62px" unoptimized={skipImageOptimizer(card.image)} className="object-contain p-[4px]" />
@@ -381,13 +381,13 @@ export function OrderCard({ order, cards }: { order: OrderListItem; cards: Recor
               {mixed ? <p className="mt-[2px] text-[12px] font-semibold text-ink-muted">{lineLabel(l)}</p> : null}
               {l.sellerStatus === 'DELIVERED' && card?.slug ? (
                 <div className="mt-[6px] flex flex-wrap gap-[8px]">
-                  <Link href={`/product/${card.slug}#reviews`} className="flex items-center gap-[2px] rounded-full border border-[#dde7f4] px-[8px] py-[3px]">
+                  <Link href={`/product/${card.slug}#reviews`} className="flex items-center gap-[2px] rounded-[8px] border border-[#dde7f4] px-[8px] py-[3px]">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star key={n} aria-hidden="true" className="size-[12px] fill-[#c2cad6] text-[#c2cad6]" />
                     ))}
                     <span className="ml-[3px] font-ui text-[12px] font-semibold text-heading">Rate</span>
                   </Link>
-                  <Link href={`/product/${card.slug}`} className="flex items-center gap-[4px] rounded-full border border-brand/30 px-[9px] py-[3px] font-ui text-[12px] font-semibold text-brand">
+                  <Link href={`/product/${card.slug}`} className="flex items-center gap-[4px] rounded-[8px] border border-brand/30 px-[9px] py-[3px] font-ui text-[12px] font-semibold text-brand">
                     <RefreshCw aria-hidden="true" className="size-[12px]" /> Buy again
                   </Link>
                 </div>
@@ -404,7 +404,7 @@ export function OrderCard({ order, cards }: { order: OrderListItem; cards: Recor
         </button>
       ) : null}
 
-      <div className="flex items-center gap-[8px] border-t border-[#eef2f8] px-[12px] py-[10px]">
+      <div className="flex items-center gap-[8px] border-t border-[#eef2f8] px-[12px] py-[8px]">
         <div className="min-w-0 flex-1">
           <p className="truncate font-ui text-[13px] font-bold text-heading">#{order.orderNumber}</p>
           <p className="truncate text-[11.5px] text-ink-muted">
@@ -414,7 +414,7 @@ export function OrderCard({ order, cards }: { order: OrderListItem; cards: Recor
         </div>
         {order.paymentMethod ? (
           <span
-            className={`flex items-center gap-[3px] rounded-full px-[7px] py-[2px] font-ui text-[11px] font-bold ${order.paymentMethod === 'COD' ? 'bg-[#fef3c7] text-[#92400e]' : 'bg-[#e8f7ee] text-[#15803d]'}`}
+            className={`flex items-center gap-[3px] rounded-[8px] px-[7px] py-[2px] font-ui text-[11px] font-bold ${order.paymentMethod === 'COD' ? 'bg-[#fef3c7] text-[#92400e]' : 'bg-[#e8f7ee] text-[#15803d]'}`}
           >
             {order.paymentMethod === 'COD' ? <Banknote aria-hidden="true" className="size-[11px]" /> : <CreditCard aria-hidden="true" className="size-[11px]" />}
             {order.paymentMethod === 'COD' ? 'COD' : 'Paid'}

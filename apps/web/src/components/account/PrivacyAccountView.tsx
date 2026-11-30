@@ -134,7 +134,7 @@ export function PrivacyAccountView() {
             <Trash2 aria-hidden="true" className="size-[17px] text-woo-error" />
           </span>
           <h2 className="font-ui text-[16.5px] font-semibold text-[#991b1b] lg:text-[18px] lg:font-bold">Delete account</h2>
-          <span className="ml-auto hidden rounded-full bg-[#fee2e2] px-[10px] py-[2px] font-ui text-[12px] font-bold text-[#b91c1c] lg:inline">Permanent</span>
+          <span className="ml-auto hidden rounded-[8px] bg-[#fee2e2] px-[10px] py-[2px] font-ui text-[12px] font-bold text-[#b91c1c] lg:inline">Permanent</span>
         </div>
         <div className="p-[20px] font-ui text-[14.5px] leading-[1.6] text-ink-body lg:p-[22px]">
           <div className="mb-[14px] hidden grid-cols-2 gap-[12px] lg:grid">

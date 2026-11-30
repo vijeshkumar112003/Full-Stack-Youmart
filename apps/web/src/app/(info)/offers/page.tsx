@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: `${OFFERS_AND_COUPONS.metaTitle} - Yo
 export default function OffersPage() {
   return (
     <PolicyArticle page={OFFERS_AND_COUPONS}>
-      <section aria-label="Coupons running now" className="mb-[20px]">
-        <h2 className="mb-[12px] font-ui text-[20px] font-semibold text-heading">Coupons running now</h2>
+      <section aria-label="Coupons running now" className="mb-[12px] lg:mb-[20px]">
+        <h2 className="mb-[8px] font-ui text-[17px] font-semibold text-heading lg:mb-[12px] lg:text-[20px]">Coupons running now</h2>
         <CouponsView />
       </section>
     </PolicyArticle>

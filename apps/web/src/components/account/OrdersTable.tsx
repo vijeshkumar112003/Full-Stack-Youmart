@@ -66,7 +66,7 @@ export function OrdersTable({ orders }: { orders: readonly OrderListItem[] }) {
             </td>
             <td data-title="Status" className={`${CELL} ${STACK}`}>
               <span
-                className={`inline-flex rounded-full border px-[10px] text-[13px] font-semibold leading-[22px] ${STATUS_PILL[order.status]}`}
+                className={`inline-flex rounded-[10px] border px-[10px] text-[13px] font-semibold leading-[22px] ${STATUS_PILL[order.status]}`}
               >
                 {orderListStatusLabel(order)}
               </span>

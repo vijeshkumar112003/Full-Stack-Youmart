@@ -64,27 +64,27 @@ const QUICK = [
 
 export default function CustomerCarePage() {
   return (
-    <div className="mx-auto max-w-[1240px] px-[20px] pb-[48px] pt-[20px] lg:pb-[70px]">
+    <div className="mx-auto max-w-[1240px] px-[12px] pb-[20px] pt-[10px] lg:px-[20px] lg:pb-[70px] lg:pt-[20px]">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(145deg,#0b1b3f_0%,#0142aa_60%,#3b6fe0_100%)] px-[24px] py-[30px] text-white lg:px-[48px] lg:py-[44px]">
+      <section className="relative overflow-hidden rounded-[20px] bg-[linear-gradient(145deg,#0b1b3f_0%,#0142aa_60%,#3b6fe0_100%)] px-[16px] py-[16px] text-white lg:rounded-[28px] lg:px-[48px] lg:py-[44px]">
         <span
           aria-hidden="true"
           className="absolute -right-[60px] -top-[90px] size-[260px] rounded-full bg-white/[0.07]"
         />
         <div className="lg:flex lg:items-center lg:gap-[40px]">
         <div className="lg:flex-1">
-        <span className="flex size-[52px] items-center justify-center rounded-[16px] border border-white/30 bg-white/15">
+        <span className="hidden size-[52px] items-center justify-center rounded-[16px] border border-white/30 bg-white/15 lg:flex">
           <Headset aria-hidden="true" className="size-[26px]" />
         </span>
-        <h1 className="mt-[16px] font-ui text-[26px] font-bold leading-[1.2] lg:text-[36px]">
+        <h1 className="font-ui text-[21px] font-bold leading-[1.2] lg:mt-[16px] lg:text-[36px]">
           {CUSTOMER_CARE_PAGE.title}
         </h1>
-        <p className="mt-[10px] max-w-[640px] font-ui text-[14.6px] leading-[1.6] text-white/80 lg:text-[16px]">
+        <p className="mt-[6px] max-w-[640px] font-ui text-[13px] leading-[1.5] text-white/80 lg:mt-[10px] lg:text-[16px] lg:leading-[1.6]">
           {CUSTOMER_CARE_PAGE.text}
         </p>
-        <div className="mt-[16px] flex flex-wrap gap-[8px] font-ui text-[12.5px] font-semibold">
-          <span className="rounded-full bg-white/15 px-[12px] py-[5px]">✨ AI help 24×7</span>
-          <span className="rounded-full bg-white/15 px-[12px] py-[5px]">
+        <div className="mt-[10px] flex flex-wrap gap-[6px] font-ui text-[12px] font-semibold lg:mt-[16px] lg:gap-[8px] lg:text-[12.5px]">
+          <span className="rounded-[8px] bg-white/15 px-[12px] py-[5px]">✨ AI help 24×7</span>
+          <span className="rounded-[8px] bg-white/15 px-[12px] py-[5px]">
             Real people on WhatsApp, call &amp; email
           </span>
         </div>
@@ -113,10 +113,10 @@ export default function CustomerCarePage() {
       <AssistantChat />
 
       {/* Talk to our team */}
-      <h2 className="mt-[40px] font-ui text-[13px] font-bold uppercase tracking-[0.12em] text-[#8a95ab]">
+      <h2 className="mt-[16px] font-ui text-[12px] font-bold uppercase lg:mt-[40px] lg:text-[13px] tracking-[0.12em] text-[#8a95ab]">
         Talk to our team
       </h2>
-      <ul className="mt-[14px] grid gap-[16px] md:grid-cols-3">
+      <ul className="mt-[8px] grid gap-[8px] md:grid-cols-3 lg:mt-[14px] lg:gap-[16px]">
         {CUSTOMER_CARE_PAGE.cards.map((card) => {
           const c = CONTACT[card.id];
           return (
@@ -125,31 +125,33 @@ export default function CustomerCarePage() {
                 href={card.href}
                 target={c.external ? '_blank' : undefined}
                 rel={c.external ? 'noopener noreferrer' : undefined}
-                className="group flex h-full flex-col rounded-[22px] bg-white p-[20px] shadow-[0_8px_24px_rgba(11,27,63,0.08)] ring-1 ring-[#e6ecf6] transition hover:-translate-y-[2px] hover:shadow-[0_14px_32px_rgba(11,27,63,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="group flex h-full items-center gap-[12px] rounded-[16px] bg-white px-[12px] py-[10px] shadow-[0_8px_24px_rgba(11,27,63,0.08)] ring-1 ring-[#e6ecf6] transition hover:-translate-y-[2px] hover:shadow-[0_14px_32px_rgba(11,27,63,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:flex-col lg:items-stretch lg:gap-0 lg:rounded-[22px] lg:p-[20px]"
               >
                 <span
-                  className={`flex size-[48px] items-center justify-center rounded-[15px] ${c.tint}`}
+                  className={`flex size-[40px] shrink-0 items-center justify-center rounded-[12px] lg:size-[48px] lg:rounded-[15px] ${c.tint}`}
                 >
                   {c.icon}
                 </span>
-                <span className="mt-[14px] font-ui text-[18px] font-semibold text-heading">
-                  {card.title}
+                <span className="flex min-w-0 flex-1 flex-col lg:flex-none">
+                  <span className="font-ui text-[15px] font-semibold text-heading lg:mt-[14px] lg:text-[18px]">
+                    {card.title}
+                  </span>
+                  <span
+                    className={`font-ui text-[13.5px] font-bold tracking-[0.01em] lg:mt-[4px] lg:text-[16px] ${c.text}`}
+                  >
+                    {c.detail}
+                  </span>
                 </span>
-                <span
-                  className={`mt-[4px] font-ui text-[16px] font-bold tracking-[0.01em] ${c.text}`}
-                >
-                  {c.detail}
-                </span>
-                <span className="mt-[8px] flex-1 font-ui text-[14px] leading-[1.6] text-ink-body">
+                <span className="mt-[8px] hidden flex-1 font-ui text-[14px] leading-[1.6] text-ink-body lg:block">
                   {card.text}
                 </span>
                 <span
-                  className={`mt-[14px] inline-flex items-center gap-[6px] font-ui text-[14px] font-bold ${c.text}`}
+                  className={`inline-flex shrink-0 items-center gap-[6px] font-ui text-[14px] font-bold lg:mt-[14px] ${c.text}`}
                 >
-                  {c.action}
+                  <span className="hidden lg:inline">{c.action}</span>
                   <ArrowRight
                     aria-hidden="true"
-                    className="size-[15px] transition group-hover:translate-x-[3px]"
+                    className="size-[17px] transition group-hover:translate-x-[3px] lg:size-[15px]"
                   />
                 </span>
               </a>
@@ -159,30 +161,30 @@ export default function CustomerCarePage() {
       </ul>
 
       {/* Quick help */}
-      <h2 className="mt-[40px] font-ui text-[13px] font-bold uppercase tracking-[0.12em] text-[#8a95ab]">
+      <h2 className="mt-[16px] font-ui text-[12px] font-bold uppercase lg:mt-[40px] lg:text-[13px] tracking-[0.12em] text-[#8a95ab]">
         Quick help
       </h2>
-      <ul className="mt-[14px] grid grid-cols-2 gap-[12px] sm:grid-cols-3 lg:grid-cols-7">
+      <ul className="mt-[8px] grid grid-cols-3 gap-[8px] lg:mt-[14px] lg:grid-cols-7 lg:gap-[12px]">
         {QUICK.map(({ icon: Icon, label, href }) => (
           <li key={label}>
             <Link
               href={href}
-              className="flex h-full flex-col items-center gap-[10px] rounded-[18px] bg-white px-[10px] py-[18px] text-center ring-1 ring-[#e2e9f6] transition hover:ring-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="flex h-full flex-col items-center gap-[6px] rounded-[14px] bg-white px-[6px] py-[10px] text-center lg:gap-[10px] lg:rounded-[18px] lg:px-[10px] lg:py-[18px] ring-1 ring-[#e2e9f6] transition hover:ring-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <span className="flex size-[42px] items-center justify-center rounded-[14px] bg-[#eaf1ff]">
+              <span className="flex size-[34px] items-center justify-center rounded-[11px] bg-[#eaf1ff] lg:size-[42px] lg:rounded-[14px]">
                 <Icon aria-hidden="true" className="size-[20px] text-brand" />
               </span>
-              <span className="font-ui text-[13.5px] font-semibold text-heading">{label}</span>
+              <span className="font-ui text-[12px] font-semibold leading-[1.25] text-heading lg:text-[13.5px]">{label}</span>
             </Link>
           </li>
         ))}
       </ul>
 
       {/* Visit us */}
-      <h2 className="mt-[40px] font-ui text-[13px] font-bold uppercase tracking-[0.12em] text-[#8a95ab]">
+      <h2 className="mt-[16px] font-ui text-[12px] font-bold uppercase lg:mt-[40px] lg:text-[13px] tracking-[0.12em] text-[#8a95ab]">
         Visit us
       </h2>
-      <div className="mt-[14px] overflow-hidden rounded-[22px] bg-white ring-1 ring-[#e2e9f6] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:rounded-[28px]">
+      <div className="mt-[8px] overflow-hidden rounded-[16px] bg-white lg:mt-[14px] ring-1 ring-[#e2e9f6] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:rounded-[28px]">
       <iframe
         title={`Map: ${BUSINESS.address}`}
         src={BUSINESS.mapEmbedSrc}
@@ -190,7 +192,7 @@ export default function CustomerCarePage() {
         referrerPolicy="no-referrer-when-downgrade"
         className="hidden h-full min-h-[220px] w-full border-0 lg:order-2 lg:block"
       />
-      <div className="flex flex-col gap-[14px] p-[20px] sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start lg:justify-center lg:p-[32px]">
+      <div className="flex flex-col gap-[10px] p-[12px] sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start lg:justify-center lg:gap-[14px] lg:p-[32px]">
         <div className="flex items-center gap-[12px]">
           <span className="flex size-[44px] shrink-0 items-center justify-center rounded-[14px] bg-[#ffe4e6]">
             <MapPin aria-hidden="true" className="size-[22px] text-[#e11d48]" />

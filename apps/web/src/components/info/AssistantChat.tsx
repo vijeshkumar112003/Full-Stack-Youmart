@@ -149,7 +149,7 @@ export function AssistantChat() {
                 key={s}
                 type="button"
                 onClick={() => void ask(s)}
-                className="rounded-full border border-brand bg-white px-[12px] py-[6px] text-[13px] font-semibold text-brand hover:bg-[#eef3ff]"
+                className="rounded-[10px] border border-brand bg-white px-[12px] py-[6px] text-[13px] font-semibold text-brand hover:bg-[#eef3ff]"
               >
                 {s}
               </button>

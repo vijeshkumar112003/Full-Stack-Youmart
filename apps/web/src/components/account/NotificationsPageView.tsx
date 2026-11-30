@@ -112,7 +112,7 @@ function NotificationSettingsPanel() {
         <p className="flex-1 text-[13.5px] text-ink-body">
           <strong className="text-heading">Always on:</strong> your Alerts inbox here gets every update, and security codes (OTP) are always sent.
         </p>
-        {saved ? <span className="rounded-full bg-[#e8f8ee] px-[12px] py-[4px] text-[13px] font-bold text-[#15803d]">Saved</span> : null}
+        {saved ? <span className="rounded-[8px] bg-[#e8f8ee] px-[12px] py-[4px] text-[13px] font-bold text-[#15803d]">Saved</span> : null}
       </div>
     </div>
   );

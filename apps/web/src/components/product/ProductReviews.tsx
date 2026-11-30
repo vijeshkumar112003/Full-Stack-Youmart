@@ -71,7 +71,7 @@ export function useProductReviews(slug: string): ProductReviewsState {
 export function ReviewList({ state }: { state: ProductReviewsState }) {
   if (state.failed && state.reviews.length === 0) {
     return (
-      <p className="mb-[32px] font-ui text-[16px] text-ink-body">
+      <p className="mb-[16px] lg:mb-[32px] font-ui text-[16px] text-ink-body">
         We could not load the reviews.{' '}
         <button type="button" onClick={state.refresh} className="text-brand hover:underline">
           Try again
@@ -81,7 +81,7 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
   }
   if (state.reviews.length === 0) {
     return (
-      <p className="mb-[32px] font-ui text-[16px] leading-[25.6px] text-ink-body">
+      <p className="mb-[16px] lg:mb-[32px] font-ui text-[16px] leading-[25.6px] text-ink-body">
         There are no reviews yet.
       </p>
     );
@@ -90,7 +90,7 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
     <>
       <ol>
         {state.reviews.map((review) => (
-          <li key={review.id} className="mb-[32px] flex">
+          <li key={review.id} className="mb-[16px] lg:mb-[32px] flex">
             <Image
               src="/placeholders/avatar.svg"
               alt=""
@@ -122,7 +122,7 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
         ))}
       </ol>
       {state.hasMore && (
-        <p className="mb-[32px]">
+        <p className="mb-[16px] lg:mb-[32px]">
           <button
             type="button"
             onClick={state.loadMore}

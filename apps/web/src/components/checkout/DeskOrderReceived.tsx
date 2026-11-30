@@ -75,7 +75,7 @@ export function DeskOrderReceived({ order, placedAt }: { order: OrderView; place
             <p className="mt-[4px] text-[16px] text-white/85">
               Thank you for shopping with YouMart. We&rsquo;ll let you know when it ships.
             </p>
-            <p className="mt-[14px] inline-flex items-center gap-[10px] rounded-full bg-white/15 py-[6px] pl-[16px] pr-[6px] text-[14px] font-semibold">
+            <p className="mt-[14px] inline-flex items-center gap-[10px] rounded-[10px] bg-white/15 py-[6px] pl-[16px] pr-[6px] text-[14px] font-semibold">
               Order #{order.orderNumber}
               <button
                 type="button"
@@ -85,7 +85,7 @@ export function DeskOrderReceived({ order, placedAt }: { order: OrderView; place
                     setTimeout(() => setCopied(false), 1500);
                   });
                 }}
-                className="flex items-center gap-[5px] rounded-full bg-white px-[12px] py-[4px] text-[12.5px] font-bold text-brand hover:bg-brand-popup-bg"
+                className="flex items-center gap-[5px] rounded-[8px] bg-white px-[12px] py-[4px] text-[12.5px] font-bold text-brand hover:bg-brand-popup-bg"
               >
                 {copied ? <Check aria-hidden="true" className="size-[13px]" /> : <Copy aria-hidden="true" className="size-[13px]" />}
                 {copied ? 'Copied' : 'Copy'}

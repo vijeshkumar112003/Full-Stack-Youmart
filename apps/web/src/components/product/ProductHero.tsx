@@ -39,10 +39,10 @@ export function ProductHero({
         <ProductGallery key={images.join('|')} images={images} title={title} />
       </div>
 
-      <div className="mb-[32px] min-w-0 font-ui lg:w-[560px] lg:shrink-0">
+      <div className="mb-[14px] min-w-0 font-ui lg:mb-[32px] lg:w-[560px] lg:shrink-0">
         <h1 className="text-[20px] font-semibold leading-[1.3] text-heading md:text-[24px] lg:text-[28px]">{title}</h1>
 
-        <div className="mt-[10px] flex flex-wrap items-center gap-[10px]">
+        <div className="mt-[6px] flex flex-wrap items-center gap-[10px]">
           {product.rating > 0 ? (
             <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-[#15803d] px-[8px] py-[2px] text-[13px] font-semibold text-white">
               {product.rating.toFixed(1)} <Star aria-hidden="true" className="size-[12px] fill-white" />
@@ -53,10 +53,10 @@ export function ProductHero({
           </a>
         </div>
 
-        <div className="mt-[16px] rounded-[16px] border border-catalog-rule bg-white p-[18px] shadow-rail-card">
+        <div className="mt-[10px] rounded-[14px] border border-catalog-rule bg-white p-[12px] shadow-rail-card">
           <div className="flex flex-wrap items-end gap-x-[12px] gap-y-[4px]">
             {off > 0 ? <span className="text-[22px] font-light text-[#e11d48]">-{off}%</span> : null}
-            <span className="text-[32px] font-bold leading-none tracking-tight text-heading">
+            <span className="text-[28px] font-bold leading-none tracking-tight text-heading">
               <span className="sr-only">Price </span>
               {formatMoney(price)}
             </span>
@@ -68,7 +68,7 @@ export function ProductHero({
             </p>
           ) : null}
           <p className="mt-[2px] text-[12.5px] text-ink-muted">Inclusive of all taxes</p>
-          <div className="mt-[12px] flex flex-wrap gap-[14px] border-t border-dashed border-catalog-rule pt-[12px] text-[13px] text-ink-body">
+          <div className="mt-[9px] flex flex-wrap gap-[12px] border-t border-dashed border-catalog-rule pt-[9px] text-[13px] text-ink-body">
             <span className="inline-flex items-center gap-[6px]">
               <Truck aria-hidden="true" className="size-[16px] text-brand" />
               Free delivery on orders over {formatMoney(FREE_DELIVERY_MIN).replace(/\.00$/, '')}
@@ -81,10 +81,10 @@ export function ProductHero({
         </div>
 
         {product.shortDescription ? (
-          <p className="mt-[16px] text-[15px] leading-[1.6] text-ink-body">{product.shortDescription}</p>
+          <p className="mt-[10px] text-[14px] leading-[1.5] text-ink-body">{product.shortDescription}</p>
         ) : null}
 
-        <div className="mt-[18px]">
+        <div className="mt-[12px]">
           {product.variants.length > 1 ? (
             <VariantPicker prod={product} selectedSkuId={skuId} onSelect={setSkuId} />
           ) : null}
@@ -107,9 +107,9 @@ export function ProductHero({
         </div>
 
         {product.highlights.length ? (
-          <div className="mt-[18px] rounded-[14px] bg-[#f6f8fb] p-[16px]">
+          <div className="mt-[12px] rounded-[12px] bg-[#f6f8fb] p-[12px]">
             <p className="mb-[8px] text-[15px] font-semibold text-heading">About this item</p>
-            <ul className="list-disc space-y-[6px] pl-[18px] text-[14px] leading-[1.55] text-ink-body">
+            <ul className="list-disc space-y-[4px] pl-[18px] text-[13.5px] leading-[1.45] text-ink-body">
               {product.highlights.map((h) => (
                 <li key={h}>{h}</li>
               ))}
@@ -117,7 +117,7 @@ export function ProductHero({
           </div>
         ) : null}
 
-        <div className="mt-[16px]">{children}</div>
+        <div className="mt-[12px]">{children}</div>
       </div>
     </div>
   );
