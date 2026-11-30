@@ -74,8 +74,12 @@ const snake = (s) =>
     .replace(/^_|_$/g, '');
 
 // --- helpers ----------------------------------------------------------------------------------
-const lit = (v) => `'${String(v).replace(/'/g, "''")}'`;
-const jsonb = (v) => `${lit(JSON.stringify(v))}::jsonb`;
+// Text cut to a length can split a two-part character (e.g. the bold "𝐁𝐋𝐃𝐂" some sellers use),
+// and Postgres rejects the half that is left - in a jsonb value it fails the whole delivery
+// (2026-11-30). toWellFormed() swaps any such half for U+FFFD.
+const lit = (v) => `'${String(v).toWellFormed().replace(/'/g, "''")}'`;
+const jsonb = (v) =>
+  `${lit(JSON.stringify(v, (_key, value) => (typeof value === 'string' ? value.toWellFormed() : value)))}::jsonb`;
 const money = (n) => Number(n).toFixed(2);
 const clean = (s) =>
   typeof s === 'string' ? s.replace(/�/g, '-').replace(/\s+/g, ' ').trim() || null : (s ?? null);

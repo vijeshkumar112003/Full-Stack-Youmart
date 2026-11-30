@@ -711,6 +711,34 @@ const COS_FIRST = {
 };
 
 const REROUTES = {
+  // --- 2026-11-30 deliveries (tools / home appliances / home sports / lights): names that sit in
+  // two places in the app menu, routed by what each product actually is ---
+  Gloves: [
+    [/winter|woolen|woollen|thermal|knitted|fleece|warm/, 'Clothing › Winter Wear › Gloves'],
+    [/riding|motorcycle|motorbike|biker|\bbike\b|cycling/, 'Bike Riding Gear'],
+    [/\bgym\b|workout|weight ?lifting|fitness/, 'Gym Gloves'],
+    [/garden/, 'Gardening Gloves'],
+    [/disposable|nitrile|latex|dish ?wash|kitchen|cleaning|rubber|food/, 'Cleaning Gloves'],
+    [/./, 'Tools › Safety Equipment › Gloves'],
+  ],
+  Fans: [
+    [/ceiling/, 'Ceiling Fans', ['Home Appliances › Air Conditioners › Fans']],
+    [/exhaust|ventilat/, 'Exhaust Fans', ['Home Appliances › Air Conditioners › Fans']],
+    [/wall fan|wall mount/, 'Wall Fans', ['Home Appliances › Air Conditioners › Fans']],
+    [/table fan|desk fan|pedestal/, 'Table Fans', ['Home Appliances › Air Conditioners › Fans']],
+    [/./, 'Home Appliances › Air Conditioners › Fans'],
+  ],
+  Helmets: [
+    [/cricket/, 'Sports & Fitness › Cricket › Helmets'],
+    [/cycling|bicycle|\bcycle\b|skating/, 'Cycling'],
+    [/construction|hard hat|industrial|safety helmet|site/, 'Tools › Safety Equipment › Helmets'],
+    [/./, 'Bike Riding Gear'],
+  ],
+  'Sports Shoes': [[/./, 'Sports & Fitness › Sports Shoes', ['Footwear › Sports Footwear › Sports Shoes']]],
+  'Smart Bulbs': [
+    [/wi-?fi|\bapp\b|alexa|google home|smart|rgb|bluetooth|voice/, 'Electrical and Lights › LED Bulbs › Smart Bulbs', ['Electronics › Smart Devices › Smart Bulbs']],
+    [/./, 'Electrical and Lights › LED Bulbs › Smart Bulbs'],
+  ],
   // --- cleaning delivery ---
   Wipers: [[/windscreen|windshield|wiper blade|wiper arm|wiper refill for car/, 'Wiper Blades']],
   Brushes: [

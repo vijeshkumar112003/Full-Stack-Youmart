@@ -129,7 +129,7 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'electrical-and-lights',
     'Electrical and Lights',
-    'cables-wiring=Cables & Wiring;door-chimes-bells=Door Bells;lights=Lights;electrical-accessories=Electrical Accessories;mosquito-killer-racket=Mosquito Killer Racket;insect-killers=Insect Killers & Pest Control;switches=Switches;decorative-lights=Decorative Lights;led-bulbs=LED Bulbs;emergency-lights=Emergency Lights;ceiling-lights=Ceiling Lights;extension-boards=Extension Boards;fans=Fans',
+    'cables-wiring=Cables & Wiring;door-chimes-bells=Door Bells;lights=Lights;electrical-accessories=Electrical Accessories;mosquito-killer-racket=Mosquito Killer Racket;insect-killers=Insect Killers & Pest Control;switches=Switches;decorative-lights=Decorative Lights;led-bulbs=LED Bulbs;emergency-lights=Emergency Lights;ceiling-lights=Ceiling Lights;extension-boards=Extension Boards;fans=Fans;electrical-wires=Electrical Wires',
   ],
   [
     'furniture',
@@ -147,7 +147,7 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
     "bottomwear=Bottomwear;accessories=Accessories;clothing-accessories=Clothing Accessories;winter-wear=Winter Wear;topwear=Topwear;ethnic-wear=Ethnic Wear;sports-and-gym-wear=Sports & Gym Wear;sarees-and-saree-essentials=Sarees and Saree Essentials;lingerie-sleep-and-swimwear=Lingerie, Sleep & Swimwear;kids-clothing=Kids' Clothing;formal-wear=Formal Wear;dresses-and-western-wear=Dresses & Western Wear;fabrics=Fabrics",
   ],
   ['grocery', 'Grocery & Gourmet Foods', 'sweeteners=Sweeteners'],
-  ['footwear', 'Footwear', 'kids-footwear=Kids Footwear;men=Men;women=Women;shoe-care=Shoe Care;men-s-footwear=Men\'s Footwear;women-s-footwear=Women\'s Footwear'],
+  ['footwear', 'Footwear', 'kids-footwear=Kids Footwear;men=Men;women=Women;shoe-care=Shoe Care;men-s-footwear=Men\'s Footwear;women-s-footwear=Women\'s Footwear;sports-footwear=Sports Footwear'],
   [
     'gifts',
     'Gifts & Frames',
@@ -161,7 +161,7 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'home-appliances',
     'Home Appliances',
-    'air-purifiers=Air Purifiers;airfryers=Airfryers;citrus-press=Citrus Press;garment-steamers=Garment Steamers;hand-blenders=Hand Blenders;hand-mixers=Hand Mixers;induction-cooktops=Induction Cooktops;steam-irons=Iron Box;jmg=Juicer Mixer Grinder;juicer=Juicer;kettles=Kettles;mixer-grinders=Mixer Grinders;otg=Oven Toaster Grill;sandwich-maker=Sandwich Maker;toasters=Toasters;vacuum-cleaners=Vacuum Cleaners;cooking-appliances=Cooking Appliances;washing-machines=Washing Machines;water-heaters=Water Heaters;chimneys=Chimneys;water-purifiers=Water Purifiers;room-heaters=Room Heaters',
+    'air-purifiers=Air Purifiers;airfryers=Airfryers;citrus-press=Citrus Press;garment-steamers=Garment Steamers;hand-blenders=Hand Blenders;hand-mixers=Hand Mixers;induction-cooktops=Induction Cooktops;steam-irons=Iron Box;jmg=Juicer Mixer Grinder;juicer=Juicer;kettles=Kettles;mixer-grinders=Mixer Grinders;otg=Oven Toaster Grill;sandwich-maker=Sandwich Maker;toasters=Toasters;vacuum-cleaners=Vacuum Cleaners;cooking-appliances=Cooking Appliances;washing-machines=Washing Machines;water-heaters=Water Heaters;chimneys=Chimneys;water-purifiers=Water Purifiers;room-heaters=Room Heaters;air-conditioners=Air Conditioners;small-kitchen-appliances=Small Kitchen Appliances;irons=Irons;sewing-machines=Sewing Machines;dishwashers=Dishwashers',
   ],
   [
     'home-furnishing',
@@ -196,7 +196,7 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'sports-fitness',
     'Sports & Fitness',
-    'badminton=Badminton;basketball=Basketball;carrom=Carrom;cricket=Cricket;fitness-product=Fitness Product;sports-shoes-sports-goods=Sports Shoes;football=Football;indoor-sports=Indoor Sports;tennis=Tennis;skate-board=Skate Board;sports-ball=Sports Ball;sports-kit-bag=Sports Kit Bag;squash=Squash;yoga=Yoga;swimming=Swimming;trophy=Trophy;volleyball=Volleyball;skating=Skating;fitness-and-gym=Fitness & Gym;boxing=Boxing',
+    'badminton=Badminton;basketball=Basketball;carrom=Carrom;cricket=Cricket;fitness-product=Fitness Product;sports-shoes-sports-goods=Sports Shoes;football=Football;indoor-sports=Indoor Sports;tennis=Tennis;skate-board=Skate Board;sports-ball=Sports Ball;sports-kit-bag=Sports Kit Bag;squash=Squash;yoga=Yoga;swimming=Swimming;trophy=Trophy;volleyball=Volleyball;skating=Skating;fitness-and-gym=Fitness & Gym;boxing=Boxing;chess=Chess;golf=Golf;fishing=Fishing;table-tennis=Table Tennis;cycling=Cycling;hockey=Hockey;darts=Darts;sports-bags=Sports Bags',
   ],
   [
     'stationary',
@@ -211,7 +211,7 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'tools',
     'Tools',
-    'carpenters-tools=Carpenters Tools;construction-tools=Construction Tools;cutters=Cutters;gardening-tools=Gardening Tools;hand-tools=Hand Tools;power-tools=Power Tools;safety-gloves=Safety Gloves;measuring-tools=Measuring Tools;tool-boxes-and-organizers=Tool Boxes & Organizers;safety-equipment=Safety Equipment',
+    'carpenters-tools=Carpenters Tools;construction-tools=Construction Tools;cutters=Cutters;gardening-tools=Gardening Tools;hand-tools=Hand Tools;power-tools=Power Tools;safety-gloves=Safety Gloves;measuring-tools=Measuring Tools;tool-boxes-and-organizers=Tool Boxes & Organizers;safety-equipment=Safety Equipment;automotive-tools=Automotive Tools',
   ],
   [
     'toys',
@@ -331,19 +331,19 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     'bike-covers=Bike Covers;bike-mirrors=Bike Mirrors;usb-chargers=USB Chargers;mobile-holders=Mobile Holders;bike-riding-gear=Bike Riding Gear;saddle-bags=Saddle Bags;helmet-accessories=Helmet Accessories',
   'home-furnishing/cushions-and-pillows': 'cushions=Cushions;sleeping-pillows=Sleeping Pillows;memory-foam-pillows=Memory Foam Pillows;pillow-protectors=Pillow Protectors',
   'electrical-and-lights/switches':
-    'modular-switches=Modular Switches;smart-switches=Smart Switches',
+    'modular-switches=Modular Switches;smart-switches=Smart Switches;switch-plates=Switch Plates;dimmer-switches=Dimmer Switches',
   'auto-accessories/car-interior-accessories':
     'seat-cushions=Seat Cushions;steering-covers=Steering Covers;car-sun-shades=Car Sun Shades;car-chargers=Car Chargers;floor-mats=Floor Mats;gear-knobs=Gear Knobs;car-organizers=Car Organizers;seat-covers=Seat Covers',
-  'electronics/smart-devices': 'smart-sensors=Smart Sensors',
+  'electronics/smart-devices': 'smart-sensors=Smart Sensors;smart-bulbs-smart-devices=Smart Bulbs',
   'clothing/accessories':
     'caps=Caps;stockings=Stockings;garters=Garters;suspenders=Suspenders;stoles=Stoles;bandanas=Bandanas;handkerchiefs=Handkerchiefs;hats=Hats;collar-stays=Collar Stays;wristbands=Wristbands;applique-patch=Applique Patch;mittens=Mittens;ties-and-cufflinks=Ties and Cufflinks;turbans=Turbans;socks=Socks',
   'footwear/shoe-care': 'shoe-accessories=Shoe Accessories;shoe-polish=Shoe Polish',
-  'electrical-and-lights/decorative-lights': 'string-lights=String Lights;night-lamps=Night Lamps;table-lamps=Table Lamps',
-  'electrical-and-lights/led-bulbs': 'led-tubelights=LED Tubelights',
+  'electrical-and-lights/decorative-lights': 'string-lights=String Lights;night-lamps=Night Lamps;table-lamps=Table Lamps;smart-lights=Smart Lights;fairy-lights=Fairy Lights',
+  'electrical-and-lights/led-bulbs': 'led-tubelights=LED Tubelights;smart-bulbs=Smart Bulbs;led-panels=LED Panels;tube-lights=Tube Lights',
   'electrical-and-lights/emergency-lights':
-    'outdoor-lights=Outdoor Lights;street-lights=Street Lights',
+    'outdoor-lights=Outdoor Lights;street-lights=Street Lights;flood-lights=Flood Lights;rechargeable-emergency-lights=Rechargeable Emergency Lights;lanterns=Lanterns',
   'electrical-and-lights/ceiling-lights':
-    'pendant-lights=Pendant Lights;led-ceiling-lights=LED Ceiling Lights',
+    'pendant-lights=Pendant Lights;led-ceiling-lights=LED Ceiling Lights;panel-lights=Panel Lights;chandeliers=Chandeliers',
   'auto-accessories/car-accessories': 'sun-shades=Sun Shades',
   'gifts/personalized-gifts': 'keychains=Keychains;diaries-personalized-gifts=Diaries;mugs=Mugs;pens=Pens;photo-gifts=Photo Gifts',
   'home-furnishing/towel': 'face-towels=Face Towels;bath-towels=Bath Towels;hand-towels=Hand Towels;kitchen-towels=Kitchen Towels;bath-sheets=Bath Sheets',
@@ -351,16 +351,16 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     'adapters=Adapters;power-strips=Power Strips;surge-protectors=Surge Protectors',
   'electronics/mobile-accessories': 'cables=Cables;car-mounts=Car Mounts',
   'tools/hand-tools':
-    'wrenches=Wrenches;screwdriver-sets=Screwdriver Sets;hammers=Hammers;allen-keys=Allen Keys;spanners=Spanners;pliers=Pliers',
+    'wrenches=Wrenches;screwdriver-sets=Screwdriver Sets;hammers=Hammers;allen-keys=Allen Keys;spanners=Spanners;pliers=Pliers;screwdrivers=Screwdrivers',
   'auto-accessories/tool-kits':
     'car-tool-kits=Car Tool Kits;bike-tool-kits=Bike Tool Kits;emergency-tool-kits=Emergency Tool Kits;tool-boxes-tool-kits=Tool Boxes',
   'home-furnishing/table-linen': 'table-cloths=Table Cloths;table-runners=Table Runners',
   'electronics/cameras': 'camera-accessories=Camera Accessories;cctv=CCTV',
-  'electrical-and-lights/fans': 'table-fans=Table Fans',
+  'electrical-and-lights/fans': 'table-fans=Table Fans;ceiling-fans=Ceiling Fans;exhaust-fans=Exhaust Fans;wall-fans=Wall Fans',
   'bath-fittings/toilet-accessories':
     'toilet-paper-holders=Toilet Paper Holders;toilet-seats=Toilet Seats;angle-valves=Angle Valves;toilet-brushes=Toilet Brushes;floor-drains=Floor Drains;waste-couplings=Waste Couplings',
   'hardwares/door-and-cabinet-handles': 'hooks=Hooks;hinges=Hinges',
-  'tools/power-tools': 'drills=Drills;soldering-tools=Soldering Tools;glue-guns-power-tools=Glue Guns;heat-guns=Heat Guns;angle-grinders=Angle Grinders;saws=Saws;cutting-machines=Cutting Machines',
+  'tools/power-tools': 'drills=Drills;soldering-tools=Soldering Tools;glue-guns-power-tools=Glue Guns;heat-guns=Heat Guns;angle-grinders=Angle Grinders;saws=Saws;cutting-machines=Cutting Machines;impact-drills=Impact Drills;welding-machines=Welding Machines;sanders=Sanders',
   'clothing/clothing-accessories':
     'sewing-kits=Sewing Kits;patches=Patches;velcro=Velcro;waistband-elastic=Waistband Elastic;polyester-threads=Polyester Threads;cotton-threads=Cotton Threads;embroidery-threads=Embroidery Threads;laces=Laces;ribbons=Ribbons;presser-feet=Presser Feet;bias-tapes=Bias Tapes;embroidery-scissors=Embroidery Scissors;tailoring-scissors=Tailoring Scissors;machine-needles=Machine Needles;bobbins=Bobbins;bobbin-cases=Bobbin Cases;marking-tools=Marking Tools;tailor-chalk=Tailor Chalk;fabric-cutters=Fabric Cutters;hooks-and-eyes=Hooks & Eyes;fabric-glue=Fabric Glue;fusible-interlining=Fusible Interlining;non-woven-interfacing=Non-Woven Interfacing;hand-sewing-needles=Hand Sewing Needles;zippers=Zippers;elastic-bands=Elastic Bands;embroidery-kits=Embroidery Kits;embroidery-needles=Embroidery Needles;embroidery-hoops=Embroidery Hoops',
   'auto-accessories/tyre-accessories': 'tyre-repair-kits=Tyre Repair Kits;pressure-gauges=Pressure Gauges;inflators=Inflators;puncture-repair=Puncture Repair;tyres=Tyres;tyre-valves=Tyre Valves',
@@ -397,13 +397,13 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     'baby-mats=Baby Mats;baby-blankets=Baby Blankets;baby-mosquito-nets=Baby Mosquito Nets;baby-pillows=Baby Pillows;baby-bedding-sets=Baby Bedding Sets',
   'baby-care/baby-safety':
     'bed-rails=Bed Rails;baby-safety-gates=Baby Safety Gates;safety-gates=Safety Gates;corner-guards=Corner Guards;socket-covers=Socket Covers',
-  'home-appliances/cooking-appliances': 'electric-kettles=Electric Kettles',
+  'home-appliances/cooking-appliances': 'electric-kettles=Electric Kettles;microwave-ovens=Microwave Ovens;otg-ovens=OTG Ovens;convection-ovens=Convection Ovens',
   'clothing/topwear': 't-shirts=T-Shirts;tops=Tops;shirts=Shirts',
   'stainless-steel-vessels/knives': 'choppers=Choppers;vegetable-knives=Vegetable Knives;kitchen-knife-sets=Kitchen Knife Sets;slicers=Slicers',
   'party-decorations/festival-decorations': 'christmas-decorations=Christmas Decorations;diwali-decorations=Diwali Decorations;holi-decorations=Holi Decorations;gift-bags=Gift Bags;new-year-decorations=New Year Decorations',
   'tools/tool-boxes-and-organizers': 'tool-organizers=Tool Organizers;tool-boxes=Tool Boxes',
   'toys/outdoor-and-ride-on-toys': 'ride-ons=Ride Ons;scooters=Scooters;sports-toys=Sports Toys;tricycles=Tricycles;playhouses=Playhouses',
-  'sports-fitness/cricket': 'cricket-accessories=Cricket Accessories',
+  'sports-fitness/cricket': 'cricket-accessories=Cricket Accessories;batting-gloves=Batting Gloves;cricket-balls=Cricket Balls;cricket-bats=Cricket Bats;helmets-cricket=Helmets',
   'stationary/school-supplies': 'pencil-cases=Pencil Cases;school-bags=School Bags;lunch-boxes-school-supplies=Lunch Boxes',
   'clothing/ethnic-wear':
     "abayas-and-burqas=Abayas and Burqas;kurtas-ethnic-sets-and-bottoms=Kurtas, Ethnic Sets and Bottoms;kurtas=Kurtas;women-s-lehenga-cholis=Women's Lehenga Cholis;ethnic-sets=Ethnic Sets;ethnic-pyjamas=Ethnic Pyjamas;dhotis=Dhotis;salwars-and-patialas=Salwars and Patialas;shararas=Shararas;dhoti-pants=Dhoti Pants;lehenga-cholis=Lehenga Cholis;sherwanis=Sherwanis;dupattas=Dupattas",
@@ -431,7 +431,7 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
   'stainless-steel-vessels/disposable-items-stainless-steel-vessels': 'paper-plates=Paper Plates;tissue-paper-disposable-items-stainless-steel-vessels=Tissue Paper;wooden-cutlery=Wooden Cutlery;paper-napkins=Paper Napkins;disposable-glasses=Disposable Glasses;aluminium-foil=Aluminium Foil;paper-cups=Paper Cups;paper-bowls=Paper Bowls;plastic-cups=Plastic Cups;plastic-plates=Plastic Plates',
   'bath-fittings/taps-and-faucets': 'kitchen-taps=Kitchen Taps;shower-mixers=Shower Mixers;basin-mixers=Basin Mixers;health-faucets=Health Faucets;wall-mixers=Wall Mixers;pillar-taps=Pillar Taps',
   'stainless-steel-vessels/plastic-household-stainless-steel-vessels': 'water-buckets=Water Buckets;storage-baskets=Storage Baskets;water-bottles=Water Bottles;clothes-hangers=Clothes Hangers;plastic-storage-boxes=Plastic Storage Boxes;dustbins=Dustbins;plastic-jars=Plastic Jars;mugs-plastic-household-stainless-steel-vessels=Mugs;spice-containers=Spice Containers',
-  'tools/construction-tools': 'concrete-tools=Concrete Tools;tiling-tools=Tiling Tools',
+  'tools/construction-tools': 'concrete-tools=Concrete Tools;tiling-tools=Tiling Tools;masonry-tools=Masonry Tools',
   'bath-fittings/showers': 'overhead-showers=Overhead Showers;hand-showers=Hand Showers;shower-panels=Shower Panels;shower-heads=Shower Heads',
   'bath-fittings/bathroom-sinks': 'countertop-basins=Countertop Basins;wash-basins=Wash Basins;corner-basins=Corner Basins;pedestal-basins=Pedestal Basins',
   'hardwares/adhesives-and-tapes': 'sealants=Sealants;adhesives=Adhesives;double-sided-tapes=Double-Sided Tapes',
@@ -439,7 +439,7 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
   'home-furnishing/curtains': 'blackout-curtains=Blackout Curtains;window-curtains=Window Curtains;door-curtains=Door Curtains',
   'arts-and-crafts/clay-and-moulding': 'modelling-clay=Modelling Clay;moulds=Moulds;polymer-clay=Polymer Clay;clay-tools=Clay Tools',
   'hardwares/building-hardware': 'brackets=Brackets',
-  'home-appliances/water-heaters': 'instant-water-heaters=Instant Water Heaters;geysers=Geysers',
+  'home-appliances/water-heaters': 'instant-water-heaters=Instant Water Heaters;geysers=Geysers;storage-water-heaters=Storage Water Heaters',
   'gifts/photo-frames': 'poster-frames=Poster Frames;painting-frames=Painting Frames;table-frames=Table Frames;collage-frames=Collage Frames;document-frames=Document Frames;wall-frames=Wall Frames;digital-frames=Digital Frames;certificate-frames=Certificate Frames;digital-photo-frames=Digital Photo Frames',
   'arts-and-crafts/beeds': 'glass-beads=Glass Beads;wooden-beads=Wooden Beads;pearl-beads=Pearl Beads;acrylic-beads=Acrylic Beads;seed-beads=Seed Beads',
   'arts-and-crafts/calligraphy-supplies': 'calligraphy-sets=Calligraphy Sets;nibs=Nibs;ink=Ink;calligraphy-pens=Calligraphy Pens',
@@ -477,7 +477,7 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
   'toys/toy-cars-and-vehicles': 'die-cast-cars=Die-Cast Cars;toy-trains=Toy Trains;toy-trucks=Toy Trucks;construction-vehicles=Construction Vehicles;remote-control-toys=Remote Control Toys;toy-bikes=Toy Bikes',
   'travel-accessories/luggage-accessories': 'travel-wallets=Travel Wallets;travel-locks=Travel Locks;luggage-tags=Luggage Tags;luggage-straps=Luggage Straps;passport-holders=Passport Holders;rfid-passport-covers=RFID Passport Covers',
   'pet-products/pet-bowls-and-feeders': 'pet-feeding-accessories=Pet Feeding Accessories;automatic-feeders=Automatic Feeders;cat-bowls=Cat Bowls;stainless-steel-bowls=Stainless Steel Bowls',
-  'home-appliances/water-purifiers': 'ro-purifiers=RO Purifiers',
+  'home-appliances/water-purifiers': 'ro-purifiers=RO Purifiers;ro-uv-purifiers=RO+UV Purifiers;uf-purifiers=UF Purifiers;uv-purifiers=UV Purifiers',
   'wall-clock/wall-clocks': 'designer-wall-clocks=Designer Wall Clocks;digital-wall-clocks=Digital Wall Clocks;analog-wall-clocks=Analog Wall Clocks;kids-wall-clocks=Kids Wall Clocks;metal-wall-clocks=Metal Wall Clocks;wooden-wall-clocks=Wooden Wall Clocks',
   'fashion-jewellery/necklaces': 'layered-necklaces=Layered Necklaces;chokers=Chokers;pendant-necklaces=Pendant Necklaces;pendant-sets=Pendant Sets;chains=Chains',
   'fashion-jewellery/ring': 'cocktail-rings=Cocktail Rings;nose-rings=Nose Rings;fashion-rings=Fashion Rings;adjustable-rings=Adjustable Rings',
@@ -485,7 +485,7 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
   'fashion-jewellery/body-jewellery': 'chain-bracelets=Chain Bracelets;charm-bracelets=Charm Bracelets',
   'wall-clock/watches': 'quartz-watches=Quartz Watches;sports-watches=Sports Watches;mechanical-watches=Mechanical Watches;kids-watches=Kids Watches;automatic-watches=Automatic Watches;chronograph-watches=Chronograph Watches;women-s-watches=Women\'s Watches;digital-watches=Digital Watches;luxury-watches=Luxury Watches',
   'wall-clock/watch-accessories': 'watch-straps=Watch Straps;watch-boxes=Watch Boxes;watch-winders=Watch Winders',
-  'sports-fitness/fitness-and-gym': 'fitness-accessories=Fitness Accessories',
+  'sports-fitness/fitness-and-gym': 'fitness-accessories=Fitness Accessories;gym-gloves=Gym Gloves;exercise-bikes=Exercise Bikes;treadmills=Treadmills;kettlebells=Kettlebells;skipping-ropes=Skipping Ropes;dumbbells=Dumbbells',
   'pet-products/pet-collars-and-leashes': 'dog-leashes=Dog Leashes;cat-collars=Cat Collars;harnesses=Harnesses;id-tags=ID Tags',
   'fashion-jewellery/jewellery-boxes': 'jewellery-organizers=Jewellery Organizers;jewellery-stands=Jewellery Stands;travel-jewellery-cases=Travel Jewellery Cases',
   'travel-accessories/travel-organizers': 'packing-cubes=Packing Cubes;passport-organizers=Passport Organizers;shoe-bags=Shoe Bags',
@@ -520,6 +520,20 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
   'travel-accessories/travel-accessories-travel-accessories': 'universal-adapters=Universal Adapters;travel-chargers=Travel Chargers',
   'wall-clock/alarm-clocks': 'digital-alarm-clocks=Digital Alarm Clocks;projection-clocks=Projection Clocks;stopwatches=Stopwatches;travel-alarm-clocks=Travel Alarm Clocks;table-clocks=Table Clocks',
   'home-furnishing/bed-linen': 'bedsheet-sets=Bedsheet Sets;bed-covers=Bed Covers;flat-sheets=Flat Sheets;fitted-sheets=Fitted Sheets;mattress-protectors=Mattress Protectors',
+  'tools/measuring-tools': 'measuring-tapes=Measuring Tapes;spirit-levels=Spirit Levels;calipers=Calipers;laser-levels=Laser Levels',
+  'tools/safety-equipment': 'safety-glasses=Safety Glasses;ear-protection=Ear Protection;gloves-safety-equipment=Gloves;helmets=Helmets',
+  'tools/automotive-tools': 'diagnostic-tools=Diagnostic Tools;torque-wrenches=Torque Wrenches;jack-stands=Jack Stands',
+  'footwear/sports-footwear': 'sports-shoes=Sports Shoes',
+  'sports-fitness/yoga': 'yoga-mats=Yoga Mats;yoga-straps=Yoga Straps;bolsters=Bolsters;yoga-blocks=Yoga Blocks',
+  'sports-fitness/badminton': 'grips=Grips;shuttlecocks=Shuttlecocks;badminton-rackets=Badminton Rackets;badminton-shuttlecocks=Badminton Shuttlecocks',
+  'sports-fitness/football': 'football-shoes=Football Shoes;shin-guards=Shin Guards',
+  'sports-fitness/swimming': 'swimming-goggles=Swimming Goggles;kickboards=Kickboards',
+  'electrical-and-lights/electrical-wires': 'distribution-boards=Distribution Boards;house-wires=House Wires;mcb=MCB;flexible-wires=Flexible Wires;coaxial-cables=Coaxial Cables',
+  'home-appliances/air-conditioners': 'ac-accessories=AC Accessories;air-coolers=Air Coolers;fans-air-conditioners=Fans;window-ac=Window AC;split-ac=Split AC;portable-ac=Portable AC',
+  'home-appliances/small-kitchen-appliances': 'electric-cookers=Electric Cookers;rice-cookers=Rice Cookers;air-fryers=Air Fryers',
+  'home-appliances/air-purifiers': 'humidifiers=Humidifiers;dehumidifiers=Dehumidifiers',
+  'home-appliances/vacuum-cleaners': 'wet-and-dry=Wet & Dry;robot-vacuum=Robot Vacuum;canister=Canister;upright=Upright;handheld=Handheld',
+  'home-appliances/mixer-grinders': 'wet-grinders=Wet Grinders;food-processors=Food Processors',
 };
 
 /** The homepage category strip, in the exact order and naming of youmartshop.com. */
