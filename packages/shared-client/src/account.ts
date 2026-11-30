@@ -41,6 +41,7 @@ export function otpErrorMessage(error: unknown, step: 'request' | 'verify'): str
 export type AccountSection =
   | 'dashboard'
   | 'orders'
+  | 'buyagain'
   | 'track'
   | 'addresses'
   | 'account'
@@ -70,6 +71,7 @@ export const ACCOUNT_NAV: readonly {
 }[] = [
   { key: 'dashboard', label: 'Dashboard', href: ROUTES.account, group: 'Shopping' },
   { key: 'orders', label: 'Orders', href: ROUTES.orders, group: 'Shopping' },
+  { key: 'buyagain', label: 'Buy it again', href: ROUTES.buyAgain, group: 'Shopping' },
   { key: 'returns', label: 'Returns & refunds', href: ROUTES.returns, group: 'Shopping' },
   { key: 'track', label: 'Track Order', href: ROUTES.trackOrder, group: 'Shopping' },
   { key: 'wishlist', label: 'Wishlist', href: ROUTES.wishlist, group: 'Shopping' },

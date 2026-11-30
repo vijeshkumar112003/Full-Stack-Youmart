@@ -26,6 +26,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {
+  ROUTES,
   TRACKING_STEPS,
   formatMoney,
   orderHref,
@@ -259,6 +260,9 @@ export function AppOrders() {
           ) : null}
         </label>
         <div className="-mx-[16px] mt-[10px] flex gap-[8px] overflow-x-auto px-[16px] [scrollbar-width:none]">
+          <Link href={ROUTES.buyAgain} className="flex shrink-0 items-center gap-[5px] rounded-full bg-brand-popup-bg px-[12px] py-[7px] text-[13px] font-bold text-brand">
+            <RefreshCw aria-hidden="true" className="size-[13px]" /> Buy it again
+          </Link>
           {FILTERS.map((f) => {
             const on = filter === f.key;
             return (

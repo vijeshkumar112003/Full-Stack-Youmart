@@ -30,13 +30,30 @@ export function InfiniteProductGrid({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(initial.length >= total || initial.length === 0);
+  // A new first page (a brand / filter / sort picked - same page, new server data) replaces the
+  // list; without this the grid kept showing the previous brand's products.
+  const [source, setSource] = useState(initial);
+  if (source !== initial) {
+    setSource(initial);
+    setProducts(initial);
+    setPage(1);
+    setLoading(false);
+    setDone(initial.length >= total || initial.length === 0);
+  }
   const sentinel = useRef<HTMLDivElement>(null);
+  // The first page the grid is showing now - a fetch started for an older one is dropped.
+  const current = useRef(initial);
+  useEffect(() => {
+    current.current = initial;
+  }, [initial]);
 
   const fetchNext = useCallback(async () => {
     if (loading || done) return;
     setLoading(true);
+    const base = current.current;
     try {
       const next = await loadMore(page + 1);
+      if (base !== current.current) return;
       setProducts((prev) => {
         const seen = new Set(prev.map((p) => p.id));
         const fresh = next.filter((p) => !seen.has(p.id));
@@ -46,9 +63,9 @@ export function InfiniteProductGrid({
       });
       setPage((p) => p + 1);
     } catch {
-      setDone(true);
+      if (base === current.current) setDone(true);
     } finally {
-      setLoading(false);
+      if (base === current.current) setLoading(false);
     }
   }, [loading, done, page, loadMore, total]);
 

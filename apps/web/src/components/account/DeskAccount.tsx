@@ -42,6 +42,7 @@ const SUBS: Record<string, string> = {
   'Remind me to buy': 'WhatsApp nudges to buy later',
   Alerts: 'Order, refund and support updates',
   'Notification settings': 'WhatsApp and email choices',
+  'Buy it again': 'Everything you ordered before',
   'Refer & Earn': 'Earn 2.5% on friends’ orders',
   'Track an order': 'No sign-in needed',
   'Saved addresses': 'Home, work and more',

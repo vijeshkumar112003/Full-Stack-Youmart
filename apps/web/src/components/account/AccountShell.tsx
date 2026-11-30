@@ -12,6 +12,7 @@ import {
   LogOut,
   MapPin,
   MonitorSmartphone,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
   ShoppingBasket,
@@ -28,6 +29,7 @@ import { LogoutButton } from './LogoutButton';
 const ICONS: Record<AccountSection, typeof House> = {
   dashboard: House,
   orders: ShoppingBasket,
+  buyagain: RefreshCw,
   returns: RotateCcw,
   track: Truck,
   addresses: MapPin,

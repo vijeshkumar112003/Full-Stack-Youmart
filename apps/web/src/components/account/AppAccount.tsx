@@ -69,6 +69,7 @@ export const REMINDERS: Item[] = [
   { icon: SlidersHorizontal, label: 'Notification settings', tint: 'violet', href: `${ROUTES.notifications}?tab=settings`, auth: true },
 ];
 export const ACTIVITY: Item[] = [
+  { icon: RefreshCw, label: 'Buy it again', tint: 'green', href: ROUTES.buyAgain, auth: true },
   { icon: Gift, label: 'Refer & Earn', tint: 'violet', href: ROUTES.refer },
   { icon: Navigation, label: 'Track an order', tint: 'blue', href: ROUTES.trackOrder },
   { icon: MapPin, label: 'Saved addresses', tint: 'teal', href: ROUTES.addresses, auth: true },

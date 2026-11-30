@@ -125,6 +125,10 @@ export function DeskOrdersView({
             <p className="text-[14px] font-medium text-ink-muted">Track, return or buy again</p>
           </div>
         </div>
+        <div className="flex items-center gap-[10px]">
+        <Link href={ROUTES.buyAgain} className="flex h-[46px] items-center gap-[8px] rounded-[14px] bg-brand-popup-bg px-[16px] text-[14px] font-bold text-brand transition-colors hover:bg-brand hover:text-white">
+          <RefreshCw aria-hidden="true" className="size-[16px]" /> Buy it again
+        </Link>
         <label className="flex h-[46px] w-[380px] items-center gap-[10px] rounded-[14px] border border-brand-popup-border bg-white px-[14px] shadow-rail-card focus-within:border-brand">
           <Search aria-hidden="true" className="size-[18px] text-ink-muted" />
           <span className="sr-only">Search your orders</span>
@@ -140,6 +144,7 @@ export function DeskOrdersView({
             </button>
           ) : null}
         </label>
+        </div>
       </div>
 
       <div role="tablist" aria-label="Filter orders" className="mb-[24px] grid grid-cols-5 gap-[12px]">

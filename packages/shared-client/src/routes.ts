@@ -9,6 +9,8 @@ export const ROUTES = {
   wishlist: '/wishlist',
   account: '/account',
   orders: '/account/orders',
+  /** Every product from past orders, to add to the cart again. */
+  buyAgain: '/account/buy-again',
   addresses: '/account/addresses',
   accountDetails: '/account/details',
   /** v1.12 */
