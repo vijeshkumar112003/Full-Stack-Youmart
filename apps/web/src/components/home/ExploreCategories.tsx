@@ -18,7 +18,7 @@ const ROUND_ARROW =
   'flex size-[34px] items-center justify-center rounded-full border border-card-border bg-white text-brand shadow-carousel-arrow transition-colors hover:bg-brand hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-brand';
 
 /**
- * DESKTOP ONLY (>= 1025px, `lg`): the client's "Explore Categories" redesign - 6 x 2 main-category
+ * DESKTOP ONLY (>= 1025px, `lg`): the client's "Explore Categories" redesign - 5 x 2 main-category
  * cards paged by the arrows (alphabetical), each with its own horizontally scrolling sub-category
  * row; a sub-category opens its sub-to-sub list in a panel anchored to the card.
  */
@@ -26,7 +26,8 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
   // W8: the shopper's own order (saved to the account when signed in - the app uses it too).
   const { ordered: mains, save, custom } = useCategoryOrder(natural);
   const [arranging, setArranging] = useState(false);
-  const pages = taxonomyPages(mains);
+  // 5 x 2 cards per page (bigger cards; the shared default is 12).
+  const pages = taxonomyPages(mains, 10);
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const items = pages[page] ?? [];
@@ -106,7 +107,7 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
             go(0);
           }}
         />
-        <ul className="mt-[14px] grid grid-cols-6 gap-[10px]">
+        <ul className="mt-[14px] grid grid-cols-5 gap-[12px]">
           {items.map((main) => (
             <MainCard
               key={main.slug}
@@ -165,13 +166,13 @@ function MainCard({ main, openSub, onOpenSub }: MainCardProps) {
           alt=""
           width={960}
           height={300}
-          sizes="(min-width: 1440px) 225px, 16vw"
+          sizes="(min-width: 1440px) 275px, 20vw"
           className="aspect-[16/5] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
       </Link>
 
       <div className="flex items-center justify-between gap-[6px] px-[4px] pb-[7px] pt-[9px]">
-        <h3 className="min-w-0 truncate font-ui text-[14.5px] font-semibold leading-[1.2] text-heading">
+        <h3 className="min-w-0 truncate font-ui text-[16.5px] font-semibold leading-[1.2] text-heading">
           <Link
             href={main.href}
             title={main.name}
@@ -184,9 +185,9 @@ function MainCard({ main, openSub, onOpenSub }: MainCardProps) {
           href={main.href}
           tabIndex={-1}
           aria-hidden="true"
-          className="flex size-[19px] shrink-0 items-center justify-center rounded-full border border-brand text-brand transition-colors hover:bg-brand hover:text-white"
+          className="flex size-[22px] shrink-0 items-center justify-center rounded-full border border-brand text-brand transition-colors hover:bg-brand hover:text-white"
         >
-          <ChevronRight className="size-[12px]" strokeWidth={3} />
+          <ChevronRight className="size-[14px]" strokeWidth={3} />
         </Link>
       </div>
 
@@ -246,7 +247,7 @@ function SubRow({ main, openSub, panelId, onToggle }: SubRowProps) {
         className="flex snap-x snap-proximity gap-[4px] overflow-x-auto overscroll-x-contain scroll-smooth pb-[2px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {main.subcategories.map((sub) => (
-          <li key={sub.slug} className="w-[52px] shrink-0 snap-start">
+          <li key={sub.slug} className="w-[62px] shrink-0 snap-start">
             <SubTile
               sub={sub}
               open={openSub === sub.slug}
@@ -328,14 +329,14 @@ function SubTile({
   const body = (
     <>
       <span
-        className={`relative block h-[69px] w-[46px] overflow-hidden rounded-[7px] border ${
+        className={`relative block h-[82px] w-[55px] overflow-hidden rounded-[8px] border ${
           open ? 'border-brand ring-1 ring-brand' : 'border-cart-line'
         }`}
       >
-        <TileImage src={sub.image} sizes="46px" />
+        <TileImage src={sub.image} sizes="55px" />
       </span>
       <span
-        className={`mt-[4px] line-clamp-2 block w-full hyphens-auto font-sans text-[8.5px] font-medium leading-[10px] [overflow-wrap:anywhere] ${
+        className={`mt-[4px] line-clamp-2 block w-full hyphens-auto font-sans text-[10px] font-medium leading-[12px] [overflow-wrap:anywhere] ${
           open ? 'text-brand' : 'text-ink-body group-hover/tile:text-brand'
         }`}
       >
