@@ -14,6 +14,69 @@ interface PaymentMethodsProps {
   disabled?: boolean;
   /** Cash on Delivery offered for this order (total within the COD limit). */
   codAllowed?: boolean;
+  /** Phones: the app's compact rows (title + one line, icon on the right, no description box). */
+  compact?: boolean;
+}
+
+/** The app's checkout payment rows (apps/mobile/src/app/checkout.tsx "method"). */
+function CompactMethods({
+  selected,
+  onSelect,
+  disabled,
+  codAllowed = true,
+}: Omit<PaymentMethodsProps, 'compact'>) {
+  return (
+    <fieldset className="flex flex-col gap-[8px] font-ui" disabled={disabled}>
+      <legend className="sr-only">Payment method</legend>
+      {PAYMENT_METHODS.map((method) => {
+        const checked = method.id === selected;
+        const cod = method.id === 'cod';
+        const unavailable = cod && !codAllowed;
+        return (
+          <label
+            key={method.id}
+            className={`flex items-center gap-[10px] rounded-[12px] border px-[10px] py-[8px] ${
+              checked ? 'border-brand bg-brand-popup-bg' : 'border-brand-popup-border bg-white'
+            } ${unavailable ? 'cursor-not-allowed opacity-55' : 'cursor-pointer'}`}
+          >
+            <input
+              type="radio"
+              name="payment-method"
+              value={method.id}
+              checked={checked}
+              onChange={() => onSelect(method.id)}
+              disabled={unavailable}
+              className="size-[18px] shrink-0 accent-brand"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold leading-[19px] text-heading">
+                {cod ? 'Cash on Delivery' : 'Pay online'}
+              </span>
+              <span className="block text-[12px] leading-[16px] text-ink-body">
+                {cod
+                  ? unavailable
+                    ? `Available for orders up to ${formatMoney(COD_MAX_AMOUNT)}`
+                    : 'Pay in cash or UPI when your order arrives'
+                  : 'UPI, GPay, PhonePe, cards, net banking'}
+              </span>
+            </span>
+            <span
+              className={`flex size-[30px] shrink-0 items-center justify-center rounded-[10px] ${cod ? 'bg-[#e8f7ee]' : 'bg-brand-popup-bg'}`}
+            >
+              {cod ? (
+                <Banknote
+                  aria-hidden="true"
+                  className={`size-[17px] ${unavailable ? 'text-ink-muted' : 'text-woo-success'}`}
+                />
+              ) : (
+                <CreditCard aria-hidden="true" className="size-[17px] text-brand" />
+              )}
+            </span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
 }
 
 // Live #payment list: 28px indent, 16/22 semibold labels, and the selected method's grey box
@@ -23,7 +86,18 @@ export function PaymentMethods({
   onSelect,
   disabled,
   codAllowed = true,
+  compact,
 }: PaymentMethodsProps) {
+  if (compact) {
+    return (
+      <CompactMethods
+        selected={selected}
+        onSelect={onSelect}
+        disabled={disabled}
+        codAllowed={codAllowed}
+      />
+    );
+  }
   return (
     <fieldset className="mb-[16px] mt-[24px]" disabled={disabled}>
       <legend className="sr-only">Payment method</legend>
@@ -36,7 +110,9 @@ export function PaymentMethods({
             <li
               key={method.id}
               className={`relative mb-[12px] rounded-[16px] border py-[14px] pl-[46px] pr-[14px] font-sans leading-[32px] transition-colors ${
-                checked ? 'border-brand bg-[#f3f7fe] ring-1 ring-brand' : 'border-brand-popup-border bg-white hover:border-brand/50'
+                checked
+                  ? 'border-brand bg-[#f3f7fe] ring-1 ring-brand'
+                  : 'border-brand-popup-border bg-white hover:border-brand/50'
               }`}
             >
               <input

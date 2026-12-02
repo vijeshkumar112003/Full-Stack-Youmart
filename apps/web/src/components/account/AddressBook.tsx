@@ -88,24 +88,24 @@ export function AddressBook() {
     const editing = addresses.find((a) => a.id === view.id);
     return (
       <>
-      <PageHeader
-        title={editing ? 'Edit address' : 'Add a new address'}
-        icon={MapPin}
-        subtitle="Where should we deliver? We use this at checkout."
-      />
-      <div>
-      <AddressForm
-        key={view.id ?? 'new'}
-        title=""
-        initial={
-          editing
-            ? addressToForm(editing)
-            : { ...EMPTY_ADDRESS_FORM, isDefault: addresses.length === 0 }
-        }
-        onSave={save}
-        onCancel={() => setView({ mode: 'list' })}
-      />
-      </div>
+        <PageHeader
+          title={editing ? 'Edit address' : 'Add a new address'}
+          icon={MapPin}
+          subtitle="Where should we deliver? We use this at checkout."
+        />
+        <div>
+          <AddressForm
+            key={view.id ?? 'new'}
+            title=""
+            initial={
+              editing
+                ? addressToForm(editing)
+                : { ...EMPTY_ADDRESS_FORM, isDefault: addresses.length === 0 }
+            }
+            onSave={save}
+            onCancel={() => setView({ mode: 'list' })}
+          />
+        </div>
       </>
     );
   }
@@ -115,7 +115,7 @@ export function AddressBook() {
     setView({ mode: 'form', id: null });
   };
 
-  const action = `font-ui text-[15px] disabled:cursor-wait disabled:opacity-60 ${TEXT_LINK}`;
+  const action = `font-ui text-[13px] disabled:cursor-wait disabled:opacity-60 ${TEXT_LINK}`;
 
   return (
     <div>
@@ -150,11 +150,15 @@ export function AddressBook() {
                 aria-busy={busy || undefined}
                 // POLISH (flagged): resting shadow + hover lift, brand-blue border on the default.
                 className={`flex flex-col rounded-[10px] border bg-white shadow-rail-card transition-shadow duration-200 hover:shadow-product-card lg:rounded-[20px] ${
-                  address.isDefault ? 'border-cart-border lg:border-brand lg:ring-1 lg:ring-brand' : 'border-catalog-rule lg:border-brand-popup-border'
+                  address.isDefault
+                    ? 'border-cart-border lg:border-brand lg:ring-1 lg:ring-brand'
+                    : 'border-catalog-rule lg:border-brand-popup-border'
                 } ${busy ? 'opacity-70' : ''}`}
               >
                 <header className="flex flex-wrap items-center gap-[8px] border-b border-catalog-rule px-[12px] py-[8px] lg:gap-[12px] lg:border-brand-popup-border lg:px-[18px] lg:py-[14px]">
-                  <span className={`hidden size-[40px] items-center justify-center rounded-[12px] lg:flex ${address.isDefault ? 'bg-brand text-white' : 'bg-brand-popup-bg text-brand'}`}>
+                  <span
+                    className={`hidden size-[40px] items-center justify-center rounded-[12px] lg:flex ${address.isDefault ? 'bg-brand text-white' : 'bg-brand-popup-bg text-brand'}`}
+                  >
                     <TypeIcon aria-hidden="true" className="size-[19px]" />
                   </span>
                   <h3 className="font-ui text-[15px] font-bold leading-[1.3] text-heading lg:flex-1 lg:text-[17px]">
@@ -162,7 +166,12 @@ export function AddressBook() {
                   </h3>
                   {address.isDefault && (
                     <span className="inline-flex items-center gap-[4px] rounded-[8px] bg-brand px-[10px] py-[2px] font-ui text-[12px] font-semibold uppercase tracking-[0.04em] text-white">
-                      <Check aria-hidden="true" className="hidden size-[12px] lg:block" strokeWidth={3} /> Default
+                      <Check
+                        aria-hidden="true"
+                        className="hidden size-[12px] lg:block"
+                        strokeWidth={3}
+                      />{' '}
+                      Default
                     </span>
                   )}
                 </header>
@@ -171,9 +180,14 @@ export function AddressBook() {
                   {' · '}
                   {addressLines(address).slice(1).join(', ')}
                 </p>
-                <address className={`${BODY_TEXT} hidden flex-1 not-italic lg:block lg:px-[18px] lg:py-[14px] lg:text-[14.5px] lg:leading-[1.6]`}>
+                <address
+                  className={`${BODY_TEXT} hidden flex-1 not-italic lg:block lg:px-[18px] lg:py-[14px] lg:text-[14.5px] lg:leading-[1.6]`}
+                >
                   {addressLines(address).map((line, i) => (
-                    <span key={line} className={`block ${i === 0 ? 'lg:font-bold lg:text-heading' : ''}`}>
+                    <span
+                      key={line}
+                      className={`block ${i === 0 ? 'lg:font-bold lg:text-heading' : ''}`}
+                    >
                       {line}
                     </span>
                   ))}
@@ -181,7 +195,7 @@ export function AddressBook() {
                     <Phone aria-hidden="true" className="size-[13px]" /> {address.phone}
                   </span>
                 </address>
-                <div className="flex flex-wrap gap-x-[18px] gap-y-[4px] border-t border-catalog-rule px-[12px] py-[7px] lg:hidden [&_button]:text-[14px]">
+                <div className="flex flex-wrap gap-x-[18px] gap-y-[4px] border-t border-catalog-rule px-[12px] py-[6px] lg:hidden [&_button]:text-[13px]">
                   <button
                     type="button"
                     disabled={busy}
@@ -213,7 +227,7 @@ export function AddressBook() {
                     type="button"
                     disabled={busy}
                     onClick={() => remove(address)}
-                    className="font-ui text-[15px] text-woo-error hover:underline focus:outline-none focus-visible:underline disabled:cursor-wait disabled:opacity-60"
+                    className="font-ui text-[13px] text-woo-error hover:underline focus:outline-none focus-visible:underline disabled:cursor-wait disabled:opacity-60"
                   >
                     Delete<span className="sr-only"> {type} address</span>
                   </button>
@@ -228,13 +242,20 @@ export function AddressBook() {
                     }}
                     className="inline-flex h-[36px] items-center gap-[6px] rounded-[10px] bg-brand-popup-bg px-[12px] font-ui text-[13px] font-bold text-brand hover:bg-[#dce8fd] disabled:opacity-60"
                   >
-                    <Pencil aria-hidden="true" className="size-[13px]" /> Edit<span className="sr-only"> {type} address</span>
+                    <Pencil aria-hidden="true" className="size-[13px]" /> Edit
+                    <span className="sr-only"> {type} address</span>
                   </button>
                   {!address.isDefault && (
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => void act(address, () => api.addresses.setDefault(address.id), 'Default address updated.')}
+                      onClick={() =>
+                        void act(
+                          address,
+                          () => api.addresses.setDefault(address.id),
+                          'Default address updated.',
+                        )
+                      }
                       className="inline-flex h-[36px] items-center gap-[6px] rounded-[10px] px-[12px] font-ui text-[13px] font-bold text-heading ring-1 ring-brand-popup-border hover:ring-brand disabled:opacity-60"
                     >
                       <Star aria-hidden="true" className="size-[13px]" /> Make default

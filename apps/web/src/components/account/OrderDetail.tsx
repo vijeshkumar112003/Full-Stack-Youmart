@@ -163,7 +163,11 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
     let active = true;
     load().catch((error: unknown) => {
       if (!active) return;
-      setState(error instanceof ApiError && error.status === 404 ? { kind: 'missing' } : { kind: 'failed' });
+      setState(
+        error instanceof ApiError && error.status === 404
+          ? { kind: 'missing' }
+          : { kind: 'failed' },
+      );
     });
     return () => {
       active = false;
@@ -237,8 +241,13 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
     setDialogError(null);
     try {
       if (action.kind === 'return') {
-        await api.returns.create(action.item.orderItemId, note.trim() ? `${reason} - ${note.trim()}` : reason);
-        setNotice('Return requested. We’ll arrange a pickup; the refund goes to your YouMart Wallet.');
+        await api.returns.create(
+          action.item.orderItemId,
+          note.trim() ? `${reason} - ${note.trim()}` : reason,
+        );
+        setNotice(
+          'Return requested. We’ll arrange a pickup; the refund goes to your YouMart Wallet.',
+        );
       } else {
         const result = await api.orders.cancelItem(order.orderId, action.item.orderItemId, {
           reason,
@@ -265,16 +274,19 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
     }
   };
 
-  const discount = order.discountTotal && order.discountTotal !== '0.00' ? order.discountTotal : null;
+  const discount =
+    order.discountTotal && order.discountTotal !== '0.00' ? order.discountTotal : null;
   const cod = order.paymentMethod === 'COD';
 
   return (
     <article aria-labelledby="order-title" className="font-ui">
       {/* Status hero */}
-      <div className={`mb-[16px] overflow-hidden rounded-[20px] border border-brand-popup-border bg-gradient-to-r shadow-rail-card lg:mb-[20px] lg:rounded-[24px] ${HERO_TONE[tone]}`}>
-        <div className="flex flex-wrap items-center justify-between gap-[14px] px-[16px] py-[16px] lg:gap-[16px] lg:px-[22px] lg:py-[20px]">
-          <div className="flex items-center gap-[14px]">
-            <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[16px] bg-white shadow-rail-card ring-1 ring-black/5 lg:size-[54px]">
+      <div
+        className={`mb-[10px] overflow-hidden rounded-[16px] border border-brand-popup-border bg-gradient-to-r shadow-rail-card lg:mb-[20px] lg:rounded-[24px] ${HERO_TONE[tone]}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-[10px] px-[12px] py-[10px] lg:gap-[16px] lg:px-[22px] lg:py-[20px]">
+          <div className="flex items-center gap-[10px] lg:gap-[14px]">
+            <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[12px] lg:rounded-[16px] bg-white shadow-rail-card ring-1 ring-black/5 lg:size-[54px]">
               {cancelled ? (
                 <XCircle aria-hidden="true" className="size-[24px]" />
               ) : pending ? (
@@ -288,13 +300,15 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
               )}
             </span>
             <div>
-              <h1 id="order-title" className="text-[20px] font-bold leading-[1.2] lg:text-[24px]">
+              <h1 id="order-title" className="text-[17px] font-bold leading-[1.2] lg:text-[24px]">
                 {headline}
               </h1>
-              <p className="mt-[2px] text-[14px] text-ink-body">{heroSub}</p>
+              <p className="mt-[1px] text-[12.5px] text-ink-body lg:mt-[2px] lg:text-[14px]">
+                {heroSub}
+              </p>
             </div>
           </div>
-          <dl className="flex w-full flex-wrap gap-x-[22px] gap-y-[6px] rounded-[14px] bg-white/70 px-[12px] py-[8px] text-[13px] lg:w-auto lg:gap-x-[28px] lg:bg-transparent lg:p-0">
+          <dl className="flex w-full flex-wrap gap-x-[18px] gap-y-[4px] rounded-[10px] bg-white/70 px-[10px] py-[6px] text-[12px] lg:text-[13px] lg:w-auto lg:gap-x-[28px] lg:bg-transparent lg:p-0">
             <div>
               <dt className="text-ink-muted">Order</dt>
               <dd className="font-semibold text-heading">#{order.orderNumber}</dd>
@@ -305,13 +319,15 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
             </div>
             <div>
               <dt className="text-ink-muted">Total</dt>
-              <dd className="font-semibold tabular-nums text-heading">{formatMoney(order.grandTotal)}</dd>
+              <dd className="font-semibold tabular-nums text-heading">
+                {formatMoney(order.grandTotal)}
+              </dd>
             </div>
           </dl>
         </div>
         {pending ? (
-          <div className="flex flex-wrap items-center justify-between gap-[12px] border-t border-brand-popup-border bg-white px-[16px] py-[12px] lg:px-[22px]">
-            <p className="text-[14px] text-ink-body">
+          <div className="flex flex-wrap items-center justify-between gap-[8px] border-t border-brand-popup-border bg-white px-[12px] py-[8px] lg:gap-[12px] lg:px-[22px] lg:py-[12px]">
+            <p className="text-[12.5px] text-ink-body lg:text-[14px]">
               Items are held for you. Unpaid orders are cancelled automatically after 30 minutes.
             </p>
             <button type="button" onClick={payNow} className={BTN_PRIMARY}>
@@ -324,16 +340,17 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
       {notice ? <Banner tone="success">{notice}</Banner> : null}
       {cancelRequested ? (
         <Banner tone="info">
-          Cancellation requested. Once approved, the amount you paid is added to your YouMart Wallet.
+          Cancellation requested. Once approved, the amount you paid is added to your YouMart
+          Wallet.
         </Banner>
       ) : order.cancelRequest?.status === 'REJECTED' ? (
         <Banner tone="info">
-          Your cancellation request couldn&rsquo;t be approved - the order is already being prepared. You
-          can request a return after delivery.
+          Your cancellation request couldn&rsquo;t be approved - the order is already being
+          prepared. You can request a return after delivery.
         </Banner>
       ) : null}
 
-      <div className="grid items-start gap-[20px] lg:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-0 lg:grid-cols-[1fr_320px] lg:gap-[20px]">
         <div className="min-w-0">
           <Panel title={`Items (${units})`} padded={false}>
             <ul>
@@ -342,7 +359,8 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                 const ret = returnFor(item.orderItemId);
                 const line = LINE[item.sellerStatus];
                 const lineCancelled = item.sellerStatus === 'CANCELLED';
-                const canReturn = item.sellerStatus === 'DELIVERED' && (!ret || ret.status === 'REJECTED');
+                const canReturn =
+                  item.sellerStatus === 'DELIVERED' && (!ret || ret.status === 'REJECTED');
                 const canCancelLine =
                   CUSTOMER_CANCELLATION_ENABLED &&
                   confirmed &&
@@ -353,17 +371,24 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                   !DISPATCHED.has(item.sellerStatus);
                 const rateSlug = item.sellerStatus === 'DELIVERED' ? card?.slug : undefined;
                 const image = (
-                  <span className="flex size-[72px] shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-brand-popup-border bg-white lg:size-[88px]">
+                  <span className="flex size-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-brand-popup-border bg-white lg:size-[88px] lg:rounded-[14px]">
                     {card?.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={card.image} alt="" className="size-full object-contain p-[6px]" />
+                      <img
+                        src={card.image}
+                        alt=""
+                        className="size-full object-contain p-[4px] lg:p-[6px]"
+                      />
                     ) : (
                       <ImageOff aria-hidden="true" className="size-[22px] text-[#cbd5e1]" />
                     )}
                   </span>
                 );
                 return (
-                  <li key={item.orderItemId} className="flex gap-[12px] border-b border-catalog-rule px-[14px] py-[14px] last:border-0 lg:gap-[16px] lg:border-brand-popup-border lg:px-[22px] lg:py-[16px]">
+                  <li
+                    key={item.orderItemId}
+                    className="flex gap-[10px] border-b border-catalog-rule px-[12px] py-[10px] last:border-0 lg:gap-[16px] lg:border-brand-popup-border lg:px-[22px] lg:py-[16px]"
+                  >
                     {card?.slug ? (
                       <Link href={`/product/${card.slug}`} aria-hidden="true" tabIndex={-1}>
                         {image}
@@ -377,28 +402,38 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                           {card?.slug ? (
                             <Link
                               href={`/product/${card.slug}`}
-                              className={`line-clamp-2 text-[15px] font-semibold leading-[1.4] text-heading hover:text-brand ${lineCancelled ? 'line-through opacity-60' : ''}`}
+                              className={`line-clamp-2 text-[13.5px] font-semibold leading-[1.35] text-heading hover:text-brand lg:text-[15px] lg:leading-[1.4] ${lineCancelled ? 'line-through opacity-60' : ''}`}
                             >
                               {item.title}
                             </Link>
                           ) : (
-                            <p className={`line-clamp-2 text-[15px] font-semibold leading-[1.4] text-heading ${lineCancelled ? 'line-through opacity-60' : ''}`}>
+                            <p
+                              className={`line-clamp-2 text-[13.5px] font-semibold leading-[1.35] text-heading lg:text-[15px] lg:leading-[1.4] ${lineCancelled ? 'line-through opacity-60' : ''}`}
+                            >
                               {item.title}
                             </p>
                           )}
-                          <p className="mt-[3px] text-[13px] text-ink-muted">
+                          <p className="mt-[2px] text-[12px] text-ink-muted lg:mt-[3px] lg:text-[13px]">
                             Qty {item.quantity}
                             {item.quantity > 1 ? ` · ${formatMoney(item.unitPrice)} each` : ''}
                           </p>
                         </div>
-                        <p className={`text-[15.5px] font-semibold tabular-nums text-heading ${lineCancelled ? 'line-through opacity-60' : ''}`}>
+                        <p
+                          className={`text-[14px] font-semibold tabular-nums text-heading lg:text-[15.5px] ${lineCancelled ? 'line-through opacity-60' : ''}`}
+                        >
                           {formatMoney(item.lineTotal)}
                         </p>
                       </div>
-                      <div className="mt-[10px] flex flex-wrap items-center gap-[8px]">
+                      <div className="mt-[6px] flex flex-wrap items-center gap-[6px] lg:mt-[10px] lg:gap-[8px]">
                         <Pill tone={line.tone}>{line.label}</Pill>
-                        {ret ? <Pill tone={RETURN_STATUS[ret.status].tone}>Return: {RETURN_STATUS[ret.status].label}</Pill> : null}
-                        {item.cancelRequest?.status === 'REQUESTED' ? <Pill tone="orange">Cancellation requested</Pill> : null}
+                        {ret ? (
+                          <Pill tone={RETURN_STATUS[ret.status].tone}>
+                            Return: {RETURN_STATUS[ret.status].label}
+                          </Pill>
+                        ) : null}
+                        {item.cancelRequest?.status === 'REQUESTED' ? (
+                          <Pill tone="orange">Cancellation requested</Pill>
+                        ) : null}
                         <span className="flex-1" />
                         {rateSlug ? (
                           <Link href={`/product/${rateSlug}#reviews`} className={BTN_SMALL}>
@@ -407,13 +442,21 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                           </Link>
                         ) : null}
                         {canReturn ? (
-                          <button type="button" onClick={() => openAction({ kind: 'return', item })} className={BTN_SMALL}>
+                          <button
+                            type="button"
+                            onClick={() => openAction({ kind: 'return', item })}
+                            className={BTN_SMALL}
+                          >
                             <RotateCcw aria-hidden="true" className="size-[14px]" />
                             Return item
                           </button>
                         ) : null}
                         {canCancelLine ? (
-                          <button type="button" onClick={() => openAction({ kind: 'cancel-item', item })} className={`${BTN_SMALL} hover:!border-woo-error hover:!text-woo-error`}>
+                          <button
+                            type="button"
+                            onClick={() => openAction({ kind: 'cancel-item', item })}
+                            className={`${BTN_SMALL} hover:!border-woo-error hover:!text-woo-error`}
+                          >
                             <XCircle aria-hidden="true" className="size-[14px]" />
                             Cancel item
                           </button>
@@ -433,14 +476,16 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
 
         <aside className="min-w-0 lg:sticky lg:top-[16px]">
           <Panel title="Price details">
-            <dl className="space-y-[8px] text-[14px]">
+            <dl className="space-y-[6px] text-[13.5px] lg:space-y-[8px] lg:text-[14px]">
               <div className="flex justify-between">
                 <dt className="text-ink-muted">Subtotal</dt>
                 <dd className="tabular-nums text-heading">{formatMoney(order.subtotal)}</dd>
               </div>
               {discount ? (
                 <div className="flex justify-between">
-                  <dt className="text-ink-muted">Coupon{order.couponCode ? ` (${order.couponCode})` : ''}</dt>
+                  <dt className="text-ink-muted">
+                    Coupon{order.couponCode ? ` (${order.couponCode})` : ''}
+                  </dt>
                   <dd className="tabular-nums text-[#15803d]">−{formatMoney(discount)}</dd>
                 </div>
               ) : null}
@@ -450,18 +495,21 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                   {shippingLabel(order.shippingTotal) ?? formatMoney(order.shippingTotal)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-dashed border-catalog-rule pt-[10px] text-[16px] font-semibold">
+              <div className="flex justify-between border-t border-dashed border-catalog-rule pt-[8px] text-[15px] font-semibold lg:pt-[10px] lg:text-[16px]">
                 <dt className="text-heading">Total</dt>
                 <dd className="tabular-nums text-heading">{formatMoney(order.grandTotal)}</dd>
               </div>
             </dl>
             {payment && !pending ? (
-              <div className="mt-[14px] space-y-[8px] rounded-[12px] bg-[#f6f8fb] p-[12px] text-[13.5px]">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.05em] text-ink-muted">Paid with</p>
+              <div className="mt-[10px] space-y-[6px] rounded-[10px] bg-[#f6f8fb] p-[10px] text-[13px] lg:mt-[14px] lg:space-y-[8px] lg:rounded-[12px] lg:p-[12px] lg:text-[13.5px]">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
+                  Paid with
+                </p>
                 {payment.walletAmount !== '0.00' ? (
                   <p className="flex items-center justify-between">
                     <span className="flex items-center gap-[8px] text-heading">
-                      <Wallet aria-hidden="true" className="size-[15px] text-brand" /> YouMart Wallet
+                      <Wallet aria-hidden="true" className="size-[15px] text-brand" /> YouMart
+                      Wallet
                     </span>
                     <span className="tabular-nums">{formatMoney(payment.walletAmount)}</span>
                   </p>
@@ -469,7 +517,8 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                 {payment.onlineAmount !== '0.00' ? (
                   <p className="flex items-center justify-between">
                     <span className="flex items-center gap-[8px] text-heading">
-                      <CreditCard aria-hidden="true" className="size-[15px] text-brand" /> Online (Razorpay)
+                      <CreditCard aria-hidden="true" className="size-[15px] text-brand" /> Online
+                      (Razorpay)
                     </span>
                     <span className="tabular-nums">{formatMoney(payment.onlineAmount)}</span>
                   </p>
@@ -477,7 +526,8 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                 {payment.cod ? (
                   <p className="flex items-center justify-between">
                     <span className="flex items-center gap-[8px] text-heading">
-                      <Banknote aria-hidden="true" className="size-[15px] text-woo-success" /> Cash on Delivery
+                      <Banknote aria-hidden="true" className="size-[15px] text-woo-success" /> Cash
+                      on Delivery
                       {payment.cod.collected ? '' : ' (due)'}
                     </span>
                     <span className="tabular-nums">{formatMoney(payment.cod.amount)}</span>
@@ -486,7 +536,10 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                 {payment.refunds.length > 0 ? (
                   <div className="border-t border-catalog-rule pt-[8px]">
                     {payment.refunds.map((r) => (
-                      <p key={r.refundId} className="flex items-center justify-between text-[#15803d]">
+                      <p
+                        key={r.refundId}
+                        className="flex items-center justify-between text-[#15803d]"
+                      >
                         <span>
                           Refund {r.method === 'WALLET' ? 'to wallet' : 'to original payment'}
                           {r.status !== 'PROCESSED' ? ` (${r.status.toLowerCase()})` : ''}
@@ -501,7 +554,7 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
           </Panel>
 
           <Panel title="Delivery address">
-            <address className="flex gap-[10px] text-[14px] not-italic leading-[1.55] text-ink-body">
+            <address className="flex gap-[8px] text-[13px] not-italic leading-[1.45] text-ink-body lg:gap-[10px] lg:text-[14px] lg:leading-[1.55]">
               <MapPin aria-hidden="true" className="mt-[3px] size-[16px] shrink-0 text-brand" />
               <span>
                 {addressLines(order.shippingAddress).map((l, i) => (
@@ -516,12 +569,16 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
           <Panel title="Need anything?">
             <div className="flex flex-col gap-[8px]">
               {order.status === 'CONFIRMED' ? (
-                <div className="rounded-[14px] bg-[#f8faff] px-[12px] py-[10px] text-[14px] [&_a]:font-semibold [&_button]:font-semibold">
+                <div className="rounded-[12px] bg-[#f8faff] px-[10px] py-[8px] text-[13.5px] lg:rounded-[14px] lg:px-[12px] lg:py-[10px] lg:text-[14px] [&_a]:font-semibold [&_button]:font-semibold">
                   <InvoiceDownload orderId={order.orderId} />
                 </div>
               ) : null}
-              <Link href={`${ROUTES.help}?order=${encodeURIComponent(order.orderNumber)}`} className={`${BTN_SECONDARY} justify-start`}>
-                <LifeBuoy aria-hidden="true" className="size-[16px] text-brand" /> Get help with this order
+              <Link
+                href={`${ROUTES.help}?order=${encodeURIComponent(order.orderNumber)}`}
+                className={`${BTN_SECONDARY} justify-start`}
+              >
+                <LifeBuoy aria-hidden="true" className="size-[16px] text-brand" /> Get help with
+                this order
               </Link>
               {order.status !== 'CANCELLED' ? (
                 <Link
@@ -541,7 +598,10 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
               ) : null}
             </div>
           </Panel>
-          <Link href={ROUTES.orders} className="text-[14px] font-semibold text-brand hover:underline">
+          <Link
+            href={ROUTES.orders}
+            className="hidden text-[14px] font-semibold text-brand hover:underline lg:inline"
+          >
             &larr; All orders
           </Link>
         </aside>
@@ -565,10 +625,20 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
         }
         footer={
           <>
-            <button type="button" onClick={() => setAction(null)} disabled={busy} className={BTN_SECONDARY}>
+            <button
+              type="button"
+              onClick={() => setAction(null)}
+              disabled={busy}
+              className={BTN_SECONDARY}
+            >
               Keep it
             </button>
-            <button type="button" onClick={() => void submit()} disabled={busy || !reason} className={BTN_PRIMARY}>
+            <button
+              type="button"
+              onClick={() => void submit()}
+              disabled={busy || !reason}
+              className={BTN_PRIMARY}
+            >
               {busy ? <Loader2 aria-hidden="true" className="size-[16px] animate-spin" /> : null}
               {action?.kind === 'return' ? 'Request return' : 'Cancel item'}
             </button>
@@ -582,7 +652,9 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
           note={note}
           onNote={setNote}
         />
-        {dialogError ? <p className="mt-[10px] text-[13.5px] text-woo-error">{dialogError}</p> : null}
+        {dialogError ? (
+          <p className="mt-[10px] text-[13.5px] text-woo-error">{dialogError}</p>
+        ) : null}
       </Dialog>
     </article>
   );

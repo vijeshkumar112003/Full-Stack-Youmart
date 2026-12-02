@@ -23,17 +23,21 @@ export function CouponBox({
   applied,
   onChange,
   disabled,
+  compact,
 }: {
   subtotal: Money;
   cartItemIds?: readonly string[];
   applied: CouponQuote | null;
   onChange: (quote: CouponQuote | null) => void;
   disabled?: boolean;
+  /** Phones: the app's one-line "Apply a coupon · View all" row; the code box opens on tap. */
+  compact?: boolean;
 }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [offers, setOffers] = useState<AvailableCoupon[] | null>(null);
 
   useEffect(() => {
@@ -63,11 +67,26 @@ export function CouponBox({
 
   if (applied) {
     return (
-      <div className="mb-[16px] flex items-center gap-[10px] rounded-[16px] bg-[#e8f8ee] px-[14px] py-[11px] font-ui ring-1 ring-[#86d3a3]">
-        <Tag aria-hidden="true" className="size-[18px] text-woo-success" />
+      <div
+        className={`flex items-center gap-[10px] font-ui ring-1 ring-[#86d3a3] ${
+          compact
+            ? 'rounded-[12px] bg-[#e8f8ee] px-[10px] py-[7px]'
+            : 'mb-[16px] rounded-[16px] bg-[#e8f8ee] px-[14px] py-[11px]'
+        }`}
+      >
+        <Tag
+          aria-hidden="true"
+          className={`${compact ? 'size-[16px]' : 'size-[18px]'} text-woo-success`}
+        />
         <div className="min-w-0 flex-1">
-          <p className="text-[14.5px] font-semibold text-heading">{applied.coupon.code} applied</p>
-          <p className="text-[13px] text-woo-success">You save {formatMoney(applied.discount)}</p>
+          <p
+            className={`${compact ? 'text-[14px] leading-[19px]' : 'text-[14.5px]'} font-semibold text-heading`}
+          >
+            {applied.coupon.code} applied
+          </p>
+          <p className={`${compact ? 'text-[12px]' : 'text-[13px]'} text-woo-success`}>
+            You save {formatMoney(applied.discount)}
+          </p>
         </div>
         <button
           type="button"
@@ -82,11 +101,32 @@ export function CouponBox({
     );
   }
 
+  if (compact && !expanded) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setExpanded(true);
+          setOpen(true);
+        }}
+        disabled={disabled}
+        className="flex w-full items-center gap-[10px] rounded-[12px] border border-dashed border-brand px-[10px] py-[8px] text-left font-ui"
+      >
+        <Tag aria-hidden="true" className="size-[17px] text-brand" />
+        <span className="flex-1 text-[14px] font-semibold text-heading">Apply a coupon</span>
+        <span className="text-[12.5px] font-bold text-brand">View all</span>
+        <ChevronDown aria-hidden="true" className="size-[15px] -rotate-90 text-brand" />
+      </button>
+    );
+  }
+
   return (
-    <div className="mb-[16px] rounded-[16px] bg-[#f8faff] p-[12px] font-ui ring-1 ring-brand-popup-border">
+    <div
+      className={`${compact ? 'rounded-[12px] p-[10px]' : 'mb-[16px] rounded-[16px] p-[12px]'} bg-[#f8faff] font-ui ring-1 ring-brand-popup-border`}
+    >
       <label
         htmlFor="coupon-code"
-        className="mb-[6px] block text-[14px] font-semibold text-heading"
+        className={`mb-[6px] block ${compact ? 'text-[13.5px]' : 'text-[14px]'} font-semibold text-heading`}
       >
         Have a coupon?
       </label>
@@ -106,13 +146,13 @@ export function CouponBox({
           }}
           placeholder="Enter coupon code"
           disabled={disabled}
-          className="h-[44px] min-w-0 flex-1 rounded-[12px] border border-brand-popup-border bg-white px-[12px] text-[14px] uppercase tracking-[0.06em] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+          className={`${compact ? 'h-[38px] text-[13.5px]' : 'h-[44px] text-[14px]'} min-w-0 flex-1 rounded-[12px] border border-brand-popup-border bg-white px-[12px] uppercase tracking-[0.06em] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20`}
         />
         <button
           type="button"
           onClick={() => void apply(code)}
           disabled={disabled || !code.trim() || busy !== null}
-          className="h-[44px] rounded-[12px] bg-brand px-[18px] text-[14px] font-bold text-white hover:bg-[#013a96] disabled:opacity-50"
+          className={`${compact ? 'h-[38px] px-[14px] text-[13.5px]' : 'h-[44px] px-[18px] text-[14px]'} rounded-[12px] bg-brand font-bold text-white hover:bg-[#013a96] disabled:opacity-50`}
         >
           {busy === code.trim() && code.trim() ? (
             <Loader2 aria-hidden="true" className="size-[16px] animate-spin" />

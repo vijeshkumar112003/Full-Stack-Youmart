@@ -18,7 +18,7 @@ import { ProductTabs } from '@/components/product/ProductTabs';
 import { ProductHero } from '@/components/product/ProductHero';
 import { DeskProductMain, DeskProductRail } from '@/components/product/DeskProduct';
 import { ProductViewTracker } from '@/components/product/ProductViewTracker';
-import { ShareButtons } from '@/components/product/ShareButtons';
+import { ShareIconButton } from '@/components/product/ShareIconButton';
 import { ShopWithAssurance } from '@/components/product/ShopWithAssurance';
 import { getProductDetail, listMoreCategoryProducts } from '@/lib/catalog';
 import { WishlistButton } from '@/components/product/WishlistButton';
@@ -34,7 +34,6 @@ const CARD_ICONS: Record<(typeof SAFE_CHECKOUT_METHODS)[number], string> = {
   'American Express': '/placeholders/card-amex.svg',
   Discover: '/placeholders/card-discover.svg',
 };
-
 
 /** Link previews want JPEG / PNG; our photos are WebP, so previews use wsrv.nl's JPEG of them. */
 function previewImage(url: string): string {
@@ -110,18 +109,32 @@ export default async function ProductPage({ params }: ProductPageProps) {
       {/* Desktop: the app's product screen laid out for a wide screen. */}
       <div className="mx-auto hidden max-w-[1440px] px-[32px] pb-[16px] pt-[20px] lg:block">
         <DeskProductMain product={product}>
-          <DeskProductRail title="Complete your choice" sub="Goes well with this" products={product.related} />
+          <DeskProductRail
+            title="Complete your choice"
+            sub="Goes well with this"
+            products={product.related}
+          />
           <DeskProductRail title="Similar products" sub="More like this one" products={similar} />
           {gridInitial.length > 0 ? (
             <div className="mt-[32px]">
               <div className="mb-[20px] flex items-center gap-[12px]">
                 <span aria-hidden="true" className="h-[44px] w-[5px] rounded-[3px] bg-brand" />
                 <div>
-                  <h2 className="font-ui text-[26px] font-bold leading-[32px] text-heading">More to Explore</h2>
-                  <p className="font-ui text-[14px] font-medium text-ink-muted">Keep browsing this category</p>
+                  <h2 className="font-ui text-[26px] font-bold leading-[32px] text-heading">
+                    More to Explore
+                  </h2>
+                  <p className="font-ui text-[14px] font-medium text-ink-muted">
+                    Keep browsing this category
+                  </p>
                 </div>
               </div>
-              <InfiniteProductGrid initial={gridInitial} total={moreRes.total} loadMore={loadMoreExplore} card="desk" gridClassName="grid grid-cols-5 gap-[16px]" />
+              <InfiniteProductGrid
+                initial={gridInitial}
+                total={moreRes.total}
+                loadMore={loadMoreExplore}
+                card="desk"
+                gridClassName="grid grid-cols-5 gap-[16px]"
+              />
             </div>
           ) : null}
         </DeskProductMain>
@@ -129,64 +142,31 @@ export default async function ProductPage({ params }: ProductPageProps) {
       {/* Phones / tablets. */}
       <div className="mx-auto mt-[6px] max-w-[1240px] px-[12px] lg:hidden">
         <ProductTopBar title={product.title} />
-        <ProductHero product={product} reviewCount={reviewCount}>
-            <div className="mt-[10px]">
-              <ShopWithAssurance />
-            </div>
-
-            <div className="mb-[11.52px] border-t border-catalog-rule pt-[7.2px] font-sans text-[14.4px] font-medium leading-[25.6px] text-ink-body">
-              Categories:{' '}
-              {product.categories.map((category, index) => (
-                <span key={category.href}>
-                  {index > 0 && ', '}
-                  <Link
-                    href={category.href}
-                    className="font-ui font-normal text-brand hover:underline"
-                  >
-                    {category.name}
-                  </Link>
-                </span>
-              ))}
-            </div>
-
-            <fieldset className="mb-[10px] rounded-[10px] border border-catalog-rule px-[10px] pb-[6px] pt-[6px]">
-              <legend className="mx-auto px-[8px] font-sans text-[14px] font-semibold leading-[22px] text-ink-body">
-                {SAFE_CHECKOUT_LABEL}
-              </legend>
-              <ul className="flex flex-wrap justify-center">
-                {SAFE_CHECKOUT_METHODS.map((method) => (
-                  <li key={method} className="mx-[6px] mb-[4px]">
-                    <Image
-                      src={CARD_ICONS[method]}
-                      alt={method}
-                      width={48}
-                      height={30}
-                      unoptimized
-                    />
-                  </li>
-                ))}
-              </ul>
-            </fieldset>
-
-            <div className="mb-[4px] pt-[7px]">
-              <WishlistButton
-                variant="button"
-                product={
-                  product.skuId
-                    ? {
-                        skuId: product.skuId,
-                        productId: product.id,
-                        productSlug: product.slug,
-                        title: product.title,
-                        price: product.sellingPrice,
-                        mrp: product.mrp,
-                      }
-                    : null
-                }
-              />
-            </div>
-
-            <ShareButtons title={product.title} />
+        {/* Like the app: save + share as round buttons on the photo; no categories line, card-icon
+            box or second set of Add / Buy buttons (the bottom bar has them). */}
+        <ProductHero
+          product={product}
+          reviewCount={reviewCount}
+          overlay={
+            <>
+              {product.skuId ? (
+                <WishlistButton
+                  variant="icon"
+                  product={{
+                    skuId: product.skuId,
+                    productId: product.id,
+                    productSlug: product.slug,
+                    title: product.title,
+                    price: product.sellingPrice,
+                    mrp: product.mrp,
+                  }}
+                />
+              ) : null}
+              <ShareIconButton title={product.title} />
+            </>
+          }
+        >
+          <ShopWithAssurance />
         </ProductHero>
 
         <ProductSectionNav />

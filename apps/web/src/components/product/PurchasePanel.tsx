@@ -49,87 +49,23 @@ export function usePurchase(product: CartProduct | null) {
   return { cart, inCart, qty, setQty, clamp, busy, run, MAX_QTY };
 }
 
-export function PurchasePanel({ product, title }: PurchasePanelProps) {
-  const { cart, inCart, qty, setQty, clamp, busy, run } = usePurchase(product);
+export function PurchasePanel({ product }: PurchasePanelProps) {
+  const { cart, inCart, busy, run } = usePurchase(product);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     void run('add');
   };
 
-  const step =
-    'flex h-[35px] w-[30px] items-center justify-center border border-catalog-qtyBorder bg-brand font-sans text-[18px] font-semibold leading-none text-white disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1';
-  const pill =
-    'h-[35px] w-full rounded-[10px] bg-brand px-[20px] font-sans text-[14px] font-semibold uppercase leading-none text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 aria-busy:cursor-wait';
-
   return (
     <form onSubmit={onSubmit}>
-      {/* In the cart already: the quantity lives in the cart (and the card steppers), not here. */}
-      <div className={`mb-[10px] flex${inCart ? ' hidden' : ''}`}>
-        <button
-          type="button"
-          onClick={() => setQty((q) => clamp(q - 1))}
-          disabled={qty <= 1}
-          aria-label="Decrease quantity"
-          className={`${step} rounded-l-[4px]`}
-        >
-          -
-        </button>
-        <input
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={MAX_QTY}
-          value={qty}
-          onChange={(event) => setQty(clamp(Number(event.target.value)))}
-          aria-label={`${title} quantity`}
-          className="h-[35px] w-[45px] border border-brand bg-white text-center font-sans text-[15px] text-ink-input [appearance:textfield] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-        />
-        <button
-          type="button"
-          onClick={() => setQty((q) => clamp(q + 1))}
-          disabled={qty >= MAX_QTY}
-          aria-label="Increase quantity"
-          className={`${step} rounded-r-[4px]`}
-        >
-          +
-        </button>
-      </div>
-      {inCart ? (
-        <Link
-          href="/cart"
-          className="flex h-[35px] w-full items-center justify-center gap-[6px] rounded-[10px] bg-[#ffc200] px-[20px] font-sans text-[14px] font-semibold uppercase leading-none text-heading transition-[filter] hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc200] focus-visible:ring-offset-2"
-        >
-          <CheckCircle2 aria-hidden="true" className="size-[16px]" />
-          Go to Cart
-          {inCart.quantity > 1 ? (
-            <span className="font-bold normal-case">({inCart.quantity})</span>
-          ) : null}
-        </Link>
-      ) : (
-        <button
-          type="submit"
-          disabled={!product}
-          aria-busy={busy === 'add' || undefined}
-          className={pill}
-        >
-          {busy === 'add' ? 'Adding…' : 'Add to cart'}
-        </button>
-      )}
-      {/* Live pads the label 15px left, pushing it off-centre; centred here (flagged). */}
-      <button
-        type="button"
-        disabled={!product}
-        aria-busy={busy === 'buy' || undefined}
-        onClick={() => void run('buy')}
-        className={`${pill} my-[10px]`}
-      >
-        Buy Now
-      </button>
       {/* Phones: the app's sticky bottom bar - Add to Cart (or Go to Cart) | Buy Now. */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex gap-[10px] border-t border-[#e6ecf5] bg-white px-[12px] pb-[calc(8px+env(safe-area-inset-bottom))] pt-[8px] shadow-[0_-6px_18px_rgba(15,23,42,0.08)] lg:hidden">
         {inCart ? (
-          <Link href="/cart" className="flex h-[48px] flex-1 items-center justify-center gap-[6px] rounded-[12px] bg-[#16a34a] font-ui text-[15px] font-bold text-white">
+          <Link
+            href="/cart"
+            className="flex h-[48px] flex-1 items-center justify-center gap-[6px] rounded-[12px] bg-[#16a34a] font-ui text-[15px] font-bold text-white"
+          >
             <CheckCircle2 aria-hidden="true" className="size-[18px]" /> Go to Cart
           </Link>
         ) : (
@@ -139,7 +75,8 @@ export function PurchasePanel({ product, title }: PurchasePanelProps) {
             onClick={() => void run('add')}
             className="flex h-[48px] flex-1 items-center justify-center gap-[6px] rounded-[12px] bg-brand font-ui text-[15px] font-bold text-white disabled:opacity-60"
           >
-            <ShoppingCart aria-hidden="true" className="size-[18px]" /> {busy === 'add' ? 'Adding…' : 'Add to Cart'}
+            <ShoppingCart aria-hidden="true" className="size-[18px]" />{' '}
+            {busy === 'add' ? 'Adding…' : 'Add to Cart'}
           </button>
         )}
         <button

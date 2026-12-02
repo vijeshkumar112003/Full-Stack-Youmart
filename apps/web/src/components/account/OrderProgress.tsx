@@ -46,7 +46,7 @@ export function OrderProgress({ order, timeline, events }: OrderProgressProps) {
       {cancelled ? (
         <Notice tone="error">This order was cancelled.</Notice>
       ) : (
-        <ol aria-label="Order progress" className="relative mb-[32px] flex">
+        <ol aria-label="Order progress" className="relative mb-[16px] flex lg:mb-[32px]">
           <span
             aria-hidden="true"
             className="absolute left-[12.5%] right-[12.5%] top-[11.5px] h-[2px] rounded-[4px] bg-steps-line"
@@ -95,11 +95,11 @@ export function OrderProgress({ order, timeline, events }: OrderProgressProps) {
       )}
 
       {updates.length > 0 && (
-        <div className="mb-[32px]">
+        <div className="mb-[12px] lg:mb-[32px]">
           <h3 className={HEADING}>Order updates</h3>
           <ol className="border-l-2 border-brand pl-[16px]">
             {updates.map((update) => (
-              <li key={`${update.label}-${update.at}`} className="mb-[12px] last:mb-0">
+              <li key={`${update.label}-${update.at}`} className="mb-[8px] last:mb-0 lg:mb-[12px]">
                 <p className="font-ui text-[13px] leading-[1.4] text-ink-muted">
                   <time dateTime={update.at}>{formatDateTime(update.at)}</time>
                 </p>

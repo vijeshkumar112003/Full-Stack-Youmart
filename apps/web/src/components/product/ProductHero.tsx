@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import { BadgeCheck, Star, Truck } from 'lucide-react';
-import { FREE_DELIVERY_MIN, discountPercent, formatMoney, type ProductDetailData } from '@youmart/shared-client';
+import {
+  FREE_DELIVERY_MIN,
+  discountPercent,
+  formatMoney,
+  type ProductDetailData,
+} from '@youmart/shared-client';
 import { ProductGallery } from './ProductGallery';
 import { PurchasePanel } from './PurchasePanel';
 import { VariantPicker } from './VariantPicker';
@@ -16,10 +21,13 @@ export function ProductHero({
   product,
   reviewCount,
   children,
+  overlay,
 }: {
   product: ProductDetailData;
   reviewCount: number;
   children?: React.ReactNode;
+  /** Phones: round buttons on the photo's top-right corner (save, share), as in the app. */
+  overlay?: React.ReactNode;
 }) {
   const [skuId, setSkuId] = useState<string | null>(product.skuId);
   const variant = product.variants.find((v) => v.skuId === skuId) ?? null;
@@ -28,34 +36,47 @@ export function ProductHero({
   const off = discountPercent(mrp, price);
   const images = useMemo(() => {
     if (variant?.images.length) return variant.images;
-    if (variant?.image) return [variant.image, ...product.images.filter((i) => i !== variant.image)];
+    if (variant?.image)
+      return [variant.image, ...product.images.filter((i) => i !== variant.image)];
     return product.images;
   }, [variant, product.images]);
   const title = variant?.title ?? product.title;
 
   return (
     <div className="lg:flex lg:items-start lg:justify-between lg:gap-[40px]">
-      <div className="lg:sticky lg:top-[96px]">
+      <div className="relative lg:sticky lg:top-[96px]">
         <ProductGallery key={images.join('|')} images={images} title={title} />
+        {overlay ? (
+          <div className="absolute right-[8px] top-[8px] z-10 flex flex-col gap-[8px] lg:hidden">
+            {overlay}
+          </div>
+        ) : null}
       </div>
 
       <div className="mb-[14px] min-w-0 font-ui lg:mb-[32px] lg:w-[560px] lg:shrink-0">
-        <h1 className="text-[20px] font-semibold leading-[1.3] text-heading md:text-[24px] lg:text-[28px]">{title}</h1>
+        <h1 className="text-[17px] font-medium leading-[24px] text-heading md:text-[24px] md:leading-[1.3] lg:text-[28px] lg:font-semibold">
+          {title}
+        </h1>
 
         <div className="mt-[6px] flex flex-wrap items-center gap-[10px]">
           {product.rating > 0 ? (
             <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-[#15803d] px-[8px] py-[2px] text-[13px] font-semibold text-white">
-              {product.rating.toFixed(1)} <Star aria-hidden="true" className="size-[12px] fill-white" />
+              {product.rating.toFixed(1)}{' '}
+              <Star aria-hidden="true" className="size-[12px] fill-white" />
             </span>
           ) : null}
           <a href="#reviews" className="text-[14px] text-brand hover:underline">
-            {reviewCount > 0 ? `${reviewCount} review${reviewCount === 1 ? '' : 's'}` : 'Be the first to review'}
+            {reviewCount > 0
+              ? `${reviewCount} review${reviewCount === 1 ? '' : 's'}`
+              : 'Be the first to review'}
           </a>
         </div>
 
         <div className="mt-[10px] rounded-[14px] border border-catalog-rule bg-white p-[12px] shadow-rail-card">
           <div className="flex flex-wrap items-end gap-x-[12px] gap-y-[4px]">
-            {off > 0 ? <span className="text-[22px] font-light text-[#e11d48]">-{off}%</span> : null}
+            {off > 0 ? (
+              <span className="text-[22px] font-light text-[#e11d48]">-{off}%</span>
+            ) : null}
             <span className="text-[28px] font-bold leading-none tracking-tight text-heading">
               <span className="sr-only">Price </span>
               {formatMoney(price)}
@@ -64,7 +85,9 @@ export function ProductHero({
           {off > 0 ? (
             <p className="mt-[6px] text-[13.5px] text-ink-muted">
               M.R.P.: <del>{formatMoney(mrp)}</del>{' '}
-              <span className="font-semibold text-[#15803d]">You save {formatMoney((Number(mrp) - Number(price)).toFixed(2) as typeof price)}</span>
+              <span className="font-semibold text-[#15803d]">
+                You save {formatMoney((Number(mrp) - Number(price)).toFixed(2) as typeof price)}
+              </span>
             </p>
           ) : null}
           <p className="mt-[2px] text-[12.5px] text-ink-muted">Inclusive of all taxes</p>
@@ -80,10 +103,7 @@ export function ProductHero({
           </div>
         </div>
 
-        {product.shortDescription ? (
-          <p className="mt-[10px] text-[14px] leading-[1.5] text-ink-body">{product.shortDescription}</p>
-        ) : null}
-
+        {/* No short-description line: the app doesn't show it, and it repeats "About this item". */}
         <div className="mt-[12px]">
           {product.variants.length > 1 ? (
             <VariantPicker prod={product} selectedSkuId={skuId} onSelect={setSkuId} />
@@ -97,7 +117,9 @@ export function ProductHero({
                     skuId,
                     productId: product.id,
                     productSlug: product.slug,
-                    title: variant ? `${product.title}${variant.label ? ` (${variant.label})` : ''}` : product.title,
+                    title: variant
+                      ? `${product.title}${variant.label ? ` (${variant.label})` : ''}`
+                      : product.title,
                     price,
                     image: images[0],
                   }
