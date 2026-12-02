@@ -241,8 +241,30 @@ async function notifyReturn(
       itemTitle: item.title,
       note: note ?? null,
     });
+    // v1.20 the same update on WhatsApp (youmart_return_update).
+    const title = item.title.length > 50 ? `${item.title.slice(0, 47)}...` : item.title;
+    const status =
+      templateKey === 'RETURN_APPROVED'
+        ? `your return for ${title} is approved and our partner will pick it up soon`
+        : templateKey === 'RETURN_PICKED_UP'
+          ? `${title} has been picked up and your refund will be processed shortly`
+          : `your return for ${title} could not be approved${note ? ` (${note})` : ''}`;
+    const orderView = await orderClient.getInternalOrder(item.orderId);
+    if (orderView.shippingAddress?.phone) {
+      await enqueueNotification({
+        channel: 'WHATSAPP',
+        to: orderView.shippingAddress.phone,
+        templateKey: 'RETURN_UPDATE',
+        data: {
+          customerName: orderView.shippingAddress.fullName.split(' ')[0] ?? 'there',
+          orderNumber: item.orderNumber,
+          status,
+        },
+        userId,
+      });
+    }
   } catch (err) {
-    logger.warn({ err, templateKey }, 'could not add the return update to the inbox');
+    logger.warn({ err, templateKey }, 'could not send the return update');
   }
 }
 

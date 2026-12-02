@@ -163,7 +163,7 @@ export async function verifyOtpCode({
     throw new AppError('VALIDATION_ERROR', 400, 'Invalid or expired code');
   }
 
-  const userId = await prisma.$transaction(async (tx) => {
+  const created = await prisma.$transaction(async (tx) => {
     await tx.otpChallenge.update({
       where: { id: challenge.id },
       data: { consumedAt: now },
@@ -184,14 +184,23 @@ export async function verifyOtpCode({
           data: verifiedFlag,
         });
       }
-      return existingUser.id;
+      return { id: existingUser.id, isNew: false };
     }
 
     const newUser = await tx.user.create({
       data: { ...key, ...verifiedFlag, status: 'ACTIVE' },
     });
-    return newUser.id;
+    return { id: newUser.id, isNew: true };
   });
 
-  return { status: 'verified', userId };
+  // v1.20 a brand-new customer gets the WhatsApp welcome a few minutes later (time to add their
+  // name; notification-service reads it when sending). Best-effort.
+  if (created.isNew && target.type === 'PHONE') {
+    await enqueueNotification(
+      { channel: 'WHATSAPP', to: target.phone, templateKey: 'WELCOME', data: {}, userId: created.id },
+      { delayMs: 10 * 60_000 },
+    );
+  }
+
+  return { status: 'verified', userId: created.id };
 }

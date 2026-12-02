@@ -23,6 +23,13 @@ const notificationServiceEnvSchema = baseEnvSchema.extend({
     .string()
     .default('true')
     .transform((v) => v === 'true'),
+  // v1.20 push notifications to the app (through Expo). Default on; false = no pushes.
+  PUSH_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v === 'true'),
+  // Optional Expo access token (only needed if "enhanced push security" is turned on in Expo).
+  EXPO_ACCESS_TOKEN: z.string().optional(),
   // Email only (default on): false keeps EMAIL simulated while WhatsApp still sends for real -
   // e.g. in development while the sending domain isn't live.
   EMAIL_SENDING_ENABLED: z
@@ -65,6 +72,16 @@ const notificationServiceEnvSchema = baseEnvSchema.extend({
   MSG91_WHATSAPP_BUY_REMINDER_TEMPLATE: z.string().optional(),
   /** v1.18 "Still in your cart" WhatsApp (IMAGE header) - unset = WhatsApp leg skipped. */
   MSG91_WHATSAPP_CART_NUDGE_TEMPLATE: z.string().optional(),
+  // v1.20 the invoice PDF on WhatsApp (UTILITY, DOCUMENT header). Unset = not sent.
+  MSG91_WHATSAPP_INVOICE_TEMPLATE: z.string().optional(),
+  // v1.20 more WhatsApp templates (each optional - unset = that WhatsApp message is skipped).
+  MSG91_WHATSAPP_ORDER_CANCELLED_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_RETURN_UPDATE_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_REVIEW_REQUEST_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_CART_REMINDER_2_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_WELCOME_TEMPLATE: z.string().optional(),
+  // The welcome message's header picture (a public JPEG/PNG banner URL).
+  WELCOME_IMAGE_URL: z.string().url().optional().or(z.literal('')),
   /** v1.18 how long after leaving checkout the nudge goes, and at most one per this many hours. */
   CART_NUDGE_DELAY_MINUTES: z.coerce.number().int().min(1).default(60),
   CART_NUDGE_COOLDOWN_HOURS: z.coerce.number().int().min(1).default(24),
@@ -131,6 +148,8 @@ export interface NotificationServiceConfig {
   jwtIssuer: string;
   jwtAudience: string;
   notificationsEnabled: boolean;
+  pushEnabled: boolean;
+  expoAccessToken: string | undefined;
   emailSendingEnabled: boolean;
   msg91AuthKey: string;
   msg91IntegratedNumber: string;
@@ -145,6 +164,13 @@ export interface NotificationServiceConfig {
   msg91WhatsappRestockTemplate: string | undefined;
   msg91WhatsappBuyReminderTemplate: string | undefined;
   msg91WhatsappCartNudgeTemplate: string | undefined;
+  msg91WhatsappInvoiceTemplate: string | undefined;
+  msg91WhatsappOrderCancelledTemplate: string | undefined;
+  msg91WhatsappReturnUpdateTemplate: string | undefined;
+  msg91WhatsappReviewRequestTemplate: string | undefined;
+  msg91WhatsappCartReminder2Template: string | undefined;
+  msg91WhatsappWelcomeTemplate: string | undefined;
+  welcomeImageUrl: string | undefined;
   cartNudgeDelayMinutes: number;
   cartNudgeCooldownHours: number;
   cartServiceUrl: string;
@@ -181,6 +207,8 @@ export const config: Readonly<NotificationServiceConfig> = Object.freeze({
   jwtIssuer: parsed.JWT_ISSUER,
   jwtAudience: parsed.JWT_AUDIENCE,
   notificationsEnabled: parsed.NOTIFICATIONS_ENABLED,
+  pushEnabled: parsed.PUSH_ENABLED,
+  expoAccessToken: parsed.EXPO_ACCESS_TOKEN || undefined,
   emailSendingEnabled: parsed.EMAIL_SENDING_ENABLED,
   msg91AuthKey: parsed.MSG91_AUTH_KEY,
   msg91IntegratedNumber: parsed.MSG91_INTEGRATED_NUMBER,
@@ -195,6 +223,13 @@ export const config: Readonly<NotificationServiceConfig> = Object.freeze({
   msg91WhatsappRestockTemplate: parsed.MSG91_WHATSAPP_RESTOCK_TEMPLATE || undefined,
   msg91WhatsappBuyReminderTemplate: parsed.MSG91_WHATSAPP_BUY_REMINDER_TEMPLATE || undefined,
   msg91WhatsappCartNudgeTemplate: parsed.MSG91_WHATSAPP_CART_NUDGE_TEMPLATE || undefined,
+  msg91WhatsappInvoiceTemplate: parsed.MSG91_WHATSAPP_INVOICE_TEMPLATE || undefined,
+  msg91WhatsappOrderCancelledTemplate: parsed.MSG91_WHATSAPP_ORDER_CANCELLED_TEMPLATE || undefined,
+  msg91WhatsappReturnUpdateTemplate: parsed.MSG91_WHATSAPP_RETURN_UPDATE_TEMPLATE || undefined,
+  msg91WhatsappReviewRequestTemplate: parsed.MSG91_WHATSAPP_REVIEW_REQUEST_TEMPLATE || undefined,
+  msg91WhatsappCartReminder2Template: parsed.MSG91_WHATSAPP_CART_REMINDER_2_TEMPLATE || undefined,
+  msg91WhatsappWelcomeTemplate: parsed.MSG91_WHATSAPP_WELCOME_TEMPLATE || undefined,
+  welcomeImageUrl: parsed.WELCOME_IMAGE_URL || undefined,
   cartNudgeDelayMinutes: parsed.CART_NUDGE_DELAY_MINUTES,
   cartNudgeCooldownHours: parsed.CART_NUDGE_COOLDOWN_HOURS,
   cartServiceUrl: parsed.CART_SERVICE_URL,

@@ -32,9 +32,13 @@ export const notificationsQueue = createQueue(NOTIFICATIONS_QUEUE_NAME, Notifica
  * problem. The actual send (with BullMQ retry) happens independently in
  * notification-service's worker.
  */
-export async function enqueueNotification(payload: NotificationJob): Promise<void> {
+export async function enqueueNotification(
+  payload: NotificationJob,
+  /** v1.20 send later (e.g. "rate your product" a few days after delivery). */
+  opts?: { delayMs?: number },
+): Promise<void> {
   try {
-    await notificationsQueue.enqueue(payload);
+    await notificationsQueue.enqueue(payload, opts?.delayMs ? { delay: opts.delayMs } : undefined);
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('failed to enqueue notification job (non-fatal, core flow continues)', {

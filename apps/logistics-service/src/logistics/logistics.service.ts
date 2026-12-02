@@ -205,6 +205,9 @@ export async function resyncDeliveredItems(days = 7, batchSize = 500): Promise<n
  * `authClient` (cross-schema isolation - logistics_svc cannot read the
  * auth schema directly).
  */
+/** v1.20 how long after delivery the "rate your product" WhatsApp goes out. */
+const REVIEW_REQUEST_DELAY_MS = 3 * 86_400_000;
+
 async function enqueueOrderDeliveredNotification(orderItemId: string): Promise<void> {
   try {
     const item = await orderClient.getInternalOrderItem(orderItemId);
@@ -225,6 +228,18 @@ async function enqueueOrderDeliveredNotification(orderItemId: string): Promise<v
         data: notifyData,
         userId: orderView.userId,
       });
+      // v1.20 "how are you liking it?" a few days later (notification-service fills in the
+      // product's name, photo and page when it sends).
+      await enqueueNotification(
+        {
+          channel: 'WHATSAPP',
+          to: orderView.shippingAddress.phone,
+          templateKey: 'REVIEW_REQUEST',
+          data: { customerName: customerName.split(' ')[0] ?? 'there', skuId: item.skuId },
+          userId: orderView.userId,
+        },
+        { delayMs: REVIEW_REQUEST_DELAY_MS },
+      );
     }
     const contact = await authClient.getUserContact(orderView.userId);
     if (contact.email) {

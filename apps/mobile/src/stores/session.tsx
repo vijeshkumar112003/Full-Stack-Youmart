@@ -84,7 +84,15 @@ export async function registerWithUsername(
   return user;
 }
 
+/** v1.20 work that must run while still signed in, just before sign-out (e.g. push unregister). */
+const beforeLogout = new Set<() => Promise<void>>();
+export function onBeforeLogout(fn: () => Promise<void>): () => void {
+  beforeLogout.add(fn);
+  return () => beforeLogout.delete(fn);
+}
+
 export async function logout(): Promise<void> {
+  await Promise.all([...beforeLogout].map((fn) => fn().catch(() => undefined)));
   epoch += 1;
   try {
     await api.auth.logout(); // clears the `ym_rt` cookie server-side (Set-Cookie clears the jar)

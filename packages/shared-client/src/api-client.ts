@@ -430,6 +430,14 @@ export function createApiClient(options: ApiClientOptions) {
         await send('DELETE', `/notifications/${id}`);
       },
       removeAll: () => json<{ deleted: number }>('DELETE', '/notifications'),
+      /** v1.20 this phone receives the customer's push notifications (call after sign-in). */
+      registerPushDevice: async (body: { token: string; platform: 'ios' | 'android' }): Promise<void> => {
+        await send('POST', '/notifications/push-devices', { body });
+      },
+      /** v1.20 sign-out: stop pushing to this phone. */
+      unregisterPushDevice: async (token: string): Promise<void> => {
+        await send('DELETE', `/notifications/push-devices/${encodeURIComponent(token)}`);
+      },
     },
     /** v1.18 "Still in your cart": a signed-in customer opened checkout. */
     checkoutStarted: async (body: {

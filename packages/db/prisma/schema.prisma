@@ -1482,6 +1482,23 @@ model InboxMessage {
   @@schema("notifications")
 }
 
+/// v1.20 a phone that can receive push notifications for a signed-in customer (the app's Expo
+/// push token). One row per token: signing in on another account moves the token to that user.
+/// Removed on sign-out and when Expo reports the app was uninstalled (DeviceNotRegistered).
+model PushDevice {
+  id         String   @id @default(uuid(7))
+  userId     String   @map("user_id")
+  token      String   @unique
+  platform   String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+
+  @@index([userId])
+  @@map("push_device")
+  @@schema("notifications")
+}
+
 model NotificationLog {
   id        String              @id @default(uuid(7))
   userId    String?             @map("user_id")
@@ -1689,6 +1706,8 @@ model CheckoutNudge {
   orderedAt  DateTime? @map("ordered_at")
   /// The last nudge sent (one a day at most).
   lastSentAt DateTime? @map("last_sent_at")
+  /// v1.20 the second reminder (about a day later) for this checkout, when it was sent.
+  secondSentAt DateTime? @map("second_sent_at")
   updatedAt  DateTime  @updatedAt @map("updated_at")
 
   @@index([startedAt])

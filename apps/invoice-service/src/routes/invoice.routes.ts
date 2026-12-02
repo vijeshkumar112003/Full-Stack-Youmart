@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import type { Request } from 'express';
 import { Router } from 'express';
@@ -7,6 +7,7 @@ import { requireAuth, requireServiceOrUser } from '../authMiddleware';
 import { requireUserId } from '../authToken';
 import { config } from '../config';
 import { getInvoiceByOrderId, type InvoiceView } from '../invoice/invoice.service';
+import { makeDownloadToken, signLink } from '../invoice/link';
 
 export const invoiceRouter: Router = Router();
 
@@ -61,22 +62,14 @@ invoiceRouter.get('/order/:orderId/download', requireServiceOrUser, async (req, 
 // HMAC-signed { orderId, userId, expiry } and is valid for 5 minutes; anything else is a 404.
 const LINK_TTL_SECONDS = 5 * 60;
 
-function signLink(payload: string): string {
-  return createHmac('sha256', config.serviceJwtSecret)
-    .update(`invoice-download-link:${payload}`)
-    .digest('base64url');
-}
 
 invoiceRouter.post('/order/:orderId/download-link', requireAuth, async (req, res) => {
   const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
   const invoice = await loadInvoiceOrNotFound(req, orderId);
-  const expiresAt = Math.floor(Date.now() / 1000) + LINK_TTL_SECONDS;
-  const payload = Buffer.from(
-    JSON.stringify({ o: invoice.orderId, u: invoice.userId, e: expiresAt }),
-  ).toString('base64url');
+  const { token, expiresAt } = makeDownloadToken(invoice.orderId, invoice.userId, LINK_TTL_SECONDS);
   res.status(201).json({
     /** Relative to the API base URL (the client prefixes its own `/api` origin). */
-    path: `/invoices/download/${payload}.${signLink(payload)}`,
+    path: `/invoices/download/${token}`,
     expiresAt: new Date(expiresAt * 1000).toISOString(),
   });
 });

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
+import sharp from 'sharp';
 import type { Money } from '@youmart/shared-types';
 import { config } from '../config';
 
@@ -15,6 +16,8 @@ export interface InvoicePdfLine {
   sgstAmount: Money;
   igstAmount: Money;
   lineTotal: Money;
+  /** v1.20 the product's photo, shown as a small thumbnail beside the item (null = none). */
+  imageUrl?: string | null;
 }
 
 export interface InvoicePdfData {
@@ -56,14 +59,41 @@ function resolvePdfPath(invoiceId: string): string {
   return path.join(config.invoiceStorageDir, `${invoiceId}.pdf`);
 }
 
+// Column widths: #, photo, item, HSN, qty, taxable, rate, CGST, SGST, IGST, total.
+const WIDTHS = [18, 34, 108, 44, 26, 56, 36, 48, 48, 48, 60];
+/** Columns 0-2 (#, photo, item) are left-aligned; the numbers are right-aligned. */
+const LEFT_COLUMNS = 2;
+const THUMB = 30;
+
+/**
+ * v1.20 fetches a product photo and turns it into a small PNG pdfkit can embed (product photos
+ * are WebP, which pdfkit can't draw). Best-effort: a missing/slow/odd photo just leaves the cell
+ * empty - the invoice itself must never fail because of a picture.
+ */
+async function loadThumbnail(url: string | null | undefined): Promise<Buffer | null> {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return null;
+    const bytes = Buffer.from(await res.arrayBuffer());
+    if (bytes.length > 8 * 1024 * 1024) return null;
+    return await sharp(bytes)
+      .resize(THUMB * 4, THUMB * 4, { fit: 'contain', background: '#ffffff' })
+      .flatten({ background: '#ffffff' })
+      .png()
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
+
 function drawLineTableHeader(doc: PDFKit.PDFDocument, y: number): number {
   doc.font('Helvetica-Bold').fontSize(8);
-  const columns = ['#', 'Item', 'HSN', 'Qty', 'Taxable', 'Rate%', 'CGST', 'SGST', 'IGST', 'Total'];
-  const widths = [20, 130, 50, 30, 60, 40, 50, 50, 50, 60];
+  const columns = ['#', '', 'Item', 'HSN', 'Qty', 'Taxable', 'Rate%', 'CGST', 'SGST', 'IGST', 'Total'];
   let x = 40;
   columns.forEach((col, i) => {
-    doc.text(col, x, y, { width: widths[i], align: i <= 1 ? 'left' : 'right' });
-    x += widths[i]!;
+    doc.text(col, x, y, { width: WIDTHS[i], align: i <= LEFT_COLUMNS ? 'left' : 'right' });
+    x += WIDTHS[i]!;
   });
   return y + 14;
 }
@@ -73,11 +103,13 @@ function drawLineRow(
   y: number,
   index: number,
   line: InvoicePdfLine,
+  thumb: Buffer | null,
 ): number {
   doc.font('Helvetica').fontSize(8);
-  const widths = [20, 130, 50, 30, 60, 40, 50, 50, 50, 60];
+  const widths = WIDTHS;
   const values = [
     String(index + 1),
+    '',
     line.titleSnapshot,
     line.hsnCode,
     String(line.quantity),
@@ -90,7 +122,7 @@ function drawLineRow(
   ];
   // A long product name wraps onto several lines: the row grows to fit it (and starts a new page
   // when it would run off this one) so the next row never prints over it.
-  const rowHeight = Math.max(16, doc.heightOfString(line.titleSnapshot, { width: widths[1] }) + 6);
+  const rowHeight = Math.max(thumb ? THUMB + 6 : 16, doc.heightOfString(line.titleSnapshot, { width: widths[2] }) + 6);
   if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
     doc.addPage();
     y = doc.page.margins.top;
@@ -98,7 +130,11 @@ function drawLineRow(
   }
   let x = 40;
   values.forEach((val, i) => {
-    doc.text(val, x, y, { width: widths[i], align: i <= 1 ? 'left' : 'right' });
+    if (i === 1) {
+      if (thumb) doc.image(thumb, x, y - 2, { fit: [THUMB, THUMB], align: 'center', valign: 'center' });
+    } else {
+      doc.text(val, x, y, { width: widths[i], align: i <= LEFT_COLUMNS ? 'left' : 'right' });
+    }
     x += widths[i]!;
   });
   return y + rowHeight;
@@ -114,6 +150,7 @@ function drawLineRow(
 export async function renderInvoicePdf(invoiceId: string, data: InvoicePdfData): Promise<string> {
   fs.mkdirSync(config.invoiceStorageDir, { recursive: true });
   const pdfPath = resolvePdfPath(invoiceId);
+  const thumbs = await Promise.all(data.lines.map((line) => loadThumbnail(line.imageUrl)));
 
   await new Promise<void>((resolve, reject) => {
     const doc = new PDFDocument({ size: 'A4', margin: 40 });
@@ -164,7 +201,7 @@ export async function renderInvoicePdf(invoiceId: string, data: InvoicePdfData):
       .lineTo(560, y - 2)
       .stroke();
     data.lines.forEach((line, index) => {
-      y = drawLineRow(doc, y, index, line);
+      y = drawLineRow(doc, y, index, line, thumbs[index] ?? null);
     });
     doc.moveTo(40, y).lineTo(560, y).stroke();
     y += 10;

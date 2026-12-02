@@ -10,6 +10,8 @@ const SECRETS = () => [config.msg91AuthKey];
 interface Msg91WhatsappComponentPayload {
   type: string;
   value: string;
+  /** Document headers: the file name shown in the chat. */
+  filename?: string;
   /** Authentication templates' copy-code button is a URL-type button in MSG91's API. */
   subtype?: string;
 }
@@ -48,7 +50,11 @@ export class Msg91WhatsappProvider implements NotificationProvider {
 
     const componentsPayload: Record<string, Msg91WhatsappComponentPayload> = {};
     if (components.headerDocumentUrl) {
-      componentsPayload.header_1 = { type: 'document', value: components.headerDocumentUrl };
+      componentsPayload.header_1 = {
+        type: 'document',
+        value: components.headerDocumentUrl,
+        ...(components.headerDocumentFilename ? { filename: components.headerDocumentFilename } : {}),
+      };
     }
     if (components.headerImageUrl) {
       componentsPayload.header_1 = { type: 'image', value: components.headerImageUrl };

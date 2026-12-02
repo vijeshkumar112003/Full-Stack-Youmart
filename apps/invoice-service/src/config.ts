@@ -45,6 +45,11 @@ const invoiceServiceEnvSchema = baseEnvSchema.extend({
   // Production swaps this for S3/CDN storage (env-driven, never
   // hardcoded) - see pdf.service.ts's doc comment.
   INVOICE_STORAGE_DIR: z.string().min(1).default('./storage/invoices'),
+  // v1.20 public API address (e.g. https://youmart.in/api) for the invoice PDF link sent on
+  // WhatsApp. Unset = invoices are not sent on WhatsApp (still downloadable in the app).
+  INVOICE_PUBLIC_API_URL: z.string().url().optional().or(z.literal('')),
+  // How long the WhatsApp invoice link works (WhatsApp downloads the PDF when it delivers).
+  INVOICE_WHATSAPP_LINK_TTL_DAYS: z.coerce.number().int().positive().default(30),
 });
 
 const parsed = loadConfigWith(invoiceServiceEnvSchema);
@@ -75,6 +80,9 @@ export interface InvoiceServiceConfig {
   defaultHsnCode: string | null;
   invoiceNumberPrefix: string;
   invoiceStorageDir: string;
+  /** v1.20 public API base for the WhatsApp invoice link; null = don't send invoices on WhatsApp. */
+  invoicePublicApiUrl: string | null;
+  invoiceWhatsappLinkTtlDays: number;
   serviceJwtSecret: string;
   serviceTokenTtlSeconds: number;
 }
@@ -104,6 +112,8 @@ export const config: Readonly<InvoiceServiceConfig> = Object.freeze({
   // requires an absolute path, and every other consumer benefits from a
   // single, unambiguous storage location regardless of process cwd.
   invoiceStorageDir: path.resolve(__dirname, '../../..', parsed.INVOICE_STORAGE_DIR),
+  invoicePublicApiUrl: parsed.INVOICE_PUBLIC_API_URL ? parsed.INVOICE_PUBLIC_API_URL.replace(/\/$/, '') : null,
+  invoiceWhatsappLinkTtlDays: parsed.INVOICE_WHATSAPP_LINK_TTL_DAYS,
   serviceJwtSecret: parsed.SERVICE_JWT_SECRET,
   serviceTokenTtlSeconds: parsed.SERVICE_TOKEN_TTL_SECONDS,
 });

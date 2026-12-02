@@ -196,6 +196,20 @@ export async function cancelOrderAsCustomer(
       orderNumber: order.orderNumber,
       note: 'Nothing to pay - it was Cash on Delivery.',
     });
+    // v1.20 the cancellation on WhatsApp too (best-effort).
+    if (order.shipPhone) {
+      await enqueueNotification({
+        channel: 'WHATSAPP',
+        to: order.shipPhone,
+        templateKey: 'ORDER_CANCELLED',
+        data: {
+          customerName: order.shipFullName?.split(' ')[0] ?? 'there',
+          orderNumber: order.orderNumber,
+          paymentLine: 'Nothing to pay as it was Cash on Delivery.',
+        },
+        userId,
+      });
+    }
     return { outcome: 'CANCELLED', order: await getOrder(userId, orderId), cancelRequest: null };
   }
 
@@ -512,6 +526,22 @@ export async function approveCancelRequest(
       orderId: order.id,
       orderNumber: order.orderNumber,
       amount,
+    });
+  }
+  // v1.20 the cancellation on WhatsApp (paid orders also get the "refund processed" message).
+  if (order.shipPhone) {
+    await enqueueNotification({
+      channel: 'WHATSAPP',
+      to: order.shipPhone,
+      templateKey: 'ORDER_CANCELLED',
+      data: {
+        customerName: order.shipFullName?.split(' ')[0] ?? 'there',
+        orderNumber: order.orderNumber,
+        paymentLine: cod
+          ? 'Nothing to pay as it was Cash on Delivery.'
+          : `Your refund of Rs ${amount} is on its way to your YouMart Wallet.`,
+      },
+      userId: order.userId,
     });
   }
 

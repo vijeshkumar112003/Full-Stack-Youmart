@@ -16,6 +16,8 @@ import { logger } from '../logger';
 import { orderClient, catalogClient } from '../serviceClients';
 import { generateInvoiceNumber } from './invoiceNumber.service';
 import { renderInvoicePdf } from './pdf.service';
+import { makeDownloadToken } from './link';
+import { enqueueNotification } from '@youmart/notifications-client';
 
 function decimalToMoney(value: Prisma.Decimal): Money {
   return value.toFixed(2) as Money;
@@ -162,8 +164,11 @@ export async function generateInvoice(orderId: string): Promise<InvoiceView> {
       : 'IGST';
 
   const lineInputs: InvoiceLineView[] = [];
+  /** v1.20 each line's product photo, for the PDF's item thumbnails. */
+  const imageBySku = new Map<string, string>();
   for (const item of order.items) {
     const sku = await catalogClient.getSku(item.skuId);
+    if (sku.imageUrl) imageBySku.set(item.skuId, sku.imageUrl);
     const ratePercent = sku.gstRatePercent ?? config.defaultGstRatePercent;
     const hsnCode = sku.hsnCode ?? config.defaultHsnCode ?? '';
 
@@ -286,7 +291,7 @@ export async function generateInvoice(orderId: string): Promise<InvoiceView> {
           }
         : null,
     buyerGstin: null, // B2C storefront - no buyer GSTIN capture exists yet
-    lines: lineInputs,
+    lines: lineInputs.map((line) => ({ ...line, imageUrl: imageBySku.get(line.skuId) ?? null })),
     subtotalTaxable,
     totalCgst,
     totalSgst,
@@ -347,6 +352,25 @@ export async function generateInvoice(orderId: string): Promise<InvoiceView> {
   });
 
   logger.info({ orderId, invoiceId: created.id, invoiceNumber }, 'invoice generated');
+
+  // v1.20 send the invoice PDF to the customer's WhatsApp (the delivery phone), like the big
+  // stores do. Fire-and-forget: the invoice already exists and stays downloadable in the app.
+  if (config.invoicePublicApiUrl && order.shippingAddress.phone) {
+    const { token } = makeDownloadToken(orderId, order.userId, config.invoiceWhatsappLinkTtlDays * 86400);
+    await enqueueNotification({
+      channel: 'WHATSAPP',
+      to: order.shippingAddress.phone,
+      templateKey: 'INVOICE_READY',
+      data: {
+        customerName: order.shippingAddress.fullName.split(' ')[0] ?? order.shippingAddress.fullName,
+        orderNumber: order.orderNumber,
+        amount: grandTotal,
+        documentUrl: `${config.invoicePublicApiUrl}/invoices/download/${token}`,
+        fileName: `Invoice-${invoiceNumber.replace(/\//g, '-')}.pdf`,
+      },
+      userId: order.userId,
+    });
+  }
 
   return findActiveInvoiceByOrderId(orderId).then((view) => toInvoiceView(view!));
 }

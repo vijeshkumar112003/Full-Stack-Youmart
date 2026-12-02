@@ -51,6 +51,8 @@ export interface SkuDetail {
    * either is null. */
   hsnCode: string | null;
   gstRatePercent: string | null;
+  /** The product's main photo; null when it has none (older catalog builds omit it). */
+  imageUrl?: string | null;
 }
 
 export interface CreateCatalogClientOptions {

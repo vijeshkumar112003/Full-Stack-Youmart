@@ -10,6 +10,8 @@ export type NotificationChannelValue = 'EMAIL' | 'SMS' | 'WHATSAPP' | 'PUSH';
  * Meta requires to carry the SAME value as the code body param. */
 export interface WhatsappComponents {
   headerDocumentUrl?: string;
+  /** v1.20 the file name WhatsApp shows for a document header (e.g. Invoice-YM-2026-27-000123.pdf). */
+  headerDocumentFilename?: string;
   /** v1.18 an IMAGE header (e.g. the product photo). */
   headerImageUrl?: string;
   /** v1.18 the end of a dynamic URL button's link ("https://youmart.in/{{1}}" -> this). */

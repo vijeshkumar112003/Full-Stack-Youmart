@@ -11,7 +11,13 @@ export type TemplateKey =
   | 'SUPPORT_TICKET'
   | 'RESTOCK_AVAILABLE'
   | 'BUY_REMINDER'
-  | 'CART_NUDGE';
+  | 'CART_NUDGE'
+  | 'INVOICE_READY'
+  | 'ORDER_CANCELLED'
+  | 'RETURN_UPDATE'
+  | 'REVIEW_REQUEST'
+  | 'CART_NUDGE_2'
+  | 'WELCOME';
 
 /** W9: the template exists, but this channel can't be sent right now (e.g. its MSG91 template
  * isn't approved/configured yet) - the job is logged SKIPPED, not FAILED or retried. */
@@ -346,6 +352,155 @@ const templates: Record<TemplateKey, Partial<Record<RenderableChannel, ChannelRe
         )}" style="display:inline-block;background:#0142aa;color:#ffffff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600">Shop now in the app</a></p><p><a href="${escapeHtml(
           `${config.storefrontUrl}${typeof data.webLink === 'string' ? data.webLink : '/cart'}`,
         )}">View it on the website</a></p>`,
+      };
+    },
+  },
+
+  // v1.20 the GST invoice PDF on WhatsApp. MSG91 template MSG91_WHATSAPP_INVOICE_TEMPLATE (e.g.
+  // "youmart_order_invoice", UTILITY) with a DOCUMENT header (the PDF): "Hi {{1}}, here is the
+  // invoice for your YouMart order {{2}} (Rs {{3}}). You can also download it anytime from My
+  // Orders in the YouMart app." - {{1}}=customerName, {{2}}=orderNumber, {{3}}=amount.
+  // Sent by invoice-service when the invoice is generated. Unset = WhatsApp leg SKIPPED.
+  INVOICE_READY: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappInvoiceTemplate) {
+        throw new TemplateUnavailableError(
+          'no invoice WhatsApp template configured (MSG91_WHATSAPP_INVOICE_TEMPLATE)',
+        );
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappInvoiceTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          headerDocumentUrl: String(data.documentUrl),
+          headerDocumentFilename: typeof data.fileName === 'string' ? data.fileName : 'Invoice.pdf',
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+            String(data.amount),
+          ],
+        },
+      };
+    },
+  },
+
+  // v1.20 "youmart_order_cancelled" (UTILITY, "View order" URL button https://youmart.in/{{1}}):
+  // "Hi {{1}}, your YouMart order {{2}} has been cancelled. {{3}} Thank you for shopping with
+  // YouMart." - {{3}} = the payment line (COD: nothing to pay / paid: refund on its way).
+  ORDER_CANCELLED: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappOrderCancelledTemplate) {
+        throw new TemplateUnavailableError('no order-cancelled WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappOrderCancelledTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+            singleLine(data.paymentLine, 120),
+          ],
+          urlButtonSuffix: `account/orders/${encodeURIComponent(String(data.orderNumber))}`,
+        },
+      };
+    },
+  },
+
+  // v1.20 "youmart_return_update" (UTILITY, "View return" URL button): "Hi {{1}}, here is an
+  // update on your return for order {{2}}: {{3}}. Tap below to see the details."
+  RETURN_UPDATE: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappReturnUpdateTemplate) {
+        throw new TemplateUnavailableError('no return-update WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappReturnUpdateTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+            singleLine(data.status, 120).replace(/[.\s]+$/, ''),
+          ],
+          urlButtonSuffix: 'account/returns',
+        },
+      };
+    },
+  },
+
+  // v1.20 "youmart_review_request" (MARKETING, IMAGE header = the product, "Rate now" URL button
+  // to its reviews): "Hi {{1}}, how are you liking your {{2}}? Share a quick rating and help
+  // other shoppers choose better." Sent a few days after delivery; notification.service fills in
+  // the product (title / photo / slug) and the name before rendering.
+  REVIEW_REQUEST: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappReviewRequestTemplate) {
+        throw new TemplateUnavailableError('no review-request WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappReviewRequestTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'MARKETING',
+        components: {
+          ...(typeof data.photoUrl === 'string' && data.photoUrl ? { headerImageUrl: data.photoUrl } : {}),
+          bodyParams: [singleLine(data.customerName ?? 'there', 40) || 'there', singleLine(data.title, 60)],
+          urlButtonSuffix: `product/${String(data.slug)}#reviews`,
+        },
+      };
+    },
+  },
+
+  // v1.20 "youmart_cart_reminder_2" (MARKETING, IMAGE header, "Complete order" URL button): the
+  // second "still in your cart" a day later - "Hi {{1}}, your cart is about to expire! {{2}} is
+  // still waiting for you at Rs {{3}}. Complete your order before it sells out."
+  CART_NUDGE_2: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappCartReminder2Template) {
+        throw new TemplateUnavailableError('no second cart-reminder WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappCartReminder2Template,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'MARKETING',
+        components: {
+          ...(typeof data.photoUrl === 'string' && data.photoUrl ? { headerImageUrl: data.photoUrl } : {}),
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.title, 60),
+            String(data.price),
+          ],
+          urlButtonSuffix: typeof data.urlPath === 'string' ? data.urlPath : 'cart',
+        },
+      };
+    },
+  },
+
+  // v1.20 "youmart_welcome" (MARKETING, IMAGE header = WELCOME_IMAGE_URL, static "Start shopping"
+  // button): "Welcome to YouMart, {{1}}! Shop thousands of products with fast delivery, easy
+  // returns and secure payments." Sent once, a little after sign-up.
+  WELCOME: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappWelcomeTemplate) {
+        throw new TemplateUnavailableError('no welcome WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappWelcomeTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'MARKETING',
+        components: {
+          ...(config.welcomeImageUrl ? { headerImageUrl: config.welcomeImageUrl } : {}),
+          bodyParams: [singleLine(data.customerName ?? 'friend', 40) || 'friend'],
+        },
       };
     },
   },

@@ -456,6 +456,8 @@ export interface SkuDetail {
    * when either is null. */
   hsnCode: string | null;
   gstRatePercent: string | null;
+  /** v1.20 the product's main photo (the invoice's item thumbnails); null when it has none. */
+  imageUrl: string | null;
 }
 
 /** A variant's title: its own `_title` (imported per variant), else the product title with its
@@ -490,7 +492,12 @@ export async function getSkuById(skuId: string): Promise<SkuDetail> {
   const sku = await prisma.sku.findFirst({
     where: { id: skuId, deletedAt: null },
     include: {
-      product: { include: { _count: { select: { skus: { where: { deletedAt: null } } } } } },
+      product: {
+        include: {
+          _count: { select: { skus: { where: { deletedAt: null } } } },
+          images: { where: { deletedAt: null }, orderBy: { position: 'asc' }, take: 1, select: { url: true } },
+        },
+      },
     },
   });
 
@@ -514,6 +521,7 @@ export async function getSkuById(skuId: string): Promise<SkuDetail> {
     active: sku.product.status === 'ACTIVE' && sku.product.deletedAt === null,
     hsnCode: sku.product.hsnCode,
     gstRatePercent: sku.product.gstRatePercent ? sku.product.gstRatePercent.toFixed(2) : null,
+    imageUrl: sku.product.images[0]?.url ?? null,
   };
 }
 

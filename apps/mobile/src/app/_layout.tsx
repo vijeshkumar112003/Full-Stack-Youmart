@@ -24,6 +24,7 @@ import { FreeDeliveryNudge } from '@/components/FreeDeliveryNudge';
 import { CartNoticeToast } from '@/components/CartNoticeToast';
 import { UsernamePrompt } from '@/components/UsernamePrompt';
 import { colors } from '@/theme';
+import { usePushNotifications } from '@/lib/push';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -63,6 +64,12 @@ const brandHeader = ({
   />
 );
 
+/** v1.20 push notifications: registers the phone after sign-in, opens tapped notifications. */
+function PushNotifications() {
+  usePushNotifications();
+  return null;
+}
+
 export default function RootLayout() {
   const [loaded] = useFonts({
     Outfit_400Regular,
@@ -88,6 +95,7 @@ export default function RootLayout() {
               <CartProvider>
                 <WishlistProvider>
                   <StatusBar style="dark" />
+                  <PushNotifications />
                   {/* The bottom tab bar on every screen, not only the tabs. */}
                   <WithGlobalTabBar>
                     <Stack

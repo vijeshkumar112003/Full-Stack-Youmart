@@ -91,11 +91,15 @@ export function isDue(row: Row, now: Date): boolean {
   );
 }
 
-async function sendOne(row: {
-  userId: string;
-  source: string;
-  skuIds: string[];
-}): Promise<boolean> {
+async function sendOne(
+  row: {
+    userId: string;
+    source: string;
+    skuIds: string[];
+  },
+  /** v1.20 the second reminder: WhatsApp only (youmart_cart_reminder_2), no Alert / email. */
+  second = false,
+): Promise<boolean> {
   const { userId } = row;
   const buyNow = row.source === 'BUY_NOW';
   const pick = buyNow ? await buyNowPick(row.skuIds) : await cartPick(userId);
@@ -120,6 +124,11 @@ async function sendOne(row: {
     // The WhatsApp "Shop now" button: https://youmart.in/{{1}}
     urlPath: buyNow ? productPath.slice(1) : 'cart',
   };
+  if (second) {
+    if (!contact?.phone) return false;
+    await enqueueNotification({ channel: 'WHATSAPP', to: contact.phone, userId, templateKey: 'CART_NUDGE_2', data });
+    return true;
+  }
   await addInboxMessage(userId, 'CART_NUDGE', data);
   if (contact?.phone) {
     await enqueueNotification({
@@ -177,6 +186,40 @@ export async function sendDueNudges(now = new Date()): Promise<number> {
   return sent;
 }
 
+/** v1.20 the second reminder: about a day after leaving checkout. */
+const SECOND_AFTER_MS = 24 * 3_600_000;
+
+/**
+ * Second reminders that are due: the first one went out for this checkout, still no order, the
+ * checkout is 24-48 hours old and the second hasn't been sent for it yet.
+ */
+export async function sendDueSecondNudges(now = new Date()): Promise<number> {
+  const rows = await prisma.checkoutNudge.findMany({
+    where: {
+      startedAt: { lte: new Date(now.getTime() - SECOND_AFTER_MS), gte: new Date(now.getTime() - GIVE_UP_MS) },
+      lastSentAt: { not: null },
+    },
+    take: 200,
+  });
+  let sent = 0;
+  for (const row of rows) {
+    if (!row.lastSentAt || row.lastSentAt < row.startedAt) continue; // first not sent for this checkout
+    if (row.orderedAt && row.orderedAt >= row.startedAt) continue;
+    if (row.secondSentAt && row.secondSentAt >= row.startedAt) continue;
+    const claim = await prisma.checkoutNudge.updateMany({
+      where: { userId: row.userId, startedAt: row.startedAt, secondSentAt: row.secondSentAt },
+      data: { secondSentAt: now },
+    });
+    if (claim.count === 0) continue;
+    try {
+      if (await sendOne(row, true)) sent += 1;
+    } catch (err) {
+      logger.warn({ err, userId: row.userId }, 'second cart nudge: could not send');
+    }
+  }
+  return sent;
+}
+
 let timer: NodeJS.Timeout | undefined;
 let running = false;
 
@@ -186,8 +229,10 @@ export function startCartNudgeScheduler(): void {
     if (running) return;
     running = true;
     sendDueNudges()
-      .then((n) => {
+      .then(async (n) => {
         if (n > 0) logger.info({ sent: n }, 'cart nudges sent');
+        const second = await sendDueSecondNudges();
+        if (second > 0) logger.info({ sent: second }, 'second cart nudges sent');
       })
       .catch((err: unknown) => logger.error({ err }, 'cart nudge tick failed'))
       .finally(() => {

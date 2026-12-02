@@ -6,9 +6,9 @@ import { config } from '../config';
 import { renderTemplate, TemplateUnavailableError } from '../templates/template.registry';
 import { resolveProvider } from '../providers/registry';
 import { redactJobDataForLog } from './log-redaction.util';
-import { authClient } from '../serviceClients';
+import { authClient, catalogClient } from '../serviceClients';
 import { addInboxMessage } from '../inbox/inbox.service';
-import { orderPlaced } from '../nudges/cart-nudge.service';
+import { jpegPhoto, orderPlaced } from '../nudges/cart-nudge.service';
 
 /** W9: which customer setting governs each template. Unlisted templates (login OTP, support
  * inbox) are always sent - they are security / internal messages, not preferences. */
@@ -25,7 +25,35 @@ const SETTING_FOR_TEMPLATE: Record<string, 'orderUpdates' | 'offers'> = {
   BUY_REMINDER: 'orderUpdates',
   // v1.18 "still in your cart" - about the customer's own cart, so it follows the same choice.
   CART_NUDGE: 'orderUpdates',
+  // v1.20
+  CART_NUDGE_2: 'orderUpdates',
+  ORDER_CANCELLED: 'orderUpdates',
+  RETURN_UPDATE: 'orderUpdates',
+  INVOICE_READY: 'orderUpdates',
+  REVIEW_REQUEST: 'orderUpdates',
 };
+
+/**
+ * v1.20 jobs that only carry ids get their display data here, when they are sent: a "rate your
+ * product" message (sent days after delivery) looks up the product's title / photo / page, and a
+ * welcome message the customer's name (they may have added it after signing up).
+ */
+async function fillIn(payload: NotificationJob): Promise<Record<string, unknown> | null> {
+  const data = { ...payload.data };
+  if (payload.templateKey === 'REVIEW_REQUEST' && typeof data.skuId === 'string') {
+    const sku = await catalogClient.getSku(data.skuId).catch(() => null);
+    if (!sku || !sku.active) return null; // gone from the shop - nothing to rate
+    data.title = sku.title;
+    data.slug = sku.productSlug;
+    data.photoUrl = sku.imageUrl ? jpegPhoto(sku.imageUrl) : null;
+  }
+  if ((payload.templateKey === 'REVIEW_REQUEST' || payload.templateKey === 'WELCOME') && payload.userId) {
+    const contact = await authClient.getUserContact(payload.userId).catch(() => null);
+    const first = contact?.name?.trim().split(/\s+/)[0];
+    if (first) data.customerName = first;
+  }
+  return data;
+}
 
 /**
  * True when the customer turned this channel off for this kind of message. Fails OPEN: if the
@@ -151,9 +179,14 @@ export async function processNotificationJob(
     return;
   }
 
+  const data = await fillIn(payload);
+  if (!data) {
+    await prisma.notificationLog.update({ where: { id: logRow.id }, data: { status: 'SKIPPED' } });
+    return;
+  }
   let rendered;
   try {
-    rendered = renderTemplate(payload.templateKey, payload.channel, payload.data);
+    rendered = renderTemplate(payload.templateKey, payload.channel, data);
   } catch (err) {
     if (err instanceof TemplateUnavailableError) {
       await prisma.notificationLog.update({

@@ -1,4 +1,5 @@
 import { AppError } from '@youmart/errors';
+import { sendPushToUser } from '../push/push.service';
 import { z } from 'zod';
 import { prisma } from '../db';
 import { renderInbox, type InboxKind } from './inbox.templates';
@@ -78,6 +79,7 @@ export async function addInboxMessage(
   const content = renderInbox(templateKey, data);
   if (!content) return false;
   const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
+  const link = safePath(data.link) ?? (text(data.orderNumber) ? `/orders/${text(data.orderNumber)}` : null);
   await prisma.inboxMessage.create({
     data: {
       userId,
@@ -92,6 +94,14 @@ export async function addInboxMessage(
       link: safePath(data.link),
       webLink: safePath(data.webLink),
     },
+  });
+  // v1.20 the same message as a push notification on the customer's phones (best-effort).
+  await sendPushToUser(userId, {
+    title: content.title,
+    body: content.body,
+    link,
+    imageUrl: text(data.imageUrl),
+    channel: content.kind === 'OFFER' ? 'offers' : 'orders',
   });
   return true;
 }
