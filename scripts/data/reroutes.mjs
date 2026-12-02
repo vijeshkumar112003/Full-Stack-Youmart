@@ -767,6 +767,44 @@ const REROUTES = {
   'applique patches': [[/./, 'Applique Patch']],
   'womens clothing': [[/./, "Women's Clothing"]],
   gloves: [[/./, 'Clothing › Gloves']],
+  // --- 2026-12-02 religion delivery: Attars are in Religion › Islamic Items and in Cosmetics ›
+  // Fragrances: filed under Religion, shown on the Fragrances page too ---
+  Attars: [[/./, 'Religion › Islamic Items › Attars', ['Cosmetics › Fragrances › Attars']]],
+  // kitchen deliveries: names the Kitchenware menu (or Cleaning) lists twice - filed once, shown on both.
+  'Knife Sets': [[/./, 'Kitchenware › Knives › Knife Sets', ['Kitchenware › Crockery › Knife Sets']]],
+  Casseroles: [[/./, 'Kitchenware › Crockery › Casseroles', ['Kitchenware › Cookware › Casseroles']]],
+  'Plastic Bins': [
+    [/./, 'Kitchenware › Plastic Household › Plastic Bins', ['Kitchenware › Storage Containers › Plastic Bins']],
+  ],
+  'Kitchen Organizers': [
+    [/./, 'Kitchenware › Kitchen Organizers › Kitchen Organizers', ['Kitchenware › Plastic Household › Kitchen Organizers']],
+  ],
+  'Garbage Bags': [
+    [/./, 'Cleaning Products › Garbage Bags › Garbage Bags', ['Kitchenware › Disposable Items › Garbage Bags']],
+  ],
+  'Spice Containers': [
+    [/./, 'Kitchenware › Storage Containers › Spice Containers', ['Kitchenware › Plastic Household › Spice Containers']],
+  ],
+  // footwear delivery: Loafers are under both Men's and Women's Footwear.
+  Loafers: [
+    [/^[^|]*(women|ladies|\bgirls?\b)/, "Footwear › Women's Footwear › Loafers"],
+    [/./, "Footwear › Men's Footwear › Loafers"],
+  ],
+  // hardware delivery: the Hardwares menu lists these under two sub-menus - filed once, shown on both.
+  Hinges: [[/./, 'Hardwares › Door & Cabinet Handles › Hinges', ['Hardwares › Furniture Fittings › Hinges']]],
+  Brackets: [[/./, 'Hardwares › Building Hardware › Brackets', ['Hardwares › Door & Cabinet Handles › Brackets']]],
+  ...Object.fromEntries(
+    ['Anchors', 'Nails', 'Screws'].map((n) => [
+      n,
+      [[/./, `Hardwares › Fasteners › ${n}`, [`Hardwares › Building Hardware › ${n}`]]],
+    ]),
+  ),
+  Fasteners: [[/./, 'Hardwares › Fasteners › Fasteners', ['Hardwares › Building Hardware › Fasteners']]],
+  // electronics delivery: its "Keyboards" are computer keyboards (the menu also has musical ones).
+  Keyboards: [
+    [/gaming keyboards/, 'Electronics › Gaming Accessories › Gaming Keyboards'],
+    [/./, 'Electronics › Computer Accessories › Keyboards'],
+  ],
   // Satin trim ribbons: Clothing Accessories, and the party Backdrop Decorations page too.
   ribbons: [[/./, 'Clothing › Ribbons', ['Party Decorations › Ribbons']]],
   // The app menu has Embroidery Kits under Clothing Accessories and under Arts and Crafts' Craft
