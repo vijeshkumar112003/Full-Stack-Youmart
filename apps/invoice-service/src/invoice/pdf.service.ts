@@ -89,7 +89,19 @@ async function loadThumbnail(url: string | null | undefined): Promise<Buffer | n
 
 function drawLineTableHeader(doc: PDFKit.PDFDocument, y: number): number {
   doc.font('Helvetica-Bold').fontSize(8);
-  const columns = ['#', '', 'Item', 'HSN', 'Qty', 'Taxable', 'Rate%', 'CGST', 'SGST', 'IGST', 'Total'];
+  const columns = [
+    '#',
+    '',
+    'Item',
+    'HSN',
+    'Qty',
+    'Taxable',
+    'Rate%',
+    'CGST',
+    'SGST',
+    'IGST',
+    'Total',
+  ];
   let x = 40;
   columns.forEach((col, i) => {
     doc.text(col, x, y, { width: WIDTHS[i], align: i <= LEFT_COLUMNS ? 'left' : 'right' });
@@ -122,7 +134,10 @@ function drawLineRow(
   ];
   // A long product name wraps onto several lines: the row grows to fit it (and starts a new page
   // when it would run off this one) so the next row never prints over it.
-  const rowHeight = Math.max(thumb ? THUMB + 6 : 16, doc.heightOfString(line.titleSnapshot, { width: widths[2] }) + 6);
+  const rowHeight = Math.max(
+    thumb ? THUMB + 6 : 16,
+    doc.heightOfString(line.titleSnapshot, { width: widths[2] }) + 6,
+  );
   if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
     doc.addPage();
     y = doc.page.margins.top;
@@ -131,7 +146,8 @@ function drawLineRow(
   let x = 40;
   values.forEach((val, i) => {
     if (i === 1) {
-      if (thumb) doc.image(thumb, x, y - 2, { fit: [THUMB, THUMB], align: 'center', valign: 'center' });
+      if (thumb)
+        doc.image(thumb, x, y - 2, { fit: [THUMB, THUMB], align: 'center', valign: 'center' });
     } else {
       doc.text(val, x, y, { width: widths[i], align: i <= LEFT_COLUMNS ? 'left' : 'right' });
     }

@@ -274,22 +274,21 @@ export async function generateInvoice(orderId: string): Promise<InvoiceView> {
     buyerName,
     buyerAddress,
     buyerState: billTo.state,
-    shipTo:
-      order.billingAddress
-        ? {
-            name: order.shippingAddress.fullName,
-            address: [
-              order.shippingAddress.line1,
-              order.shippingAddress.line2,
-              order.shippingAddress.landmark,
-              order.shippingAddress.city,
-              order.shippingAddress.pincode,
-            ]
-              .filter(Boolean)
-              .join(', '),
-            state: order.shippingAddress.state,
-          }
-        : null,
+    shipTo: order.billingAddress
+      ? {
+          name: order.shippingAddress.fullName,
+          address: [
+            order.shippingAddress.line1,
+            order.shippingAddress.line2,
+            order.shippingAddress.landmark,
+            order.shippingAddress.city,
+            order.shippingAddress.pincode,
+          ]
+            .filter(Boolean)
+            .join(', '),
+          state: order.shippingAddress.state,
+        }
+      : null,
     buyerGstin: null, // B2C storefront - no buyer GSTIN capture exists yet
     lines: lineInputs.map((line) => ({ ...line, imageUrl: imageBySku.get(line.skuId) ?? null })),
     subtotalTaxable,
@@ -356,13 +355,18 @@ export async function generateInvoice(orderId: string): Promise<InvoiceView> {
   // v1.20 send the invoice PDF to the customer's WhatsApp (the delivery phone), like the big
   // stores do. Fire-and-forget: the invoice already exists and stays downloadable in the app.
   if (config.invoicePublicApiUrl && order.shippingAddress.phone) {
-    const { token } = makeDownloadToken(orderId, order.userId, config.invoiceWhatsappLinkTtlDays * 86400);
+    const { token } = makeDownloadToken(
+      orderId,
+      order.userId,
+      config.invoiceWhatsappLinkTtlDays * 86400,
+    );
     await enqueueNotification({
       channel: 'WHATSAPP',
       to: order.shippingAddress.phone,
       templateKey: 'INVOICE_READY',
       data: {
-        customerName: order.shippingAddress.fullName.split(' ')[0] ?? order.shippingAddress.fullName,
+        customerName:
+          order.shippingAddress.fullName.split(' ')[0] ?? order.shippingAddress.fullName,
         orderNumber: order.orderNumber,
         amount: grandTotal,
         documentUrl: `${config.invoicePublicApiUrl}/invoices/download/${token}`,

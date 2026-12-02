@@ -47,7 +47,10 @@ async function fillIn(payload: NotificationJob): Promise<Record<string, unknown>
     data.slug = sku.productSlug;
     data.photoUrl = sku.imageUrl ? jpegPhoto(sku.imageUrl) : null;
   }
-  if ((payload.templateKey === 'REVIEW_REQUEST' || payload.templateKey === 'WELCOME') && payload.userId) {
+  if (
+    (payload.templateKey === 'REVIEW_REQUEST' || payload.templateKey === 'WELCOME') &&
+    payload.userId
+  ) {
     const contact = await authClient.getUserContact(payload.userId).catch(() => null);
     const first = contact?.name?.trim().split(/\s+/)[0];
     if (first) data.customerName = first;

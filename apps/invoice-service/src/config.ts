@@ -112,7 +112,9 @@ export const config: Readonly<InvoiceServiceConfig> = Object.freeze({
   // requires an absolute path, and every other consumer benefits from a
   // single, unambiguous storage location regardless of process cwd.
   invoiceStorageDir: path.resolve(__dirname, '../../..', parsed.INVOICE_STORAGE_DIR),
-  invoicePublicApiUrl: parsed.INVOICE_PUBLIC_API_URL ? parsed.INVOICE_PUBLIC_API_URL.replace(/\/$/, '') : null,
+  invoicePublicApiUrl: parsed.INVOICE_PUBLIC_API_URL
+    ? parsed.INVOICE_PUBLIC_API_URL.replace(/\/$/, '')
+    : null,
   invoiceWhatsappLinkTtlDays: parsed.INVOICE_WHATSAPP_LINK_TTL_DAYS,
   serviceJwtSecret: parsed.SERVICE_JWT_SECRET,
   serviceTokenTtlSeconds: parsed.SERVICE_TOKEN_TTL_SECONDS,

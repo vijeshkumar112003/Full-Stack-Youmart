@@ -495,7 +495,12 @@ export async function getSkuById(skuId: string): Promise<SkuDetail> {
       product: {
         include: {
           _count: { select: { skus: { where: { deletedAt: null } } } },
-          images: { where: { deletedAt: null }, orderBy: { position: 'asc' }, take: 1, select: { url: true } },
+          images: {
+            where: { deletedAt: null },
+            orderBy: { position: 'asc' },
+            take: 1,
+            select: { url: true },
+          },
         },
       },
     },

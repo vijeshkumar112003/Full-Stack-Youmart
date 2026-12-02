@@ -85,11 +85,14 @@ export async function sendPushToUser(userId: string, content: PushContent): Prom
     }
     const { data } = (await res.json()) as { data?: ExpoTicket[] };
     const gone = (data ?? [])
-      .map((ticket, i) => (ticket.details?.error === 'DeviceNotRegistered' ? devices[i]?.token : null))
+      .map((ticket, i) =>
+        ticket.details?.error === 'DeviceNotRegistered' ? devices[i]?.token : null,
+      )
       .filter((t): t is string => Boolean(t));
     if (gone.length) await prisma.pushDevice.deleteMany({ where: { token: { in: gone } } });
     const failed = (data ?? []).filter((t) => t.status === 'error').length;
-    if (failed) logger.warn({ userId, failed, removed: gone.length }, 'push: some phones did not accept it');
+    if (failed)
+      logger.warn({ userId, failed, removed: gone.length }, 'push: some phones did not accept it');
   } catch (err) {
     logger.warn({ err, userId }, 'push: could not reach Expo');
   }

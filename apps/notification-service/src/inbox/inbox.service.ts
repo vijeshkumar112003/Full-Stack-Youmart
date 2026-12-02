@@ -79,7 +79,8 @@ export async function addInboxMessage(
   const content = renderInbox(templateKey, data);
   if (!content) return false;
   const text = (v: unknown) => (typeof v === 'string' && v ? v : null);
-  const link = safePath(data.link) ?? (text(data.orderNumber) ? `/orders/${text(data.orderNumber)}` : null);
+  const link =
+    safePath(data.link) ?? (text(data.orderNumber) ? `/orders/${text(data.orderNumber)}` : null);
   await prisma.inboxMessage.create({
     data: {
       userId,

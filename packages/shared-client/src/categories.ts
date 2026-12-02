@@ -147,7 +147,11 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
     "bottomwear=Bottomwear;accessories=Accessories;clothing-accessories=Clothing Accessories;winter-wear=Winter Wear;topwear=Topwear;ethnic-wear=Ethnic Wear;sports-and-gym-wear=Sports & Gym Wear;sarees-and-saree-essentials=Sarees and Saree Essentials;lingerie-sleep-and-swimwear=Lingerie, Sleep & Swimwear;kids-clothing=Kids' Clothing;formal-wear=Formal Wear;dresses-and-western-wear=Dresses & Western Wear;fabrics=Fabrics",
   ],
   ['grocery', 'Grocery & Gourmet Foods', 'sweeteners=Sweeteners'],
-  ['footwear', 'Footwear', 'kids-footwear=Kids Footwear;men=Men;women=Women;shoe-care=Shoe Care;men-s-footwear=Men\'s Footwear;women-s-footwear=Women\'s Footwear;sports-footwear=Sports Footwear'],
+  [
+    'footwear',
+    'Footwear',
+    "kids-footwear=Kids Footwear;men=Men;women=Women;shoe-care=Shoe Care;men-s-footwear=Men's Footwear;women-s-footwear=Women's Footwear;sports-footwear=Sports Footwear",
+  ],
   [
     'gifts',
     'Gifts & Frames',
@@ -284,7 +288,8 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     'fish-food=Fish Food;aquarium-accessories=Aquarium Accessories;aquarium-pumps-filters=Aquarium Pumps & Filters;aquarium-water-testing-treatment=Aquarium Water Testing & Treatment;aquarium-decor=Aquarium Decor',
   'pet-products/cat':
     'cat-food=Cat Food;cat-health-supplies=Cat Health Supplies;cat-shampoo=Cat Shampoo',
-  'stationary/pen': 'hero-pen=Hero Pen;fountain-pens=Fountain Pens;gel-pens=Gel Pens;ball-pens=Ball Pens;roller-pens=Roller Pens',
+  'stationary/pen':
+    'hero-pen=Hero Pen;fountain-pens=Fountain Pens;gel-pens=Gel Pens;ball-pens=Ball Pens;roller-pens=Roller Pens',
   'lawn-and-gardening/pots-and-planters':
     'hanging-planters=Hanging Planters;ceramic-pots=Ceramic Pots;plastic-pots=Plastic Pots;self-watering-planters=Self-Watering Planters',
   'home-furnishing/mosquito-nets':
@@ -325,67 +330,91 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     'wiper-blades=Wiper Blades;horn=Horn;mud-flaps=Mud Flaps;number-plate-frames=Number Plate Frames;dash-cameras=Dash Cameras;door-guards=Door Guards;parking-sensors=Parking Sensors;reverse-cameras=Reverse Cameras;car-covers=Car Covers;led-lights=LED Lights',
   'cleaning-products/air-fresheners':
     'electric-diffusers=Electric Diffusers;room-sprays=Room Sprays;gel-fresheners=Gel Fresheners;car-fresheners=Car Fresheners',
-  'arts-and-crafts/art-supplies': 'paint-brushes=Paint Brushes;canvas=Canvas;paint-sets=Paint Sets;palettes=Palettes;drawing-boards=Drawing Boards',
-  'cosmetics/makeup': 'makeup-brushes=Makeup Brushes;nail-care=Nail Care;eyeshadow=Eyeshadow;lip-liner=Lip Liner;makeup-sponges=Makeup Sponges',
-  'pet-products/pet-grooming': 'pet-brushes=Pet Brushes;grooming-kits-pet-grooming=Grooming Kits;nail-clippers=Nail Clippers;pet-dental-care=Pet Dental Care;pet-shampoo=Pet Shampoo',
+  'arts-and-crafts/art-supplies':
+    'paint-brushes=Paint Brushes;canvas=Canvas;paint-sets=Paint Sets;palettes=Palettes;drawing-boards=Drawing Boards',
+  'cosmetics/makeup':
+    'makeup-brushes=Makeup Brushes;nail-care=Nail Care;eyeshadow=Eyeshadow;lip-liner=Lip Liner;makeup-sponges=Makeup Sponges',
+  'pet-products/pet-grooming':
+    'pet-brushes=Pet Brushes;grooming-kits-pet-grooming=Grooming Kits;nail-clippers=Nail Clippers;pet-dental-care=Pet Dental Care;pet-shampoo=Pet Shampoo',
   'auto-accessories/jump-starters':
     'battery-boosters=Battery Boosters;jump-starter-cables=Jump Starter Cables;portable-jump-starters=Portable Jump Starters',
   'auto-accessories/car-care':
     'car-polish=Car Polish;car-shampoo=Car Shampoo;tyre-polish=Tyre Polish;microfiber-cloths=Microfiber Cloths;car-wax=Car Wax;car-cleaning=Car Cleaning',
   'auto-accessories/bike-accessories':
     'bike-covers=Bike Covers;bike-mirrors=Bike Mirrors;usb-chargers=USB Chargers;mobile-holders=Mobile Holders;bike-riding-gear=Bike Riding Gear;saddle-bags=Saddle Bags;helmet-accessories=Helmet Accessories',
-  'home-furnishing/cushions-and-pillows': 'cushions=Cushions;sleeping-pillows=Sleeping Pillows;memory-foam-pillows=Memory Foam Pillows;pillow-protectors=Pillow Protectors',
+  'home-furnishing/cushions-and-pillows':
+    'cushions=Cushions;sleeping-pillows=Sleeping Pillows;memory-foam-pillows=Memory Foam Pillows;pillow-protectors=Pillow Protectors',
   'electrical-and-lights/switches':
     'modular-switches=Modular Switches;smart-switches=Smart Switches;switch-plates=Switch Plates;dimmer-switches=Dimmer Switches',
   'auto-accessories/car-interior-accessories':
     'seat-cushions=Seat Cushions;steering-covers=Steering Covers;car-sun-shades=Car Sun Shades;car-chargers=Car Chargers;floor-mats=Floor Mats;gear-knobs=Gear Knobs;car-organizers=Car Organizers;seat-covers=Seat Covers',
-  'electronics/smart-devices': 'smart-sensors=Smart Sensors;smart-bulbs-smart-devices=Smart Bulbs;smart-speakers=Smart Speakers;smart-plugs=Smart Plugs',
+  'electronics/smart-devices':
+    'smart-sensors=Smart Sensors;smart-bulbs-smart-devices=Smart Bulbs;smart-speakers=Smart Speakers;smart-plugs=Smart Plugs',
   'clothing/accessories':
     'caps=Caps;stockings=Stockings;garters=Garters;suspenders=Suspenders;stoles=Stoles;bandanas=Bandanas;handkerchiefs=Handkerchiefs;hats=Hats;collar-stays=Collar Stays;wristbands=Wristbands;applique-patch=Applique Patch;mittens=Mittens;ties-and-cufflinks=Ties and Cufflinks;turbans=Turbans;socks=Socks',
-  'footwear/shoe-care': 'shoe-accessories=Shoe Accessories;shoe-polish=Shoe Polish;shoe-cleaning-kits=Shoe Cleaning Kits;shoe-laces=Shoe Laces;insoles=Insoles;shoe-trees=Shoe Trees',
-  'electrical-and-lights/decorative-lights': 'string-lights=String Lights;night-lamps=Night Lamps;table-lamps=Table Lamps;smart-lights=Smart Lights;fairy-lights=Fairy Lights',
-  'electrical-and-lights/led-bulbs': 'led-tubelights=LED Tubelights;smart-bulbs=Smart Bulbs;led-panels=LED Panels;tube-lights=Tube Lights',
+  'footwear/shoe-care':
+    'shoe-accessories=Shoe Accessories;shoe-polish=Shoe Polish;shoe-cleaning-kits=Shoe Cleaning Kits;shoe-laces=Shoe Laces;insoles=Insoles;shoe-trees=Shoe Trees',
+  'electrical-and-lights/decorative-lights':
+    'string-lights=String Lights;night-lamps=Night Lamps;table-lamps=Table Lamps;smart-lights=Smart Lights;fairy-lights=Fairy Lights',
+  'electrical-and-lights/led-bulbs':
+    'led-tubelights=LED Tubelights;smart-bulbs=Smart Bulbs;led-panels=LED Panels;tube-lights=Tube Lights',
   'electrical-and-lights/emergency-lights':
     'outdoor-lights=Outdoor Lights;street-lights=Street Lights;flood-lights=Flood Lights;rechargeable-emergency-lights=Rechargeable Emergency Lights;lanterns=Lanterns',
   'electrical-and-lights/ceiling-lights':
     'pendant-lights=Pendant Lights;led-ceiling-lights=LED Ceiling Lights;panel-lights=Panel Lights;chandeliers=Chandeliers',
   'auto-accessories/car-accessories': 'sun-shades=Sun Shades',
-  'gifts/personalized-gifts': 'keychains=Keychains;diaries-personalized-gifts=Diaries;mugs=Mugs;pens=Pens;photo-gifts=Photo Gifts',
-  'home-furnishing/towel': 'face-towels=Face Towels;bath-towels=Bath Towels;hand-towels=Hand Towels;kitchen-towels=Kitchen Towels;bath-sheets=Bath Sheets',
+  'gifts/personalized-gifts':
+    'keychains=Keychains;diaries-personalized-gifts=Diaries;mugs=Mugs;pens=Pens;photo-gifts=Photo Gifts',
+  'home-furnishing/towel':
+    'face-towels=Face Towels;bath-towels=Bath Towels;hand-towels=Hand Towels;kitchen-towels=Kitchen Towels;bath-sheets=Bath Sheets',
   'electrical-and-lights/extension-boards':
     'adapters=Adapters;power-strips=Power Strips;surge-protectors=Surge Protectors',
-  'electronics/mobile-accessories': 'cables=Cables;car-mounts=Car Mounts;mobile-cases=Mobile Cases;screen-protectors=Screen Protectors',
+  'electronics/mobile-accessories':
+    'cables=Cables;car-mounts=Car Mounts;mobile-cases=Mobile Cases;screen-protectors=Screen Protectors',
   'tools/hand-tools':
     'wrenches=Wrenches;screwdriver-sets=Screwdriver Sets;hammers=Hammers;allen-keys=Allen Keys;spanners=Spanners;pliers=Pliers;screwdrivers=Screwdrivers',
   'auto-accessories/tool-kits':
     'car-tool-kits=Car Tool Kits;bike-tool-kits=Bike Tool Kits;emergency-tool-kits=Emergency Tool Kits;tool-boxes-tool-kits=Tool Boxes',
   'home-furnishing/table-linen': 'table-cloths=Table Cloths;table-runners=Table Runners',
-  'electronics/cameras': 'camera-accessories=Camera Accessories;cctv=CCTV;action-cameras=Action Cameras;digital-cameras=Digital Cameras;dslr-cameras=DSLR Cameras',
-  'electrical-and-lights/fans': 'table-fans=Table Fans;ceiling-fans=Ceiling Fans;exhaust-fans=Exhaust Fans;wall-fans=Wall Fans',
+  'electronics/cameras':
+    'camera-accessories=Camera Accessories;cctv=CCTV;action-cameras=Action Cameras;digital-cameras=Digital Cameras;dslr-cameras=DSLR Cameras',
+  'electrical-and-lights/fans':
+    'table-fans=Table Fans;ceiling-fans=Ceiling Fans;exhaust-fans=Exhaust Fans;wall-fans=Wall Fans',
   'bath-fittings/toilet-accessories':
     'toilet-paper-holders=Toilet Paper Holders;toilet-seats=Toilet Seats;angle-valves=Angle Valves;toilet-brushes=Toilet Brushes;floor-drains=Floor Drains;waste-couplings=Waste Couplings',
-  'hardwares/door-and-cabinet-handles': 'hooks=Hooks;hinges=Hinges;pull-handles=Pull Handles;knobs=Knobs;door-handles=Door Handles;cabinet-handles=Cabinet Handles',
-  'tools/power-tools': 'drills=Drills;soldering-tools=Soldering Tools;glue-guns-power-tools=Glue Guns;heat-guns=Heat Guns;angle-grinders=Angle Grinders;saws=Saws;cutting-machines=Cutting Machines;impact-drills=Impact Drills;welding-machines=Welding Machines;sanders=Sanders',
+  'hardwares/door-and-cabinet-handles':
+    'hooks=Hooks;hinges=Hinges;pull-handles=Pull Handles;knobs=Knobs;door-handles=Door Handles;cabinet-handles=Cabinet Handles',
+  'tools/power-tools':
+    'drills=Drills;soldering-tools=Soldering Tools;glue-guns-power-tools=Glue Guns;heat-guns=Heat Guns;angle-grinders=Angle Grinders;saws=Saws;cutting-machines=Cutting Machines;impact-drills=Impact Drills;welding-machines=Welding Machines;sanders=Sanders',
   'clothing/clothing-accessories':
     'sewing-kits=Sewing Kits;patches=Patches;velcro=Velcro;waistband-elastic=Waistband Elastic;polyester-threads=Polyester Threads;cotton-threads=Cotton Threads;embroidery-threads=Embroidery Threads;laces=Laces;ribbons=Ribbons;presser-feet=Presser Feet;bias-tapes=Bias Tapes;embroidery-scissors=Embroidery Scissors;tailoring-scissors=Tailoring Scissors;machine-needles=Machine Needles;bobbins=Bobbins;bobbin-cases=Bobbin Cases;marking-tools=Marking Tools;tailor-chalk=Tailor Chalk;fabric-cutters=Fabric Cutters;hooks-and-eyes=Hooks & Eyes;fabric-glue=Fabric Glue;fusible-interlining=Fusible Interlining;non-woven-interfacing=Non-Woven Interfacing;hand-sewing-needles=Hand Sewing Needles;zippers=Zippers;elastic-bands=Elastic Bands;embroidery-kits=Embroidery Kits;embroidery-needles=Embroidery Needles;embroidery-hoops=Embroidery Hoops',
-  'auto-accessories/tyre-accessories': 'tyre-repair-kits=Tyre Repair Kits;pressure-gauges=Pressure Gauges;inflators=Inflators;puncture-repair=Puncture Repair;tyres=Tyres;tyre-valves=Tyre Valves',
-  'gifts/trophies-and-awards': 'plaques=Plaques;certificates=Certificates;trophies=Trophies;medals=Medals',
-  'electronics/storage-devices': 'memory-cards=Memory Cards;pen-drives=Pen Drives;ssds=SSDs;hard-drives=Hard Drives',
-  'hardwares/door-locks': 'door-stoppers=Door Stoppers;padlocks=Padlocks;latches=Latches;cylinder-locks=Cylinder Locks;mortise-locks=Mortise Locks;tower-bolts=Tower Bolts',
+  'auto-accessories/tyre-accessories':
+    'tyre-repair-kits=Tyre Repair Kits;pressure-gauges=Pressure Gauges;inflators=Inflators;puncture-repair=Puncture Repair;tyres=Tyres;tyre-valves=Tyre Valves',
+  'gifts/trophies-and-awards':
+    'plaques=Plaques;certificates=Certificates;trophies=Trophies;medals=Medals',
+  'electronics/storage-devices':
+    'memory-cards=Memory Cards;pen-drives=Pen Drives;ssds=SSDs;hard-drives=Hard Drives',
+  'hardwares/door-locks':
+    'door-stoppers=Door Stoppers;padlocks=Padlocks;latches=Latches;cylinder-locks=Cylinder Locks;mortise-locks=Mortise Locks;tower-bolts=Tower Bolts',
   'home-furnishing/rugs-and-mats':
     'bath-mats=Bath Mats;mats=Mats;area-rugs=Area Rugs;runner-rugs=Runner Rugs',
-  'furniture/chairs': 'stools=Stools;office-chairs=Office Chairs;folding-chairs=Folding Chairs;dining-chairs=Dining Chairs;benches=Benches;gaming-chairs=Gaming Chairs',
-  'furniture/outdoor-furniture': 'garden-chairs=Garden Chairs;garden-tables=Garden Tables;outdoor-sofas=Outdoor Sofas;swings=Swings',
+  'furniture/chairs':
+    'stools=Stools;office-chairs=Office Chairs;folding-chairs=Folding Chairs;dining-chairs=Dining Chairs;benches=Benches;gaming-chairs=Gaming Chairs',
+  'furniture/outdoor-furniture':
+    'garden-chairs=Garden Chairs;garden-tables=Garden Tables;outdoor-sofas=Outdoor Sofas;swings=Swings',
   'hardwares/safety-hardware': 'safety-helmets=Safety Helmets;safety-goggles=Safety Goggles',
-  'home-furnishing/sofa-and-chair-covers': 'chair-covers=Chair Covers;recliner-covers=Recliner Covers',
+  'home-furnishing/sofa-and-chair-covers':
+    'chair-covers=Chair Covers;recliner-covers=Recliner Covers',
   'clothing/winter-wear':
     'scarves=Scarves;sweatshirts=Sweatshirts;raincoats=Raincoats;jackets=Jackets;mufflers=Mufflers;windcheaters=Windcheaters;shawls=Shawls;ponchos=Ponchos;sweaters-and-cardigans=Sweaters and Cardigans;thermals=Thermals;gloves-winter-wear=Gloves',
-  'cosmetics/body-care': 'foot-care=Foot Care;body-wash=Body Wash;body-scrubs=Body Scrubs;hand-cream=Hand Cream;body-lotion=Body Lotion',
+  'cosmetics/body-care':
+    'foot-care=Foot Care;body-wash=Body Wash;body-scrubs=Body Scrubs;hand-cream=Hand Cream;body-lotion=Body Lotion',
   'baby-care/baby-grooming':
     'baby-oral-care=Baby Oral Care;baby-hair-brushes=Baby Hair Brushes;grooming-kits=Grooming Kits;baby-nail-clippers=Baby Nail Clippers;baby-combs=Baby Combs',
   'bath-fittings/bathroom-accessories':
     'toothbrush-holders=Toothbrush Holders;bathroom-mirrors=Bathroom Mirrors;bathroom-stools=Bathroom Stools;towel-racks=Towel Racks;bathroom-hooks=Bathroom Hooks;soap-dishes=Soap Dishes;bathroom-shelves=Bathroom Shelves;hooks-bathroom-accessories=Hooks',
-  'cosmetics/grooming': 'shaving=Shaving;beard-care=Beard Care;trimmers=Trimmers;grooming-kits-grooming=Grooming Kits',
+  'cosmetics/grooming':
+    'shaving=Shaving;beard-care=Beard Care;trimmers=Trimmers;grooming-kits-grooming=Grooming Kits',
   'cosmetics/fragrances': 'deodorants=Deodorants;attars=Attars;body-mists=Body Mists',
   'baby-care/baby-bath-and-skin-care':
     'baby-lotion-and-creams=Baby Lotion & Creams;baby-lotion=Baby Lotion;baby-oil=Baby Oil;baby-massage-oils=Baby Massage Oils;baby-shampoo=Baby Shampoo;baby-soaps=Baby Soaps;baby-powder=Baby Powder',
@@ -402,14 +431,20 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     'baby-mats=Baby Mats;baby-blankets=Baby Blankets;baby-mosquito-nets=Baby Mosquito Nets;baby-pillows=Baby Pillows;baby-bedding-sets=Baby Bedding Sets',
   'baby-care/baby-safety':
     'bed-rails=Bed Rails;baby-safety-gates=Baby Safety Gates;safety-gates=Safety Gates;corner-guards=Corner Guards;socket-covers=Socket Covers',
-  'home-appliances/cooking-appliances': 'electric-kettles=Electric Kettles;microwave-ovens=Microwave Ovens;otg-ovens=OTG Ovens;convection-ovens=Convection Ovens',
+  'home-appliances/cooking-appliances':
+    'electric-kettles=Electric Kettles;microwave-ovens=Microwave Ovens;otg-ovens=OTG Ovens;convection-ovens=Convection Ovens',
   'clothing/topwear': 't-shirts=T-Shirts;tops=Tops;shirts=Shirts',
-  'stainless-steel-vessels/knives': 'choppers=Choppers;vegetable-knives=Vegetable Knives;kitchen-knife-sets=Kitchen Knife Sets;slicers=Slicers;chef-knives=Chef Knives;knife-sets=Knife Sets;peelers=Peelers',
-  'party-decorations/festival-decorations': 'christmas-decorations=Christmas Decorations;diwali-decorations=Diwali Decorations;holi-decorations=Holi Decorations;gift-bags=Gift Bags;new-year-decorations=New Year Decorations',
+  'stainless-steel-vessels/knives':
+    'choppers=Choppers;vegetable-knives=Vegetable Knives;kitchen-knife-sets=Kitchen Knife Sets;slicers=Slicers;chef-knives=Chef Knives;knife-sets=Knife Sets;peelers=Peelers',
+  'party-decorations/festival-decorations':
+    'christmas-decorations=Christmas Decorations;diwali-decorations=Diwali Decorations;holi-decorations=Holi Decorations;gift-bags=Gift Bags;new-year-decorations=New Year Decorations',
   'tools/tool-boxes-and-organizers': 'tool-organizers=Tool Organizers;tool-boxes=Tool Boxes',
-  'toys/outdoor-and-ride-on-toys': 'ride-ons=Ride Ons;scooters=Scooters;sports-toys=Sports Toys;tricycles=Tricycles;playhouses=Playhouses',
-  'sports-fitness/cricket': 'cricket-accessories=Cricket Accessories;batting-gloves=Batting Gloves;cricket-balls=Cricket Balls;cricket-bats=Cricket Bats;helmets-cricket=Helmets',
-  'stationary/school-supplies': 'pencil-cases=Pencil Cases;school-bags=School Bags;lunch-boxes-school-supplies=Lunch Boxes',
+  'toys/outdoor-and-ride-on-toys':
+    'ride-ons=Ride Ons;scooters=Scooters;sports-toys=Sports Toys;tricycles=Tricycles;playhouses=Playhouses',
+  'sports-fitness/cricket':
+    'cricket-accessories=Cricket Accessories;batting-gloves=Batting Gloves;cricket-balls=Cricket Balls;cricket-bats=Cricket Bats;helmets-cricket=Helmets',
+  'stationary/school-supplies':
+    'pencil-cases=Pencil Cases;school-bags=School Bags;lunch-boxes-school-supplies=Lunch Boxes',
   'clothing/ethnic-wear':
     "abayas-and-burqas=Abayas and Burqas;kurtas-ethnic-sets-and-bottoms=Kurtas, Ethnic Sets and Bottoms;kurtas=Kurtas;women-s-lehenga-cholis=Women's Lehenga Cholis;ethnic-sets=Ethnic Sets;ethnic-pyjamas=Ethnic Pyjamas;dhotis=Dhotis;salwars-and-patialas=Salwars and Patialas;shararas=Shararas;dhoti-pants=Dhoti Pants;lehenga-cholis=Lehenga Cholis;sherwanis=Sherwanis;dupattas=Dupattas",
   'clothing/sports-and-gym-wear':
@@ -425,135 +460,238 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     "women-s-clothing=Women's Clothing;gowns=Gowns;jumpsuits-and-dungarees=Jumpsuits and Dungarees;women-s-jumpsuits-and-dungarees=Women's Jumpsuits and Dungarees;men-s-dungarees=Men's Dungarees;twinning-sets=Twinning Sets;co-ords=Co-ords;dresses=Dresses;dresses-and-gowns=Dresses and Gowns",
   'clothing/fabrics':
     'blouse-material=Blouse Material;shirt-and-trouser-fabrics=Shirt and Trouser Fabrics;formal-suit-fabrics=Formal Suit Fabrics;dress-materials=Dress Materials',
-  'arts-and-crafts/craft-kit': 'embroidery-kits-craft-kit=Embroidery Kits;diy-kits=DIY Kits;jewellery-making-kits=Jewellery Making Kits;diy-craft-kits=DIY Craft Kits;kids-craft-kits=Kids Craft Kits',
+  'arts-and-crafts/craft-kit':
+    'embroidery-kits-craft-kit=Embroidery Kits;diy-kits=DIY Kits;jewellery-making-kits=Jewellery Making Kits;diy-craft-kits=DIY Craft Kits;kids-craft-kits=Kids Craft Kits',
   'artifical-flowers-and-plants/artificial-plants':
     'artificial-cactus=Artificial Cactus;wall-hanging-plants=Wall Hanging Plants;artificial-succulents=Artificial Succulents;hanging-plants=Hanging Plants;artificial-leaves=Artificial Leaves;artificial-bonsai=Artificial Bonsai;artificial-vines=Artificial Vines',
   'artifical-flowers-and-plants/flower-wase':
     'ceramic-vases=Ceramic Vases;floor-vases=Floor Vases;glass-vases=Glass Vases;decorative-vases=Decorative Vases',
   'artifical-flowers-and-plants/artificial-flowers':
     'decorative-flowers=Decorative Flowers;flower-arrangements=Flower Arrangements;artificial-bouquets=Artificial Bouquets;festival-flowers=Festival Flowers;artificial-garlands=Artificial Garlands;flower-sticks=Flower Sticks;wedding-flowers=Wedding Flowers',
-  'party-decorations/wedding-decorations': 'wedding-backdrops=Wedding Backdrops;flower-decorations=Flower Decorations',
-  'stainless-steel-vessels/disposable-items-stainless-steel-vessels': 'paper-plates=Paper Plates;tissue-paper-disposable-items-stainless-steel-vessels=Tissue Paper;wooden-cutlery=Wooden Cutlery;paper-napkins=Paper Napkins;disposable-glasses=Disposable Glasses;aluminium-foil=Aluminium Foil;paper-cups=Paper Cups;paper-bowls=Paper Bowls;plastic-cups=Plastic Cups;plastic-plates=Plastic Plates;garbage-bags-disposable-items-stainless-steel-vessels=Garbage Bags;hair-caps=Hair Caps;foil-containers=Foil Containers;cling-film=Cling Film;food-wrapping-sheets=Food Wrapping Sheets;party-disposable-sets=Party Disposable Sets;disposable-aprons=Disposable Aprons;biodegradable-disposables=Biodegradable Disposables;disposable-knives=Disposable Knives;takeaway-containers=Takeaway Containers;straws=Straws;shoe-covers=Shoe Covers;table-covers=Table Covers',
-  'bath-fittings/taps-and-faucets': 'kitchen-taps=Kitchen Taps;shower-mixers=Shower Mixers;basin-mixers=Basin Mixers;health-faucets=Health Faucets;wall-mixers=Wall Mixers;pillar-taps=Pillar Taps',
-  'stainless-steel-vessels/plastic-household-stainless-steel-vessels': 'water-buckets=Water Buckets;storage-baskets=Storage Baskets;water-bottles=Water Bottles;clothes-hangers=Clothes Hangers;plastic-storage-boxes=Plastic Storage Boxes;dustbins=Dustbins;plastic-jars=Plastic Jars;mugs-plastic-household-stainless-steel-vessels=Mugs;spice-containers=Spice Containers;drawer-organizers=Drawer Organizers;plastic-bins=Plastic Bins;household-utility-sets=Household Utility Sets;food-containers=Food Containers;plastic-racks=Plastic Racks;plastic-chairs=Plastic Chairs;plastic-shelves=Plastic Shelves;plastic-crates=Plastic Crates;plastic-tables=Plastic Tables;plastic-drums=Plastic Drums;plastic-trays=Plastic Trays;plastic-mats=Plastic Mats;plastic-tubs=Plastic Tubs',
-  'tools/construction-tools': 'concrete-tools=Concrete Tools;tiling-tools=Tiling Tools;masonry-tools=Masonry Tools',
-  'bath-fittings/showers': 'overhead-showers=Overhead Showers;hand-showers=Hand Showers;shower-panels=Shower Panels;shower-heads=Shower Heads',
-  'bath-fittings/bathroom-sinks': 'countertop-basins=Countertop Basins;wash-basins=Wash Basins;corner-basins=Corner Basins;pedestal-basins=Pedestal Basins',
-  'hardwares/adhesives-and-tapes': 'sealants=Sealants;adhesives=Adhesives;double-sided-tapes=Double-Sided Tapes;packaging-tapes=Packaging Tapes;insulation-tapes=Insulation Tapes',
-  'bath-fittings/bath-tubs': 'freestanding-tubs=Freestanding Tubs;whirlpool-tubs=Whirlpool Tubs;corner-tubs=Corner Tubs',
-  'home-furnishing/curtains': 'blackout-curtains=Blackout Curtains;window-curtains=Window Curtains;door-curtains=Door Curtains',
-  'arts-and-crafts/clay-and-moulding': 'modelling-clay=Modelling Clay;moulds=Moulds;polymer-clay=Polymer Clay;clay-tools=Clay Tools',
+  'party-decorations/wedding-decorations':
+    'wedding-backdrops=Wedding Backdrops;flower-decorations=Flower Decorations',
+  'stainless-steel-vessels/disposable-items-stainless-steel-vessels':
+    'paper-plates=Paper Plates;tissue-paper-disposable-items-stainless-steel-vessels=Tissue Paper;wooden-cutlery=Wooden Cutlery;paper-napkins=Paper Napkins;disposable-glasses=Disposable Glasses;aluminium-foil=Aluminium Foil;paper-cups=Paper Cups;paper-bowls=Paper Bowls;plastic-cups=Plastic Cups;plastic-plates=Plastic Plates;garbage-bags-disposable-items-stainless-steel-vessels=Garbage Bags;hair-caps=Hair Caps;foil-containers=Foil Containers;cling-film=Cling Film;food-wrapping-sheets=Food Wrapping Sheets;party-disposable-sets=Party Disposable Sets;disposable-aprons=Disposable Aprons;biodegradable-disposables=Biodegradable Disposables;disposable-knives=Disposable Knives;takeaway-containers=Takeaway Containers;straws=Straws;shoe-covers=Shoe Covers;table-covers=Table Covers',
+  'bath-fittings/taps-and-faucets':
+    'kitchen-taps=Kitchen Taps;shower-mixers=Shower Mixers;basin-mixers=Basin Mixers;health-faucets=Health Faucets;wall-mixers=Wall Mixers;pillar-taps=Pillar Taps',
+  'stainless-steel-vessels/plastic-household-stainless-steel-vessels':
+    'water-buckets=Water Buckets;storage-baskets=Storage Baskets;water-bottles=Water Bottles;clothes-hangers=Clothes Hangers;plastic-storage-boxes=Plastic Storage Boxes;dustbins=Dustbins;plastic-jars=Plastic Jars;mugs-plastic-household-stainless-steel-vessels=Mugs;spice-containers=Spice Containers;drawer-organizers=Drawer Organizers;plastic-bins=Plastic Bins;household-utility-sets=Household Utility Sets;food-containers=Food Containers;plastic-racks=Plastic Racks;plastic-chairs=Plastic Chairs;plastic-shelves=Plastic Shelves;plastic-crates=Plastic Crates;plastic-tables=Plastic Tables;plastic-drums=Plastic Drums;plastic-trays=Plastic Trays;plastic-mats=Plastic Mats;plastic-tubs=Plastic Tubs',
+  'tools/construction-tools':
+    'concrete-tools=Concrete Tools;tiling-tools=Tiling Tools;masonry-tools=Masonry Tools',
+  'bath-fittings/showers':
+    'overhead-showers=Overhead Showers;hand-showers=Hand Showers;shower-panels=Shower Panels;shower-heads=Shower Heads',
+  'bath-fittings/bathroom-sinks':
+    'countertop-basins=Countertop Basins;wash-basins=Wash Basins;corner-basins=Corner Basins;pedestal-basins=Pedestal Basins',
+  'hardwares/adhesives-and-tapes':
+    'sealants=Sealants;adhesives=Adhesives;double-sided-tapes=Double-Sided Tapes;packaging-tapes=Packaging Tapes;insulation-tapes=Insulation Tapes',
+  'bath-fittings/bath-tubs':
+    'freestanding-tubs=Freestanding Tubs;whirlpool-tubs=Whirlpool Tubs;corner-tubs=Corner Tubs',
+  'home-furnishing/curtains':
+    'blackout-curtains=Blackout Curtains;window-curtains=Window Curtains;door-curtains=Door Curtains',
+  'arts-and-crafts/clay-and-moulding':
+    'modelling-clay=Modelling Clay;moulds=Moulds;polymer-clay=Polymer Clay;clay-tools=Clay Tools',
   'hardwares/building-hardware': 'brackets=Brackets',
-  'home-appliances/water-heaters': 'instant-water-heaters=Instant Water Heaters;geysers=Geysers;storage-water-heaters=Storage Water Heaters',
-  'gifts/photo-frames': 'poster-frames=Poster Frames;painting-frames=Painting Frames;table-frames=Table Frames;collage-frames=Collage Frames;document-frames=Document Frames;wall-frames=Wall Frames;digital-frames=Digital Frames;certificate-frames=Certificate Frames;digital-photo-frames=Digital Photo Frames',
-  'arts-and-crafts/beeds': 'glass-beads=Glass Beads;wooden-beads=Wooden Beads;pearl-beads=Pearl Beads;acrylic-beads=Acrylic Beads;seed-beads=Seed Beads',
-  'arts-and-crafts/calligraphy-supplies': 'calligraphy-sets=Calligraphy Sets;nibs=Nibs;ink=Ink;calligraphy-pens=Calligraphy Pens',
-  'arts-and-crafts/drawing-materials': 'drawing-pencils=Drawing Pencils;oil-colors=Oil Colors;charcoal=Charcoal;color-pencils=Color Pencils;drawing-sheets=Drawing Sheets;sketch-pens=Sketch Pens;poster-colors=Poster Colors;acrylic-colors=Acrylic Colors;crayons-drawing-materials=Crayons;markers=Markers;water-colors=Water Colors',
-  'arts-and-crafts/craft-tools': 'glue-and-adhesives=Glue & Adhesives;glue-guns=Glue Guns;cutting-tools=Cutting Tools;stencils=Stencils;punches=Punches;scissors-craft-tools=Scissors',
-  'pet-products/pet-toys': 'bird-toys=Bird Toys;cat-toys=Cat Toys;chew-toys=Chew Toys;interactive-toys=Interactive Toys',
-  'footwear/men-s-footwear': 'canvas-shoes=Canvas Shoes;men-s-ethnic-shoes=Men\'s Ethnic Shoes;casual-shoes=Casual Shoes;men-s-formal-shoes=Men\'s Formal Shoes;men-s-sandals=Men\'s Sandals;men-s-sneakers=Men\'s Sneakers;men-s-sports-shoes=Men\'s Sports Shoes;men-s-slippers-and-flip-flops=Men\'s Slippers & Flip Flops',
-  'toys/role-play-toys': 'kitchen-sets=Kitchen Sets;slime-and-putty=Slime & Putty;pretend-play=Pretend Play;magic-kits=Magic Kits;doctor-sets=Doctor Sets',
-  'toys/board-games-and-puzzles': 'puzzles=Puzzles;educational-games=Educational Games;card-games=Card Games;games-accessories=Games Accessories;family-games=Family Games;strategy-games=Strategy Games;party-games=Party Games',
-  'fashion-jewellery/hair-accessories': 'hair-pins=Hair Pins;hair-clips=Hair Clips;hair-bands=Hair Bands;scrunchies=Scrunchies',
-  'travel-accessories/travel-bags': 'laptop-bags=Laptop Bags;garment-bags=Garment Bags;duffel-bags=Duffel Bags',
-  'stainless-steel-vessels/crockery-stainless-steel-vessels': 'spoon-sets=Spoon Sets;tumblers=Tumblers;serving-platters=Serving Platters;glassware=Glassware;coffee-mugs=Coffee Mugs;serving-bowls=Serving Bowls;dinner-plates=Dinner Plates;condiment-sets=Condiment Sets;melamine-crockery=Melamine Crockery;kadhai-serving-sets=Kadhai Serving Sets;crockery-organizers=Crockery Organizers;kids-crockery=Kids Crockery;fork-sets=Fork Sets;salt-and-pepper-sets=Salt & Pepper Sets;side-plates=Side Plates;tea-cups=Tea Cups;plate-sets=Plate Sets;soup-bowls=Soup Bowls;stoneware=Stoneware;porcelain-crockery=Porcelain Crockery',
-  'party-decorations/party-decoration-kits': 'costume-props=Costume Props;photo-booth-props=Photo Booth Props;party-hats=Party Hats;party-masks=Party Masks',
-  'footwear/kids-footwear': 'school-shoes=School Shoes;girls-footwear=Girls Footwear;infant-footwear=Infant Footwear;boys-footwear=Boys Footwear',
-  'gifts/gift-sets-and-greeting-cards': 'gift-boxes=Gift Boxes;greeting-cards=Greeting Cards;corporate-gifts=Corporate Gifts;couple-gift-sets=Couple Gift Sets;personalised-gift-sets=Personalised Gift Sets',
-  'toys/educational-and-building-toys': 'stem-toys=STEM Toys;art-and-craft-toys=Art & Craft Toys;building-blocks=Building Blocks;learning-kits=Learning Kits;montessori-toys=Montessori Toys;construction-sets=Construction Sets',
-  'footwear/women-s-footwear': 'women-s-sneakers=Women\'s Sneakers;women-s-heels=Women\'s Heels;casual-flats=Casual Flats;women-s-sandals=Women\'s Sandals;women-s-slippers-and-flip-flops=Women\'s Slippers & Flip Flops;women-s-ballerinas=Women\'s Ballerinas;women-s-wedges=Women\'s Wedges;mules=Mules;women-s-sports-shoes=Women\'s Sports Shoes;women-s-formal-shoes=Women\'s Formal Shoes;women-s-ethnic-shoes=Women\'s Ethnic Shoes;loafers=Loafers;ballerinas=Ballerinas',
+  'home-appliances/water-heaters':
+    'instant-water-heaters=Instant Water Heaters;geysers=Geysers;storage-water-heaters=Storage Water Heaters',
+  'gifts/photo-frames':
+    'poster-frames=Poster Frames;painting-frames=Painting Frames;table-frames=Table Frames;collage-frames=Collage Frames;document-frames=Document Frames;wall-frames=Wall Frames;digital-frames=Digital Frames;certificate-frames=Certificate Frames;digital-photo-frames=Digital Photo Frames',
+  'arts-and-crafts/beeds':
+    'glass-beads=Glass Beads;wooden-beads=Wooden Beads;pearl-beads=Pearl Beads;acrylic-beads=Acrylic Beads;seed-beads=Seed Beads',
+  'arts-and-crafts/calligraphy-supplies':
+    'calligraphy-sets=Calligraphy Sets;nibs=Nibs;ink=Ink;calligraphy-pens=Calligraphy Pens',
+  'arts-and-crafts/drawing-materials':
+    'drawing-pencils=Drawing Pencils;oil-colors=Oil Colors;charcoal=Charcoal;color-pencils=Color Pencils;drawing-sheets=Drawing Sheets;sketch-pens=Sketch Pens;poster-colors=Poster Colors;acrylic-colors=Acrylic Colors;crayons-drawing-materials=Crayons;markers=Markers;water-colors=Water Colors',
+  'arts-and-crafts/craft-tools':
+    'glue-and-adhesives=Glue & Adhesives;glue-guns=Glue Guns;cutting-tools=Cutting Tools;stencils=Stencils;punches=Punches;scissors-craft-tools=Scissors',
+  'pet-products/pet-toys':
+    'bird-toys=Bird Toys;cat-toys=Cat Toys;chew-toys=Chew Toys;interactive-toys=Interactive Toys',
+  'footwear/men-s-footwear':
+    "canvas-shoes=Canvas Shoes;men-s-ethnic-shoes=Men's Ethnic Shoes;casual-shoes=Casual Shoes;men-s-formal-shoes=Men's Formal Shoes;men-s-sandals=Men's Sandals;men-s-sneakers=Men's Sneakers;men-s-sports-shoes=Men's Sports Shoes;men-s-slippers-and-flip-flops=Men's Slippers & Flip Flops",
+  'toys/role-play-toys':
+    'kitchen-sets=Kitchen Sets;slime-and-putty=Slime & Putty;pretend-play=Pretend Play;magic-kits=Magic Kits;doctor-sets=Doctor Sets',
+  'toys/board-games-and-puzzles':
+    'puzzles=Puzzles;educational-games=Educational Games;card-games=Card Games;games-accessories=Games Accessories;family-games=Family Games;strategy-games=Strategy Games;party-games=Party Games',
+  'fashion-jewellery/hair-accessories':
+    'hair-pins=Hair Pins;hair-clips=Hair Clips;hair-bands=Hair Bands;scrunchies=Scrunchies',
+  'travel-accessories/travel-bags':
+    'laptop-bags=Laptop Bags;garment-bags=Garment Bags;duffel-bags=Duffel Bags',
+  'stainless-steel-vessels/crockery-stainless-steel-vessels':
+    'spoon-sets=Spoon Sets;tumblers=Tumblers;serving-platters=Serving Platters;glassware=Glassware;coffee-mugs=Coffee Mugs;serving-bowls=Serving Bowls;dinner-plates=Dinner Plates;condiment-sets=Condiment Sets;melamine-crockery=Melamine Crockery;kadhai-serving-sets=Kadhai Serving Sets;crockery-organizers=Crockery Organizers;kids-crockery=Kids Crockery;fork-sets=Fork Sets;salt-and-pepper-sets=Salt & Pepper Sets;side-plates=Side Plates;tea-cups=Tea Cups;plate-sets=Plate Sets;soup-bowls=Soup Bowls;stoneware=Stoneware;porcelain-crockery=Porcelain Crockery',
+  'party-decorations/party-decoration-kits':
+    'costume-props=Costume Props;photo-booth-props=Photo Booth Props;party-hats=Party Hats;party-masks=Party Masks',
+  'footwear/kids-footwear':
+    'school-shoes=School Shoes;girls-footwear=Girls Footwear;infant-footwear=Infant Footwear;boys-footwear=Boys Footwear',
+  'gifts/gift-sets-and-greeting-cards':
+    'gift-boxes=Gift Boxes;greeting-cards=Greeting Cards;corporate-gifts=Corporate Gifts;couple-gift-sets=Couple Gift Sets;personalised-gift-sets=Personalised Gift Sets',
+  'toys/educational-and-building-toys':
+    'stem-toys=STEM Toys;art-and-craft-toys=Art & Craft Toys;building-blocks=Building Blocks;learning-kits=Learning Kits;montessori-toys=Montessori Toys;construction-sets=Construction Sets',
+  'footwear/women-s-footwear':
+    "women-s-sneakers=Women's Sneakers;women-s-heels=Women's Heels;casual-flats=Casual Flats;women-s-sandals=Women's Sandals;women-s-slippers-and-flip-flops=Women's Slippers & Flip Flops;women-s-ballerinas=Women's Ballerinas;women-s-wedges=Women's Wedges;mules=Mules;women-s-sports-shoes=Women's Sports Shoes;women-s-formal-shoes=Women's Formal Shoes;women-s-ethnic-shoes=Women's Ethnic Shoes;loafers=Loafers;ballerinas=Ballerinas",
   'gifts/photo-albums': 'scrapbooks=Scrapbooks;memory-books=Memory Books',
   'home-furnishing/laundry-bags-and-mosquito-nets': 'laundry-bags=Laundry Bags',
-  'cosmetics/face-makeup': 'concealer=Concealer;compact-powder=Compact Powder;highlighter-face-makeup=Highlighter;makeup-primer=Makeup Primer;bronzer=Bronzer;makeup-remover=Makeup Remover',
+  'cosmetics/face-makeup':
+    'concealer=Concealer;compact-powder=Compact Powder;highlighter-face-makeup=Highlighter;makeup-primer=Makeup Primer;bronzer=Bronzer;makeup-remover=Makeup Remover',
   'electronics/computer-accessories': 'laptop-stands=Laptop Stands;usb-hubs=USB Hubs',
-  'arts-and-crafts/craft-paper': 'cardstock=Cardstock;handmade-paper=Handmade Paper;origami-paper=Origami Paper;scrapbook-paper=Scrapbook Paper',
-  'stationary/notebooks': 'diaries=Diaries;ruled-notebooks=Ruled Notebooks;registers=Registers;writing-pads=Writing Pads;spiral-notebooks=Spiral Notebooks;sketchbooks=Sketchbooks',
+  'arts-and-crafts/craft-paper':
+    'cardstock=Cardstock;handmade-paper=Handmade Paper;origami-paper=Origami Paper;scrapbook-paper=Scrapbook Paper',
+  'stationary/notebooks':
+    'diaries=Diaries;ruled-notebooks=Ruled Notebooks;registers=Registers;writing-pads=Writing Pads;spiral-notebooks=Spiral Notebooks;sketchbooks=Sketchbooks',
   'stationary/office-supplies': 'printer-paper=Printer Paper;labels=Labels',
-  'stainless-steel-vessels/kitchen-tools': 'cutting-boards=Cutting Boards;spatulas=Spatulas;colanders=Colanders;measuring-cups=Measuring Cups;measuring-spoons=Measuring Spoons;graters=Graters;ladles=Ladles;strainers=Strainers;whisks=Whisks;tongs=Tongs',
-  'fashion-jewellery/artificial-jewellery': 'pearl-jewellery=Pearl Jewellery;kundan-jewellery=Kundan Jewellery;meenakari-jewellery=Meenakari Jewellery;cz-jewellery=CZ Jewellery;oxidised-jewellery=Oxidised Jewellery;gold-plated-jewellery=Gold-Plated Jewellery;temple-jewellery=Temple Jewellery',
+  'stainless-steel-vessels/kitchen-tools':
+    'cutting-boards=Cutting Boards;spatulas=Spatulas;colanders=Colanders;measuring-cups=Measuring Cups;measuring-spoons=Measuring Spoons;graters=Graters;ladles=Ladles;strainers=Strainers;whisks=Whisks;tongs=Tongs',
+  'fashion-jewellery/artificial-jewellery':
+    'pearl-jewellery=Pearl Jewellery;kundan-jewellery=Kundan Jewellery;meenakari-jewellery=Meenakari Jewellery;cz-jewellery=CZ Jewellery;oxidised-jewellery=Oxidised Jewellery;gold-plated-jewellery=Gold-Plated Jewellery;temple-jewellery=Temple Jewellery',
   'cosmetics/skin-care': 'face-masks=Face Masks;serums=Serums',
   'stationary/pencils-and-erasers': 'color-pencils-pencils-and-erasers=Color Pencils',
-  'stainless-steel-vessels/storage-containers': 'lunch-boxes=Lunch Boxes;food-storage-jars=Food Storage Jars;airtight-containers=Airtight Containers',
-  'furniture/beds': 'single-beds=Single Beds;storage-beds=Storage Beds;king-size-beds=King Size Beds;mattresses=Mattresses;bunk-beds=Bunk Beds;queen-size-beds=Queen Size Beds',
+  'stainless-steel-vessels/storage-containers':
+    'lunch-boxes=Lunch Boxes;food-storage-jars=Food Storage Jars;airtight-containers=Airtight Containers',
+  'furniture/beds':
+    'single-beds=Single Beds;storage-beds=Storage Beds;king-size-beds=King Size Beds;mattresses=Mattresses;bunk-beds=Bunk Beds;queen-size-beds=Queen Size Beds',
   'stationary/marker-ink': 'sketch-pens-marker-ink=Sketch Pens',
-  'arts-and-crafts/art-easels': 'display-easels=Display Easels;portable-easels=Portable Easels;table-easels=Table Easels;floor-easels=Floor Easels',
+  'arts-and-crafts/art-easels':
+    'display-easels=Display Easels;portable-easels=Portable Easels;table-easels=Table Easels;floor-easels=Floor Easels',
   'home-furnishing/blankets': 'fleece-blankets=Fleece Blankets;comforters=Comforters;dohars=Dohars',
-  'furniture/table': 'side-tables=Side Tables;coffee-tables=Coffee Tables;study-tables=Study Tables;office-tables=Office Tables',
-  'toys/toy-cars-and-vehicles': 'die-cast-cars=Die-Cast Cars;toy-trains=Toy Trains;toy-trucks=Toy Trucks;construction-vehicles=Construction Vehicles;remote-control-toys=Remote Control Toys;toy-bikes=Toy Bikes',
-  'travel-accessories/luggage-accessories': 'travel-wallets=Travel Wallets;travel-locks=Travel Locks;luggage-tags=Luggage Tags;luggage-straps=Luggage Straps;passport-holders=Passport Holders;rfid-passport-covers=RFID Passport Covers',
-  'pet-products/pet-bowls-and-feeders': 'pet-feeding-accessories=Pet Feeding Accessories;automatic-feeders=Automatic Feeders;cat-bowls=Cat Bowls;stainless-steel-bowls=Stainless Steel Bowls',
-  'home-appliances/water-purifiers': 'ro-purifiers=RO Purifiers;ro-uv-purifiers=RO+UV Purifiers;uf-purifiers=UF Purifiers;uv-purifiers=UV Purifiers',
-  'wall-clock/wall-clocks': 'designer-wall-clocks=Designer Wall Clocks;digital-wall-clocks=Digital Wall Clocks;analog-wall-clocks=Analog Wall Clocks;kids-wall-clocks=Kids Wall Clocks;metal-wall-clocks=Metal Wall Clocks;wooden-wall-clocks=Wooden Wall Clocks',
-  'fashion-jewellery/necklaces': 'layered-necklaces=Layered Necklaces;chokers=Chokers;pendant-necklaces=Pendant Necklaces;pendant-sets=Pendant Sets;chains=Chains',
-  'fashion-jewellery/ring': 'cocktail-rings=Cocktail Rings;nose-rings=Nose Rings;fashion-rings=Fashion Rings;adjustable-rings=Adjustable Rings',
-  'fashion-jewellery/earrings': 'drop-earrings=Drop Earrings;hoop-earrings=Hoop Earrings;stud-earrings=Stud Earrings;jhumkas=Jhumkas',
-  'fashion-jewellery/body-jewellery': 'chain-bracelets=Chain Bracelets;charm-bracelets=Charm Bracelets',
-  'wall-clock/watches': 'quartz-watches=Quartz Watches;sports-watches=Sports Watches;mechanical-watches=Mechanical Watches;kids-watches=Kids Watches;automatic-watches=Automatic Watches;chronograph-watches=Chronograph Watches;women-s-watches=Women\'s Watches;digital-watches=Digital Watches;luxury-watches=Luxury Watches',
-  'wall-clock/watch-accessories': 'watch-straps=Watch Straps;watch-boxes=Watch Boxes;watch-winders=Watch Winders',
-  'sports-fitness/fitness-and-gym': 'fitness-accessories=Fitness Accessories;gym-gloves=Gym Gloves;exercise-bikes=Exercise Bikes;treadmills=Treadmills;kettlebells=Kettlebells;skipping-ropes=Skipping Ropes;dumbbells=Dumbbells',
-  'pet-products/pet-collars-and-leashes': 'dog-leashes=Dog Leashes;cat-collars=Cat Collars;harnesses=Harnesses;id-tags=ID Tags',
-  'fashion-jewellery/jewellery-boxes': 'jewellery-organizers=Jewellery Organizers;jewellery-stands=Jewellery Stands;travel-jewellery-cases=Travel Jewellery Cases',
-  'travel-accessories/travel-organizers': 'packing-cubes=Packing Cubes;passport-organizers=Passport Organizers;shoe-bags=Shoe Bags',
-  'hardwares/ropes-and-chains': 'chains-ropes-and-chains=Chains;nylon-ropes=Nylon Ropes;cotton-ropes=Cotton Ropes;wire-ropes=Wire Ropes',
-  'travel-accessories/suitcase': 'trolley-bags=Trolley Bags;hard-shell=Hard Shell;soft-luggage=Soft Luggage;cabin-luggage=Cabin Luggage;check-in-luggage=Check-in Luggage',
-  'stationary/geometry-boxes': 'compasses=Compasses;rulers=Rulers;protractors=Protractors;geometry-sets=Geometry Sets;scales=Scales',
-  'stationary/file-folders': 'document-folders=Document Folders;ring-binders=Ring Binders;folders=Folders;expanding-files=Expanding Files',
-  'stationary/books': 'photography-books=Photography Books;drawing-and-painting-books=Drawing & Painting Books;romance=Romance;music-books=Music Books;fantasy-and-science-fiction=Fantasy & Science Fiction;career-guidance=Career Guidance;communication-skills=Communication Skills;manga=Manga;historical-fiction=Historical Fiction',
+  'furniture/table':
+    'side-tables=Side Tables;coffee-tables=Coffee Tables;study-tables=Study Tables;office-tables=Office Tables',
+  'toys/toy-cars-and-vehicles':
+    'die-cast-cars=Die-Cast Cars;toy-trains=Toy Trains;toy-trucks=Toy Trucks;construction-vehicles=Construction Vehicles;remote-control-toys=Remote Control Toys;toy-bikes=Toy Bikes',
+  'travel-accessories/luggage-accessories':
+    'travel-wallets=Travel Wallets;travel-locks=Travel Locks;luggage-tags=Luggage Tags;luggage-straps=Luggage Straps;passport-holders=Passport Holders;rfid-passport-covers=RFID Passport Covers',
+  'pet-products/pet-bowls-and-feeders':
+    'pet-feeding-accessories=Pet Feeding Accessories;automatic-feeders=Automatic Feeders;cat-bowls=Cat Bowls;stainless-steel-bowls=Stainless Steel Bowls',
+  'home-appliances/water-purifiers':
+    'ro-purifiers=RO Purifiers;ro-uv-purifiers=RO+UV Purifiers;uf-purifiers=UF Purifiers;uv-purifiers=UV Purifiers',
+  'wall-clock/wall-clocks':
+    'designer-wall-clocks=Designer Wall Clocks;digital-wall-clocks=Digital Wall Clocks;analog-wall-clocks=Analog Wall Clocks;kids-wall-clocks=Kids Wall Clocks;metal-wall-clocks=Metal Wall Clocks;wooden-wall-clocks=Wooden Wall Clocks',
+  'fashion-jewellery/necklaces':
+    'layered-necklaces=Layered Necklaces;chokers=Chokers;pendant-necklaces=Pendant Necklaces;pendant-sets=Pendant Sets;chains=Chains',
+  'fashion-jewellery/ring':
+    'cocktail-rings=Cocktail Rings;nose-rings=Nose Rings;fashion-rings=Fashion Rings;adjustable-rings=Adjustable Rings',
+  'fashion-jewellery/earrings':
+    'drop-earrings=Drop Earrings;hoop-earrings=Hoop Earrings;stud-earrings=Stud Earrings;jhumkas=Jhumkas',
+  'fashion-jewellery/body-jewellery':
+    'chain-bracelets=Chain Bracelets;charm-bracelets=Charm Bracelets',
+  'wall-clock/watches':
+    "quartz-watches=Quartz Watches;sports-watches=Sports Watches;mechanical-watches=Mechanical Watches;kids-watches=Kids Watches;automatic-watches=Automatic Watches;chronograph-watches=Chronograph Watches;women-s-watches=Women's Watches;digital-watches=Digital Watches;luxury-watches=Luxury Watches",
+  'wall-clock/watch-accessories':
+    'watch-straps=Watch Straps;watch-boxes=Watch Boxes;watch-winders=Watch Winders',
+  'sports-fitness/fitness-and-gym':
+    'fitness-accessories=Fitness Accessories;gym-gloves=Gym Gloves;exercise-bikes=Exercise Bikes;treadmills=Treadmills;kettlebells=Kettlebells;skipping-ropes=Skipping Ropes;dumbbells=Dumbbells',
+  'pet-products/pet-collars-and-leashes':
+    'dog-leashes=Dog Leashes;cat-collars=Cat Collars;harnesses=Harnesses;id-tags=ID Tags',
+  'fashion-jewellery/jewellery-boxes':
+    'jewellery-organizers=Jewellery Organizers;jewellery-stands=Jewellery Stands;travel-jewellery-cases=Travel Jewellery Cases',
+  'travel-accessories/travel-organizers':
+    'packing-cubes=Packing Cubes;passport-organizers=Passport Organizers;shoe-bags=Shoe Bags',
+  'hardwares/ropes-and-chains':
+    'chains-ropes-and-chains=Chains;nylon-ropes=Nylon Ropes;cotton-ropes=Cotton Ropes;wire-ropes=Wire Ropes',
+  'travel-accessories/suitcase':
+    'trolley-bags=Trolley Bags;hard-shell=Hard Shell;soft-luggage=Soft Luggage;cabin-luggage=Cabin Luggage;check-in-luggage=Check-in Luggage',
+  'stationary/geometry-boxes':
+    'compasses=Compasses;rulers=Rulers;protractors=Protractors;geometry-sets=Geometry Sets;scales=Scales',
+  'stationary/file-folders':
+    'document-folders=Document Folders;ring-binders=Ring Binders;folders=Folders;expanding-files=Expanding Files',
+  'stationary/books':
+    'photography-books=Photography Books;drawing-and-painting-books=Drawing & Painting Books;romance=Romance;music-books=Music Books;fantasy-and-science-fiction=Fantasy & Science Fiction;career-guidance=Career Guidance;communication-skills=Communication Skills;manga=Manga;historical-fiction=Historical Fiction',
   'stationary/glue-and-adhesives-stationary': 'glue-sticks=Glue Sticks',
   'stationary/calculator': 'scientific=Scientific;printing-calculators=Printing Calculators',
-  'musical-instruments/music-accessories-and-audio': 'stands=Stands;tuners=Tuners;instrument-stands=Instrument Stands;instrument-cases=Instrument Cases;amplifiers=Amplifiers;dj-equipment=DJ Equipment;microphones=Microphones;karaoke-machines=Karaoke Machines;metronomes=Metronomes',
-  'gifts/wedding-and-occasion-gifts': 'birthday-gifts=Birthday Gifts;couple-gifts=Couple Gifts;wedding-gift-sets=Wedding Gift Sets;festive-gifts=Festive Gifts;anniversary-gifts=Anniversary Gifts;baby-gifts=Baby Gifts',
-  'pet-products/pet-food': 'dry-dog-food=Dry Dog Food;wet-dog-food=Wet Dog Food;pet-treats=Pet Treats;puppy-food=Puppy Food;treats=Treats',
-  'pet-products/pet-beds-and-houses': 'kennels=Kennels;cat-houses=Cat Houses;dog-kennels=Dog Kennels;bird-cages-pet-beds-and-houses=Bird Cages;dog-beds=Dog Beds;cat-beds=Cat Beds',
-  'pet-products/aquariums': 'pumps=Pumps;aquarium-lights=Aquarium Lights;fish-tanks=Fish Tanks;filters=Filters;heaters=Heaters',
-  'stainless-steel-vessels/stainless-steel': 'stainless-steel-utensils=Stainless Steel Utensils;stainless-steel-containers=Stainless Steel Containers',
-  'musical-instruments/drums-and-percussion': 'drum-sets=Drum Sets;percussion-instruments=Percussion Instruments;electronic-drums=Electronic Drums;tabla=Tabla;snare-drums=Snare Drums;cymbals=Cymbals;cajon=Cajon',
-  'musical-instruments/guitars': 'electric-guitars=Electric Guitars;bass-guitars=Bass Guitars;classical-guitars=Classical Guitars;acoustic-guitars=Acoustic Guitars;guitar-strings=Guitar Strings;ukuleles=Ukuleles;picks=Picks',
-  'musical-instruments/keyboards': 'pianos=Pianos;digital-pianos=Digital Pianos;harmoniums=Harmoniums;midi-keyboards=MIDI Keyboards;keyboard-stands=Keyboard Stands',
+  'musical-instruments/music-accessories-and-audio':
+    'stands=Stands;tuners=Tuners;instrument-stands=Instrument Stands;instrument-cases=Instrument Cases;amplifiers=Amplifiers;dj-equipment=DJ Equipment;microphones=Microphones;karaoke-machines=Karaoke Machines;metronomes=Metronomes',
+  'gifts/wedding-and-occasion-gifts':
+    'birthday-gifts=Birthday Gifts;couple-gifts=Couple Gifts;wedding-gift-sets=Wedding Gift Sets;festive-gifts=Festive Gifts;anniversary-gifts=Anniversary Gifts;baby-gifts=Baby Gifts',
+  'pet-products/pet-food':
+    'dry-dog-food=Dry Dog Food;wet-dog-food=Wet Dog Food;pet-treats=Pet Treats;puppy-food=Puppy Food;treats=Treats',
+  'pet-products/pet-beds-and-houses':
+    'kennels=Kennels;cat-houses=Cat Houses;dog-kennels=Dog Kennels;bird-cages-pet-beds-and-houses=Bird Cages;dog-beds=Dog Beds;cat-beds=Cat Beds',
+  'pet-products/aquariums':
+    'pumps=Pumps;aquarium-lights=Aquarium Lights;fish-tanks=Fish Tanks;filters=Filters;heaters=Heaters',
+  'stainless-steel-vessels/stainless-steel':
+    'stainless-steel-utensils=Stainless Steel Utensils;stainless-steel-containers=Stainless Steel Containers',
+  'musical-instruments/drums-and-percussion':
+    'drum-sets=Drum Sets;percussion-instruments=Percussion Instruments;electronic-drums=Electronic Drums;tabla=Tabla;snare-drums=Snare Drums;cymbals=Cymbals;cajon=Cajon',
+  'musical-instruments/guitars':
+    'electric-guitars=Electric Guitars;bass-guitars=Bass Guitars;classical-guitars=Classical Guitars;acoustic-guitars=Acoustic Guitars;guitar-strings=Guitar Strings;ukuleles=Ukuleles;picks=Picks',
+  'musical-instruments/keyboards':
+    'pianos=Pianos;digital-pianos=Digital Pianos;harmoniums=Harmoniums;midi-keyboards=MIDI Keyboards;keyboard-stands=Keyboard Stands',
   'musical-instruments/string-instruments': 'violin-accessories=Violin Accessories;violas=Violas',
   'musical-instruments/wind-instruments': 'saxophones=Saxophones;mouth-organs=Mouth Organs',
-  'party-decorations/birthday-decorations': 'birthday-banners-birthday-decorations=Birthday Banners;birthday-candles=Birthday Candles;cake-toppers=Cake Toppers',
-  'party-decorations/party-tableware': 'disposable-cups=Disposable Cups;disposable-plates=Disposable Plates;table-decorations=Table Decorations',
-  'party-decorations/balloons': 'balloon-sets=Balloon Sets;balloon-arches=Balloon Arches;latex-balloons=Latex Balloons',
+  'party-decorations/birthday-decorations':
+    'birthday-banners-birthday-decorations=Birthday Banners;birthday-candles=Birthday Candles;cake-toppers=Cake Toppers',
+  'party-decorations/party-tableware':
+    'disposable-cups=Disposable Cups;disposable-plates=Disposable Plates;table-decorations=Table Decorations',
+  'party-decorations/balloons':
+    'balloon-sets=Balloon Sets;balloon-arches=Balloon Arches;latex-balloons=Latex Balloons',
   'travel-accessories/travel-comfort': 'eye-masks=Eye Masks;travel-blankets=Travel Blankets',
-  'party-decorations/backdrop-decorations': 'streamers=Streamers;confetti=Confetti;party-lights=Party Lights',
+  'party-decorations/backdrop-decorations':
+    'streamers=Streamers;confetti=Confetti;party-lights=Party Lights',
   'toys/baby-and-bath-toys': 'bath-toys-baby-and-bath-toys=Bath Toys',
   'toys/dolls-and-action-figures': 'fashion-dolls=Fashion Dolls;doll-houses=Doll Houses',
-  'electronics/gaming-accessories': 'controllers=Controllers;gaming-keyboards=Gaming Keyboards;gaming-mouse=Gaming Mouse;gaming-headsets=Gaming Headsets',
-  'stainless-steel-vessels/cookware': 'pots-cookware=Pots;frying-pans=Frying Pans;kadhai=Kadhai;tawas=Tawas;sauce-pans=Sauce Pans',
-  'travel-accessories/travel-bottles': 'travel-containers=Travel Containers;water-bottles-travel-bottles=Water Bottles;toiletry-bottles=Toiletry Bottles',
-  'travel-accessories/travel-accessories-travel-accessories': 'universal-adapters=Universal Adapters;travel-chargers=Travel Chargers',
-  'wall-clock/alarm-clocks': 'digital-alarm-clocks=Digital Alarm Clocks;projection-clocks=Projection Clocks;stopwatches=Stopwatches;travel-alarm-clocks=Travel Alarm Clocks;table-clocks=Table Clocks',
-  'home-furnishing/bed-linen': 'bedsheet-sets=Bedsheet Sets;bed-covers=Bed Covers;flat-sheets=Flat Sheets;fitted-sheets=Fitted Sheets;mattress-protectors=Mattress Protectors',
-  'tools/measuring-tools': 'measuring-tapes=Measuring Tapes;spirit-levels=Spirit Levels;calipers=Calipers;laser-levels=Laser Levels',
-  'tools/safety-equipment': 'safety-glasses=Safety Glasses;ear-protection=Ear Protection;gloves-safety-equipment=Gloves;helmets=Helmets',
-  'tools/automotive-tools': 'diagnostic-tools=Diagnostic Tools;torque-wrenches=Torque Wrenches;jack-stands=Jack Stands',
-  'footwear/sports-footwear': 'sports-shoes=Sports Shoes;running-shoes=Running Shoes;training-shoes=Training Shoes;trekking-shoes=Trekking Shoes;walking-shoes=Walking Shoes',
-  'sports-fitness/yoga': 'yoga-mats=Yoga Mats;yoga-straps=Yoga Straps;bolsters=Bolsters;yoga-blocks=Yoga Blocks',
-  'sports-fitness/badminton': 'grips=Grips;shuttlecocks=Shuttlecocks;badminton-rackets=Badminton Rackets;badminton-shuttlecocks=Badminton Shuttlecocks',
+  'electronics/gaming-accessories':
+    'controllers=Controllers;gaming-keyboards=Gaming Keyboards;gaming-mouse=Gaming Mouse;gaming-headsets=Gaming Headsets',
+  'stainless-steel-vessels/cookware':
+    'pots-cookware=Pots;frying-pans=Frying Pans;kadhai=Kadhai;tawas=Tawas;sauce-pans=Sauce Pans',
+  'travel-accessories/travel-bottles':
+    'travel-containers=Travel Containers;water-bottles-travel-bottles=Water Bottles;toiletry-bottles=Toiletry Bottles',
+  'travel-accessories/travel-accessories-travel-accessories':
+    'universal-adapters=Universal Adapters;travel-chargers=Travel Chargers',
+  'wall-clock/alarm-clocks':
+    'digital-alarm-clocks=Digital Alarm Clocks;projection-clocks=Projection Clocks;stopwatches=Stopwatches;travel-alarm-clocks=Travel Alarm Clocks;table-clocks=Table Clocks',
+  'home-furnishing/bed-linen':
+    'bedsheet-sets=Bedsheet Sets;bed-covers=Bed Covers;flat-sheets=Flat Sheets;fitted-sheets=Fitted Sheets;mattress-protectors=Mattress Protectors',
+  'tools/measuring-tools':
+    'measuring-tapes=Measuring Tapes;spirit-levels=Spirit Levels;calipers=Calipers;laser-levels=Laser Levels',
+  'tools/safety-equipment':
+    'safety-glasses=Safety Glasses;ear-protection=Ear Protection;gloves-safety-equipment=Gloves;helmets=Helmets',
+  'tools/automotive-tools':
+    'diagnostic-tools=Diagnostic Tools;torque-wrenches=Torque Wrenches;jack-stands=Jack Stands',
+  'footwear/sports-footwear':
+    'sports-shoes=Sports Shoes;running-shoes=Running Shoes;training-shoes=Training Shoes;trekking-shoes=Trekking Shoes;walking-shoes=Walking Shoes',
+  'sports-fitness/yoga':
+    'yoga-mats=Yoga Mats;yoga-straps=Yoga Straps;bolsters=Bolsters;yoga-blocks=Yoga Blocks',
+  'sports-fitness/badminton':
+    'grips=Grips;shuttlecocks=Shuttlecocks;badminton-rackets=Badminton Rackets;badminton-shuttlecocks=Badminton Shuttlecocks',
   'sports-fitness/football': 'football-shoes=Football Shoes;shin-guards=Shin Guards',
   'sports-fitness/swimming': 'swimming-goggles=Swimming Goggles;kickboards=Kickboards',
-  'electrical-and-lights/electrical-wires': 'distribution-boards=Distribution Boards;house-wires=House Wires;mcb=MCB;flexible-wires=Flexible Wires;coaxial-cables=Coaxial Cables',
-  'home-appliances/air-conditioners': 'ac-accessories=AC Accessories;air-coolers=Air Coolers;fans-air-conditioners=Fans;window-ac=Window AC;split-ac=Split AC;portable-ac=Portable AC',
-  'home-appliances/small-kitchen-appliances': 'electric-cookers=Electric Cookers;rice-cookers=Rice Cookers;air-fryers=Air Fryers',
+  'electrical-and-lights/electrical-wires':
+    'distribution-boards=Distribution Boards;house-wires=House Wires;mcb=MCB;flexible-wires=Flexible Wires;coaxial-cables=Coaxial Cables',
+  'home-appliances/air-conditioners':
+    'ac-accessories=AC Accessories;air-coolers=Air Coolers;fans-air-conditioners=Fans;window-ac=Window AC;split-ac=Split AC;portable-ac=Portable AC',
+  'home-appliances/small-kitchen-appliances':
+    'electric-cookers=Electric Cookers;rice-cookers=Rice Cookers;air-fryers=Air Fryers',
   'home-appliances/air-purifiers': 'humidifiers=Humidifiers;dehumidifiers=Dehumidifiers',
-  'home-appliances/vacuum-cleaners': 'wet-and-dry=Wet & Dry;robot-vacuum=Robot Vacuum;canister=Canister;upright=Upright;handheld=Handheld',
+  'home-appliances/vacuum-cleaners':
+    'wet-and-dry=Wet & Dry;robot-vacuum=Robot Vacuum;canister=Canister;upright=Upright;handheld=Handheld',
   'home-appliances/mixer-grinders': 'wet-grinders=Wet Grinders;food-processors=Food Processors',
-  'religion/religious-jewellery': 'om-pendants=Om Pendants;religious-pendants=Religious Pendants;kadas-religious=Kadas (Religious);rudraksha-bracelets=Rudraksha Bracelets',
-  'religion/aarti-puja-accessories': 'diyas-and-akhand-lamps=Diyas & Akhand Lamps;incense-holders=Incense Holders;aarti-thalis=Aarti Thalis;puja-bells=Puja Bells;agarbatti-stands=Agarbatti Stands;kalash-and-panchpatra=Kalash & Panchpatra;puja-thali-sets=Puja Thali Sets;puja-chowki-and-aasan=Puja Chowki & Aasan',
-  'religion/buddhist-jain-items': 'bibles=Bibles;singing-bowls=Singing Bowls;buddha-statues=Buddha Statues;jain-idols=Jain Idols;crosses-and-crucifixes=Crosses & Crucifixes;jesus-and-mary-statues=Jesus & Mary Statues;prayer-wheels=Prayer Wheels;rosary-beads=Rosary Beads',
-  'religion/festival-decor': 'diwali-diyas=Diwali Diyas;festival-wall-decor=Festival Wall Decor;rangoli=Rangoli',
-  'religion/islamic-items': 'prayer-mats=Prayer Mats;quran=Quran;attars-islamic-items=Attars;prayer-caps=Prayer Caps;quran-stands-rehal=Quran Stands (Rehal)',
-  'religion/malas-rosaries': 'rudraksha-malas=Rudraksha Malas;sandalwood-malas=Sandalwood Malas;crystal-malas=Crystal Malas;tulsi-malas=Tulsi Malas;japa-mala-bags-gomukhi=Japa Mala Bags (Gomukhi)',
-  'religion/religious-books': 'ramayana-and-mahabharata=Ramayana & Mahabharata;bhagavad-gita=Bhagavad Gita;puranas-and-stotras=Puranas & Stotras;hanuman-chalisa-and-aarti-sangrah=Hanuman Chalisa & Aarti Sangrah',
-  'electronics/headphones': 'earphones=Earphones;true-wireless-earbuds=True Wireless Earbuds;over-ear-headphones=Over-Ear Headphones',
-  'electronics/speaker': 'soundbars=Soundbars;home-theatre=Home Theatre;bluetooth-speakers=Bluetooth Speakers',
-  'electronics/televisions': 'qled-tvs=QLED TVs;led-tvs=LED TVs;smart-tvs=Smart TVs;oled-tvs=OLED TVs',
-  'stainless-steel-vessels/dish-racks': 'dish-drainers=Dish Drainers;cutlery-holders=Cutlery Holders;plate-racks=Plate Racks',
-  'stainless-steel-vessels/pressure-cookers': 'cooker-accessories=Cooker Accessories;cooker-handles=Cooker Handles;safety-valves=Safety Valves;spare-gaskets=Spare Gaskets',
-  'furniture/wardrobe': 'shoe-racks=Shoe Racks;storage-cabinets=Storage Cabinets;wooden-wardrobes=Wooden Wardrobes;storage-units=Storage Units;bookshelves=Bookshelves;plastic-wardrobes=Plastic Wardrobes;cabinets=Cabinets;tv-units=TV Units',
-  'hardwares/fasteners': 'bolts=Bolts;screws=Screws;washers=Washers;rivets=Rivets;anchors=Anchors;nails=Nails;nuts=Nuts',
-  'hardwares/furniture-fittings': 'handles=Handles;castors-and-wheels=Castors & Wheels;drawer-slides=Drawer Slides',
+  'religion/religious-jewellery':
+    'om-pendants=Om Pendants;religious-pendants=Religious Pendants;kadas-religious=Kadas (Religious);rudraksha-bracelets=Rudraksha Bracelets',
+  'religion/aarti-puja-accessories':
+    'diyas-and-akhand-lamps=Diyas & Akhand Lamps;incense-holders=Incense Holders;aarti-thalis=Aarti Thalis;puja-bells=Puja Bells;agarbatti-stands=Agarbatti Stands;kalash-and-panchpatra=Kalash & Panchpatra;puja-thali-sets=Puja Thali Sets;puja-chowki-and-aasan=Puja Chowki & Aasan',
+  'religion/buddhist-jain-items':
+    'bibles=Bibles;singing-bowls=Singing Bowls;buddha-statues=Buddha Statues;jain-idols=Jain Idols;crosses-and-crucifixes=Crosses & Crucifixes;jesus-and-mary-statues=Jesus & Mary Statues;prayer-wheels=Prayer Wheels;rosary-beads=Rosary Beads',
+  'religion/festival-decor':
+    'diwali-diyas=Diwali Diyas;festival-wall-decor=Festival Wall Decor;rangoli=Rangoli',
+  'religion/islamic-items':
+    'prayer-mats=Prayer Mats;quran=Quran;attars-islamic-items=Attars;prayer-caps=Prayer Caps;quran-stands-rehal=Quran Stands (Rehal)',
+  'religion/malas-rosaries':
+    'rudraksha-malas=Rudraksha Malas;sandalwood-malas=Sandalwood Malas;crystal-malas=Crystal Malas;tulsi-malas=Tulsi Malas;japa-mala-bags-gomukhi=Japa Mala Bags (Gomukhi)',
+  'religion/religious-books':
+    'ramayana-and-mahabharata=Ramayana & Mahabharata;bhagavad-gita=Bhagavad Gita;puranas-and-stotras=Puranas & Stotras;hanuman-chalisa-and-aarti-sangrah=Hanuman Chalisa & Aarti Sangrah',
+  'electronics/headphones':
+    'earphones=Earphones;true-wireless-earbuds=True Wireless Earbuds;over-ear-headphones=Over-Ear Headphones',
+  'electronics/speaker':
+    'soundbars=Soundbars;home-theatre=Home Theatre;bluetooth-speakers=Bluetooth Speakers',
+  'electronics/televisions':
+    'qled-tvs=QLED TVs;led-tvs=LED TVs;smart-tvs=Smart TVs;oled-tvs=OLED TVs',
+  'stainless-steel-vessels/dish-racks':
+    'dish-drainers=Dish Drainers;cutlery-holders=Cutlery Holders;plate-racks=Plate Racks',
+  'stainless-steel-vessels/pressure-cookers':
+    'cooker-accessories=Cooker Accessories;cooker-handles=Cooker Handles;safety-valves=Safety Valves;spare-gaskets=Spare Gaskets',
+  'furniture/wardrobe':
+    'shoe-racks=Shoe Racks;storage-cabinets=Storage Cabinets;wooden-wardrobes=Wooden Wardrobes;storage-units=Storage Units;bookshelves=Bookshelves;plastic-wardrobes=Plastic Wardrobes;cabinets=Cabinets;tv-units=TV Units',
+  'hardwares/fasteners':
+    'bolts=Bolts;screws=Screws;washers=Washers;rivets=Rivets;anchors=Anchors;nails=Nails;nuts=Nuts',
+  'hardwares/furniture-fittings':
+    'handles=Handles;castors-and-wheels=Castors & Wheels;drawer-slides=Drawer Slides',
 };
 
 /** The homepage category strip, in the exact order and naming of youmartshop.com. */

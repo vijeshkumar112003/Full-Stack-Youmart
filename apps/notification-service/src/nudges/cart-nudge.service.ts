@@ -126,7 +126,13 @@ async function sendOne(
   };
   if (second) {
     if (!contact?.phone) return false;
-    await enqueueNotification({ channel: 'WHATSAPP', to: contact.phone, userId, templateKey: 'CART_NUDGE_2', data });
+    await enqueueNotification({
+      channel: 'WHATSAPP',
+      to: contact.phone,
+      userId,
+      templateKey: 'CART_NUDGE_2',
+      data,
+    });
     return true;
   }
   await addInboxMessage(userId, 'CART_NUDGE', data);
@@ -196,7 +202,10 @@ const SECOND_AFTER_MS = 24 * 3_600_000;
 export async function sendDueSecondNudges(now = new Date()): Promise<number> {
   const rows = await prisma.checkoutNudge.findMany({
     where: {
-      startedAt: { lte: new Date(now.getTime() - SECOND_AFTER_MS), gte: new Date(now.getTime() - GIVE_UP_MS) },
+      startedAt: {
+        lte: new Date(now.getTime() - SECOND_AFTER_MS),
+        gte: new Date(now.getTime() - GIVE_UP_MS),
+      },
       lastSentAt: { not: null },
     },
     take: 200,

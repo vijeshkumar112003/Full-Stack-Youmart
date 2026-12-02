@@ -450,8 +450,13 @@ const templates: Record<TemplateKey, Partial<Record<RenderableChannel, ChannelRe
         namespace: config.msg91WhatsappNamespace,
         category: 'MARKETING',
         components: {
-          ...(typeof data.photoUrl === 'string' && data.photoUrl ? { headerImageUrl: data.photoUrl } : {}),
-          bodyParams: [singleLine(data.customerName ?? 'there', 40) || 'there', singleLine(data.title, 60)],
+          ...(typeof data.photoUrl === 'string' && data.photoUrl
+            ? { headerImageUrl: data.photoUrl }
+            : {}),
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.title, 60),
+          ],
           urlButtonSuffix: `product/${String(data.slug)}#reviews`,
         },
       };
@@ -472,7 +477,9 @@ const templates: Record<TemplateKey, Partial<Record<RenderableChannel, ChannelRe
         namespace: config.msg91WhatsappNamespace,
         category: 'MARKETING',
         components: {
-          ...(typeof data.photoUrl === 'string' && data.photoUrl ? { headerImageUrl: data.photoUrl } : {}),
+          ...(typeof data.photoUrl === 'string' && data.photoUrl
+            ? { headerImageUrl: data.photoUrl }
+            : {}),
           bodyParams: [
             singleLine(data.customerName ?? 'there', 40) || 'there',
             singleLine(data.title, 60),

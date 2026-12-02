@@ -197,7 +197,13 @@ export async function verifyOtpCode({
   // name; notification-service reads it when sending). Best-effort.
   if (created.isNew && target.type === 'PHONE') {
     await enqueueNotification(
-      { channel: 'WHATSAPP', to: target.phone, templateKey: 'WELCOME', data: {}, userId: created.id },
+      {
+        channel: 'WHATSAPP',
+        to: target.phone,
+        templateKey: 'WELCOME',
+        data: {},
+        userId: created.id,
+      },
       { delayMs: 10 * 60_000 },
     );
   }

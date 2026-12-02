@@ -51,7 +51,10 @@ export async function registerForPush(): Promise<void> {
   if (status !== 'granted') return;
 
   const token = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
-  await api.notifications.registerPushDevice({ token, platform: Platform.OS === 'ios' ? 'ios' : 'android' });
+  await api.notifications.registerPushDevice({
+    token,
+    platform: Platform.OS === 'ios' ? 'ios' : 'android',
+  });
   await setJSON(TOKEN_KEY, token);
 }
 

@@ -53,7 +53,9 @@ export class Msg91WhatsappProvider implements NotificationProvider {
       componentsPayload.header_1 = {
         type: 'document',
         value: components.headerDocumentUrl,
-        ...(components.headerDocumentFilename ? { filename: components.headerDocumentFilename } : {}),
+        ...(components.headerDocumentFilename
+          ? { filename: components.headerDocumentFilename }
+          : {}),
       };
     }
     if (components.headerImageUrl) {

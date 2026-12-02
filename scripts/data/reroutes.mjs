@@ -75,13 +75,17 @@ const ARTIFICIAL_STRAYS = [
  * Non-bath items mixed into the bath fittings delivery, matched on "title | path" (curtains in
  * Shower Panels, potty seats in Toilet Seats, pools in Whirlpool Tubs...).
  */
-const NOT_A_HOLDER = '(?![^|]*(holder|\\bring\\b(?! ?-? ?spun)|rack|\\brod\\b|\\bbar\\b|hanger|stand|hook|shelf|clip))';
+const NOT_A_HOLDER =
+  '(?![^|]*(holder|\\bring\\b(?! ?-? ?spun)|rack|\\brod\\b|\\bbar\\b|hanger|stand|hook|shelf|clip))';
 const NOT_CURTAIN_PART = '(?![^|]*(shower|hook|\\brings?\\b|\\brod\\b|bracket|clip|track))';
 const BATH_STRAYS = [
   [/^[^|]*(backdrop|foil curtain|fringe curtain|tinsel curtain)/, 'Wedding Backdrops'],
   // Window / door curtains (shower curtains stay with the shower panels; curtain hooks with hooks).
   [new RegExp(`^${NOT_CURTAIN_PART}[^|]*blackout[^|]*\\|.*curtains`), 'Blackout Curtains'],
-  [new RegExp(`^${NOT_CURTAIN_PART}[^|]*(sheer|\\bnet\\b|tulle)[^|]*\\|.*curtains`), 'Sheer Curtains'],
+  [
+    new RegExp(`^${NOT_CURTAIN_PART}[^|]*(sheer|\\bnet\\b|tulle)[^|]*\\|.*curtains`),
+    'Sheer Curtains',
+  ],
   [new RegExp(`^${NOT_CURTAIN_PART}[^|]*window[^|]*\\|.*curtains`), 'Window Curtains'],
   [new RegExp(`^${NOT_CURTAIN_PART}[^|]*curtain[^|]*\\|.*curtains`), 'Door Curtains'],
   [/^(?![^|]*(litter|\bcats?\b))[^|]*\|.*potty seats/, 'Potty Training'],
@@ -95,7 +99,10 @@ const BATH_STRAYS = [
     ),
     'Tissue Paper',
   ],
-  [/^(?![^|]*(brush|holder|stand))[^|]*(toilet (bowl )?cleaner|harpic|domex|sani fresh)/, 'Toilet Cleaners'],
+  [
+    /^(?![^|]*(brush|holder|stand))[^|]*(toilet (bowl )?cleaner|harpic|domex|sani fresh)/,
+    'Toilet Cleaners',
+  ],
   [/^(?![^|]*(brush|holder))[^|]*kitchen cleaner/, 'Kitchen Cleaners'],
   // Whirlpool is also a washing machine brand: spin caps, gear boxes, descalers, inlet hoses.
   [/scalegon|^[^|]*(descal[^|]*washing machine|washing machine[^|]*descal)/, 'Washing Machines'],
@@ -109,7 +116,10 @@ const BATH_STRAYS = [
     'Bathroom Cleaners',
   ],
   [/^[^|]*(gaming rug|area rug)/, 'Area Rugs'],
-  [/^[^|]*\b(bath mat|bathroom mat|shower mat|anti skid mat|anti - slip mat|floor mat)s?\b/, 'Bath Mats'],
+  [
+    /^[^|]*\b(bath mat|bathroom mat|shower mat|anti skid mat|anti - slip mat|floor mat)s?\b/,
+    'Bath Mats',
+  ],
   [
     /^(?![^|]*(brush|\bmat\b|scrub|sponge))[^|]*(swimming pool|kiddie pool|kids pool|paddling pool|baby pool|water pool|family pool)/,
     'Swimming',
@@ -144,7 +154,10 @@ const BATH_STRAYS = [
     'Kitchenware › Kitchen Organizers › Kitchen Organizers',
   ],
   [/^(?![^|]*(\btap\b|faucet))[^|]*(mixer grinder|blender|juicer)/, 'Mixer Grinders'],
-  [/^(?![^|]*(toilet|\btub\b|bathtub))[^|]*(splash guard|splash baffle)/, 'Kitchenware › Kitchen Organizers › Kitchen Organizers'],
+  [
+    /^(?![^|]*(toilet|\btub\b|bathtub))[^|]*(splash guard|splash baffle)/,
+    'Kitchenware › Kitchen Organizers › Kitchen Organizers',
+  ],
   [
     /^(?![^|]*(toilet|\btub\b|bathtub|bathroom|soap (dish|holder)))[^|]*(sponge holder|sink caddy|sink organi[sz]er)/,
     'Kitchenware › Kitchen Organizers › Kitchen Organizers',
@@ -159,7 +172,10 @@ const BATH_STRAYS = [
     /^(?![^|]*(health faucet|faucet|valve|\btap\b|diverter))[^|]*(hamster|gerbil|chinchilla|\bpets?\b[^|]*(shower|sprayer|bath)|dog bath|puppies)/,
     'Pet Supplies › Pet Grooming › Grooming Kits',
   ],
-  [/^(?![^|]*(dispenser|holder|brush|pump))[^|]*(dish ?wash(ing)? bar|dish wash bar|utensil cleaning|black soap)/, 'Dishwashing Bars'],
+  [
+    /^(?![^|]*(dispenser|holder|brush|pump))[^|]*(dish ?wash(ing)? bar|dish wash bar|utensil cleaning|black soap)/,
+    'Dishwashing Bars',
+  ],
   [
     /^(?![^|]*(dispenser|holder|brush|pump|caddy|tray))[^|]*(dishwash(er|ing)? liquid|dish soap|dish spray|liquid soap concentrate)/,
     'Dishwashing Liquids',
@@ -167,26 +183,41 @@ const BATH_STRAYS = [
   [/^(?![^|]*(holder|dispenser))[^|]*sanitizer spray/, 'Disinfectants'],
   [/^(?![^|]*(squeegee|wiper|brush))[^|]*glass cleaner/, 'Glass Cleaners'],
   [/^[^|]*(drain cleaner|drain opener|drain cleaning|dranex|hair catching claw)/, 'Drain Cleaners'],
-  [/^(?![^|]*(brush|plunger))[^|]*(all purpose cleaner|multi surface cleaner|cleaning combo)/, 'All Purpose Cleaners'],
+  [
+    /^(?![^|]*(brush|plunger))[^|]*(all purpose cleaner|multi surface cleaner|cleaning combo)/,
+    'All Purpose Cleaners',
+  ],
   [/^(?![^|]*(holder|hook|hanger|organi[sz]er))[^|]*\bmop\b/, 'Mops'],
   [
     /^(?![^|]*(pipe|hose|connection|\btap\b|faucet|shower|valve|\bcock\b|hook|hanger))[^|]*(water heater|geyser)/,
     'Instant Water Heaters',
   ],
   [/^(?![^|]*(\btap\b|faucet))[^|]*(solar panel|sprinkler)/, 'Sprinklers'],
-  [/^[^|]*(floor drain|backflow|anti core|sewer seal|drain pipe seal|anti - rat|anti rat|cockroach)/, 'Floor Drains'],
+  [
+    /^[^|]*(floor drain|backflow|anti core|sewer seal|drain pipe seal|anti - rat|anti rat|cockroach)/,
+    'Floor Drains',
+  ],
   [
     /^(?![^|]*(shower|faucet|geyser|basin|sink|drain|sewer|hanger|holder))[^|]*(garden (pipe|hose)|hose connector|pipe connector|connector joint|quick connector|pipe coupler|sprinkler pipe)/,
     'Hose Connectors',
   ],
   [/^(?![^|]*(\btap\b|\bcock\b|faucet))[^|]*(garden water pipe sprayer|hose nozzle)/, 'Sprayers'],
   [/^[^|]*embroidery/, 'Arts and Crafts › Embroidery Kits'],
-  [/^(?![^|]*splash)[^|]*(water (dam|stopper|barrier)|weather strip|liquid rubber|waterproofing)/, 'Sealants'],
-  [/^(?![^|]*(artificial|fake|faux|stool|hooks?\b))[^|]*(flower pots?|planters?|plant pots?)\b/, 'Pots & Planters'],
+  [
+    /^(?![^|]*splash)[^|]*(water (dam|stopper|barrier)|weather strip|liquid rubber|waterproofing)/,
+    'Sealants',
+  ],
+  [
+    /^(?![^|]*(artificial|fake|faux|stool|hooks?\b))[^|]*(flower pots?|planters?|plant pots?)\b/,
+    'Pots & Planters',
+  ],
   [/^[^|]*(incense|agarbatti|dhoop)/, 'Air Fresheners'],
   [/^[^|]*\bcandles?\b/, 'Candles'],
   [/^[^|]*(play ?dough|fundough)/, 'Modelling Clay'],
-  [/^(?![^|]*(\btap\b|faucet))[^|]*(water fountain|tabletop fountain|indoor fountain)/, 'Garden Fountains'],
+  [
+    /^(?![^|]*(\btap\b|faucet))[^|]*(water fountain|tabletop fountain|indoor fountain)/,
+    'Garden Fountains',
+  ],
   [/^[^|]*bird ?bath/, 'Bird Baths'],
   [/^[^|]*shelf brackets?/, 'Hardwares › Building Hardware › Brackets'],
   [/^[^|]*(shower hinges|glass door hinges?)/, 'Hardwares › Door & Cabinet Handles › Hinges'],
@@ -196,7 +227,10 @@ const BATH_STRAYS = [
     'Kitchenware › Kitchen Organizers › Kitchen Organizers',
   ],
   // Kitchen brushes (after the organisers: a sink caddy "with brush holder" is an organiser).
-  [/^(?![^|]*(toilet|commode|\bwc\b|bathroom|soap dish))[^|]*(dish|kitchen|utensil)[^|]*(\bbrush(es)?\b|\bscrubber\b)/, 'Scrubbers'],
+  [
+    /^(?![^|]*(toilet|commode|\bwc\b|bathroom|soap dish))[^|]*(dish|kitchen|utensil)[^|]*(\bbrush(es)?\b|\bscrubber\b)/,
+    'Scrubbers',
+  ],
   // Towels by title (the path rules above catch most).
   ...[
     [/(face towel|washcloth|wash cloth)/, 'Face Towels'],
@@ -204,7 +238,9 @@ const BATH_STRAYS = [
     [/(dish towel|flour sack|kitchen towel)/, 'Kitchen Towels'],
     [/(bath towel|towels for bath|gym towel)/, 'Bath Towels'],
   ].map(([re, to]) => [
-    new RegExp(`^${NOT_A_HOLDER}[^|]*${re.source}[^|]*\\|.*(towels|linen|cleaning cloths|exercise)`),
+    new RegExp(
+      `^${NOT_A_HOLDER}[^|]*${re.source}[^|]*\\|.*(towels|linen|cleaning cloths|exercise)`,
+    ),
     to,
   ]),
 ];
@@ -213,7 +249,10 @@ const BATH_STRAYS = [
 const NOT_A_FIXTURE = '(?![^|]*(faucet|shower|\\btap\\b|mixer|spray|valve))';
 const BATH_FIXTURE_STRAYS = [
   // No Kitchen Sinks menu item yet: the nearest sink shelf.
-  [new RegExp(`^${NOT_A_FIXTURE}[^|]*kitchen sink[^|]*(bowl|handmade|\\d+ ?x ?\\d+)`), 'Wash Basins'],
+  [
+    new RegExp(`^${NOT_A_FIXTURE}[^|]*kitchen sink[^|]*(bowl|handmade|\\d+ ?x ?\\d+)`),
+    'Wash Basins',
+  ],
   [new RegExp(`^${NOT_A_FIXTURE}[^|]*soap dispenser`), 'Soap Dishes'],
   [
     new RegExp(
@@ -221,14 +260,20 @@ const BATH_FIXTURE_STRAYS = [
     ),
     'Bathroom Shelves',
   ],
-  [/^(?![^|]*(toilet|commode|\bwc\b))[^|]*(dish|kitchen|utensil)[^|]*(\bbrush(es)?\b|\bscrub(ber)?s?\b|sponge)/, 'Scrubbers'],
+  [
+    /^(?![^|]*(toilet|commode|\bwc\b))[^|]*(dish|kitchen|utensil)[^|]*(\bbrush(es)?\b|\bscrub(ber)?s?\b|sponge)/,
+    'Scrubbers',
+  ],
   [
     /^[^|]*(spin scrubber|cleaning brush|scrubber brush|tile brush|floor brush|scrub brush|cloth brush|clothes brush|grout brush|gap brush)/,
     'Cleaning Brush Sets',
   ],
   [/^[^|]*(squeegee|\bwiper\b)/, 'Wipers'],
   [/^[^|]*grab bar/, 'Towel Racks'],
-  [new RegExp(`^${NOT_A_FIXTURE}(?![^|]*basin)[^|]*(wall hooks?|adhesive hooks?|door hooks?)`), 'Bathroom Hooks'],
+  [
+    new RegExp(`^${NOT_A_FIXTURE}(?![^|]*basin)[^|]*(wall hooks?|adhesive hooks?|door hooks?)`),
+    'Bathroom Hooks',
+  ],
   [/^[^|]*(connection pipe|connector pipe|supply line|inlet hose)/, 'Angle Valves'],
 ];
 
@@ -239,8 +284,41 @@ const kitchenTap = (name) => [
   [name],
 ];
 
-const BATH_ACCESSORIES = ['Bathroom Stools', 'Towel Racks', 'Towel Rings', 'Bathroom Hooks', 'Hooks', 'Soap Dishes', 'Toothbrush Holders', 'Bathroom Mirrors', 'Bathroom Shelves', 'Toilet Brushes', 'Toilet Paper Holders', 'Toilet Seats'];
-const BATH_FIXTURES = ['Kitchen Taps', 'Pillar Taps', 'Basin Mixers', 'Wall Mixers', 'Shower Mixers', 'Health Faucets', 'Overhead Showers', 'Hand Showers', 'Shower Heads', 'Shower Panels', 'Wash Basins', 'Countertop Basins', 'Corner Basins', 'Pedestal Basins', 'Freestanding Tubs', 'Corner Tubs', 'Whirlpool Tubs', 'Waste Couplings', 'Angle Valves'];
+const BATH_ACCESSORIES = [
+  'Bathroom Stools',
+  'Towel Racks',
+  'Towel Rings',
+  'Bathroom Hooks',
+  'Hooks',
+  'Soap Dishes',
+  'Toothbrush Holders',
+  'Bathroom Mirrors',
+  'Bathroom Shelves',
+  'Toilet Brushes',
+  'Toilet Paper Holders',
+  'Toilet Seats',
+];
+const BATH_FIXTURES = [
+  'Kitchen Taps',
+  'Pillar Taps',
+  'Basin Mixers',
+  'Wall Mixers',
+  'Shower Mixers',
+  'Health Faucets',
+  'Overhead Showers',
+  'Hand Showers',
+  'Shower Heads',
+  'Shower Panels',
+  'Wash Basins',
+  'Countertop Basins',
+  'Corner Basins',
+  'Pedestal Basins',
+  'Freestanding Tubs',
+  'Corner Tubs',
+  'Whirlpool Tubs',
+  'Waste Couplings',
+  'Angle Valves',
+];
 
 // --- arts and crafts delivery -------------------------------------------------------------------
 // Its source paths are reliable while its Target Names are not (hair oil under "Oil Colors", water
@@ -272,8 +350,14 @@ const ART_STRAYS = [
   [P('nails > nail polish'), 'Nail Polish'],
   [P('false nails|nail art'), 'Nail Care'],
   [P('false eyelashes'), 'Mascara'],
-  [P('make-up brushes|facial cleansing brushes|skin care tools', 'art brush|artist|paint'), 'Makeup Brushes'],
-  [P('temporary tattoos|tattoo accessories|hot & cold therapies', 'stencil'), 'Cosmetics › Body Care › Body Care'],
+  [
+    P('make-up brushes|facial cleansing brushes|skin care tools', 'art brush|artist|paint'),
+    'Makeup Brushes',
+  ],
+  [
+    P('temporary tattoos|tattoo accessories|hot & cold therapies', 'stencil'),
+    'Cosmetics › Body Care › Body Care',
+  ],
   // home, kitchen, garden, pets
   [P('feeding & watering'), 'Pet Feeding Accessories'],
   [P('water bottles'), 'Kitchenware › Plastic Household › Water Bottles'],
@@ -328,15 +412,27 @@ const ART_STRAYS = [
   [P('photobooth props'), 'Photo Booth Props'],
   [P('photo frames > poster frames'), 'Poster Frames'],
   [P('artwork > posters', 'poster colou?rs|poster paints?'), 'Poster Frames'],
-  [P('artwork > (art prints|paintings)', 'stretched canvas|blank canvas|canvas (board|panel)'), 'Painting Frames'],
+  [
+    P('artwork > (art prints|paintings)', 'stretched canvas|blank canvas|canvas (board|panel)'),
+    'Painting Frames',
+  ],
   [P('plaques & wall art|signs & plaques|wall stickers'), 'Decorative Showpieces'],
   [P('wall & tabletop frames'), 'Table Frames'],
   [P('albums & refills'), 'Scrapbooks'],
   // stationery
   // Paper trimmers / guillotines are craft cutting tools.
   [P('paper trimmers|guillotine', 'scissor'), 'Arts and Crafts › Craft Tools › Cutting Tools'],
-  [P('desktop calendars|clipboards|bulletin boards|magnetic boards|message boards', 'easel|scissor|drawing|doodle|writing (board|pad)|kids|\\bled\\b'), 'Stationary › Office Supplies › Office Supplies'],
-  [P('appointment books|writing pads & diaries > diaries|personal organisers'), 'Stationary › Notebooks › Diaries'],
+  [
+    P(
+      'desktop calendars|clipboards|bulletin boards|magnetic boards|message boards',
+      'easel|scissor|drawing|doodle|writing (board|pad)|kids|\\bled\\b',
+    ),
+    'Stationary › Office Supplies › Office Supplies',
+  ],
+  [
+    P('appointment books|writing pads & diaries > diaries|personal organisers'),
+    'Stationary › Notebooks › Diaries',
+  ],
   [P('composition notebooks'), 'Ruled Notebooks'],
   [P('copy & multipurpose paper'), 'Printer Paper'],
   [P('gel ink rollerball', 'scraper|palette'), 'Gel Pens'],
@@ -346,13 +442,25 @@ const ART_STRAYS = [
   [P('permanent markers'), 'Permanent Markers'],
   [P('dry erase & wet erase'), 'Whiteboard Markers'],
   [P('mechanical pencil', 'colou?r(ed)? pencil'), 'Mechanical Pencils'],
-  [P('fountain pens', 'calligraph|\\bnibs\\b|(spare|replacement|extra)\b[^,|]{0,24}\bnib|nib (set|pack|kit|only)|fountain pen ink|ink cartridges?\b'), 'Fountain Pens'],
+  [
+    P(
+      'fountain pens',
+      'calligraph|\\bnibs\\b|(spare|replacement|extra)\b[^,|]{0,24}\bnib|nib (set|pack|kit|only)|fountain pen ink|ink cartridges?\b',
+    ),
+    'Fountain Pens',
+  ],
   [P('stylus', 'fountain'), 'Electronics › Mobile Accessories › Mobile Accessories'],
   [P('inks, toners & cartridges'), 'Electronics › Printers › Printers'],
   // tools and hardware
-  [P('paint rollers|prep materials|wire brushes'), 'Tools › Construction Tools › Construction Tools'],
+  [
+    P('paint rollers|prep materials|wire brushes'),
+    'Tools › Construction Tools › Construction Tools',
+  ],
   [P('brushes & dusters'), 'Dusters'],
-  [P('caulking guns|> silicone|waterproofers', 'glue (stick|gun)'), 'Hardwares › Adhesives & Tapes › Sealants'],
+  [
+    P('caulking guns|> silicone|waterproofers', 'glue (stick|gun)'),
+    'Hardwares › Adhesives & Tapes › Sealants',
+  ],
   [P('epoxies'), 'Hardwares › Adhesives & Tapes › Adhesives'],
   [P('hot air guns|heat guns'), 'Heat Guns'],
   [P('soldering'), 'Soldering Tools'],
@@ -368,11 +476,20 @@ const ART_STRAYS = [
   [P('car styling|mud flaps'), 'Mud Flaps'],
   [P('registration plates'), 'Number Plate Frames'],
   [P('door protection'), 'Door Guards'],
-  [P('engine oil|oil additives|dashboard figurines'), 'Auto Accessories › Car Accessories › Car Accessories'],
+  [
+    P('engine oil|oil additives|dashboard figurines'),
+    'Auto Accessories › Car Accessories › Car Accessories',
+  ],
   [P('car covers'), 'Car Covers'],
   [P('emergency tool kits|vehicle tools|windscreen wipers'), 'Car Tool Kits'],
   [P('car accessories > interior accessories'), 'Air Fresheners'],
-  [P('paint & primer|speciality paint|paint cleaners|paint sprayers|paint roller|putty knives|hand tools > scrapers', 'acrylic sheet'), 'Tools › Construction Tools › Construction Tools'],
+  [
+    P(
+      'paint & primer|speciality paint|paint cleaners|paint sprayers|paint roller|putty knives|hand tools > scrapers',
+      'acrylic sheet',
+    ),
+    'Tools › Construction Tools › Construction Tools',
+  ],
   [P('respirators'), 'Tools › Safety Equipment › Safety Equipment'],
   [P('spanners'), 'Spanners'],
   [P('screwdriver sets'), 'Screwdriver Sets'],
@@ -387,22 +504,40 @@ const ART_STRAYS = [
   [P('towels > bath towels'), 'Bath Towels'],
   [P('scented oil diffusers'), 'Electric Diffusers'],
   [P('scented oils|deodorisers'), 'Air Fresheners'],
-  [P('tandoors & grills|outdoor heating|fire pits'), 'Furniture › Outdoor Furniture › Outdoor Furniture'],
-  [P('> soils|fertilizers & plant food|planting media'), 'Agri and Gardening › Garden Soil › Garden Soil'],
+  [
+    P('tandoors & grills|outdoor heating|fire pits'),
+    'Furniture › Outdoor Furniture › Outdoor Furniture',
+  ],
+  [
+    P('> soils|fertilizers & plant food|planting media'),
+    'Agri and Gardening › Garden Soil › Garden Soil',
+  ],
   [P('gas stoves|induction cooktop'), 'Induction Cooktops'],
-  [P('> wax >|waxing|massage creams|body oils|skin care > oils|carrier & essential oils', 'seal'), 'Cosmetics › Body Care › Body Care'],
+  [
+    P('> wax >|waxing|massage creams|body oils|skin care > oils|carrier & essential oils', 'seal'),
+    'Cosmetics › Body Care › Body Care',
+  ],
   [P('\\bface > foundation'), 'Foundation'],
   [P('\\bface > highlighters'), 'Cosmetics › Face Makeup › Highlighter'],
   [P('cuticle|nail tools|nail brushes|> nail art'), 'Nail Care'],
-  [P('hair styling tools > (brushes|combs)|shampoo & conditioner'), 'Cosmetics › Hair Care › Hair Care'],
-  [P('hair styling accessories > (claws|bun)|hair clips > |hair accessories > clips'), 'Hair Clips'],
+  [
+    P('hair styling tools > (brushes|combs)|shampoo & conditioner'),
+    'Cosmetics › Hair Care › Hair Care',
+  ],
+  [
+    P('hair styling accessories > (claws|bun)|hair clips > |hair accessories > clips'),
+    'Hair Clips',
+  ],
   [P('body paint|face paints'), 'Costume Props'],
   [P('household cleaners > toilet cleaners', 'liquid|gel'), 'Toilet Brushes'],
   [P('brushes > kitchen brushes'), 'Cleaning Brush Sets'],
   [P('all-purpose cleaners|stain removers'), 'All Purpose Cleaners'],
   [P('pruning saws'), 'Pruning Tools'],
   [P('saws & accessories|handsaw|chain saws|circular saw blades'), 'Saws'],
-  [P('angle grinders|grinder accessories|cutting tools > tool holders|power brushes'), 'Angle Grinders'],
+  [
+    P('angle grinders|grinder accessories|cutting tools > tool holders|power brushes'),
+    'Angle Grinders',
+  ],
   [P('rotary tool|cutting wheels|drill tool kits'), 'Cutting Machines'],
   [P('kitchen knife sets'), 'Kitchen Knife Sets'],
   [P('fruit and vegetable knives'), 'Vegetable Knives'],
@@ -421,7 +556,10 @@ const ART_STRAYS = [
   [P('paper bins'), 'Dustbins'],
   [P('toilet paper holders'), 'Toilet Paper Holders'],
   [P('> lunch boxes'), 'Kitchenware › Storage Containers › Lunch Boxes'],
-  [P('idols & figurines|dream catchers|indoor fountains|tapestries|decorative bowls'), 'Decorative Showpieces'],
+  [
+    P('idols & figurines|dream catchers|indoor fountains|tapestries|decorative bowls'),
+    'Decorative Showpieces',
+  ],
   [P('lanyards & wrist straps'), 'Electronics › Mobile Accessories › Mobile Accessories'],
   [P('door hardware & locks > hinges'), 'Hardwares › Door & Cabinet Handles › Hinges'],
   [P('musical toy'), 'Toys & Games › Musical Toys › Musical Toys'],
@@ -441,8 +579,14 @@ const ART_STRAYS = [
   [P('coffee tables'), 'Coffee Tables'],
   [P('patio furniture'), 'Garden Tables'],
   [P('notebook computer stands'), 'Laptop Stands'],
-  [P('pins & tacks|clips, clamps & rings|binder'), 'Stationary › Office Supplies › Office Supplies'],
-  [P('desk supplies organisers|pencil holders', 'brush|easel|plate'), 'Stationary › Office Supplies › Office Supplies'],
+  [
+    P('pins & tacks|clips, clamps & rings|binder'),
+    'Stationary › Office Supplies › Office Supplies',
+  ],
+  [
+    P('desk supplies organisers|pencil holders', 'brush|easel|plate'),
+    'Stationary › Office Supplies › Office Supplies',
+  ],
   [P('mounting tape|transparent tape|hook & loop strips|picture hangers'), 'Double-Sided Tapes'],
   [P('laptop messenger'), 'Laptop Bags'],
   [P('messenger & sling|canvas & beach tote|retail bags'), 'Sling Bags'],
@@ -488,8 +632,9 @@ const JEWEL_MAKING = {
   test(text) {
     const cut = text.lastIndexOf(' | ');
     return (
-      /beading|craft kits|craft supplies|craft materials|toys & games > arts & crafts/.test(text.slice(cut + 3)) &&
-      MAKING_WORDS.test(text.slice(0, cut))
+      /beading|craft kits|craft supplies|craft materials|toys & games > arts & crafts/.test(
+        text.slice(cut + 3),
+      ) && MAKING_WORDS.test(text.slice(0, cut))
     );
   },
 };
@@ -499,7 +644,10 @@ const JEWEL_STRAYS = [
   [JEWEL_MAKING, 'Jewellery Making Kits'],
   [P('indoor lighting'), 'Pendant Lights'],
   [P('keyrings & keychains|> key rings|keychain carabiners'), 'Keychains'],
-  [P('gymnastics|exercise & fitness|strength training|gym sets|braces, splints'), 'Fitness Accessories'],
+  [
+    P('gymnastics|exercise & fitness|strength training|gym sets|braces, splints'),
+    'Fitness Accessories',
+  ],
   [P('plant containers'), 'Agri and Gardening › Plant Stands › Plant Stands'],
   [P('cameras & photography', 'display|jewel|necklace|earring'), 'Camera Accessories'],
   [P('lingerie|sleep & lounge'), 'Babydolls'],
@@ -511,7 +659,13 @@ const JEWEL_STRAYS = [
   [P('mobile accessories'), 'Electronics › Mobile Accessories › Mobile Accessories'],
   [P('dogs > collars|dogs > toys'), 'Dog Leashes'],
   [P('cats > collars'), 'Cat Collars'],
-  [P('office supplies|binders|presentation supplies|identification badges', 'organi[sz]|storage|drawer|jewel|scrunchie|display|rack|holder'), 'Stationary › Office Supplies › Office Supplies'],
+  [
+    P(
+      'office supplies|binders|presentation supplies|identification badges',
+      'organi[sz]|storage|drawer|jewel|scrunchie|display|rack|holder',
+    ),
+    'Stationary › Office Supplies › Office Supplies',
+  ],
   [P('bar accessories|kitchen tools|kitchen storage'), 'Kitchen Tools'],
   [P('tableware', 'display|jewel|stand'), 'Tumblers'],
   [P('boxing'), 'Sports & Fitness › Boxing › Boxing'],
@@ -519,9 +673,15 @@ const JEWEL_STRAYS = [
   [/^[^|]*plier[^|]*\|[^|]*hand tools/, 'Pliers'],
   [P('hand tools'), 'Wrenches'],
   [P('bathroom fixtures|water pumps|hydraulics'), 'Hardwares › Clamps › Clamps'],
-  [/^[^|]*(diya|oil lamp)[^|]*\|/, 'Gifts & Frames › Decorative Showpieces › Decorative Showpieces'],
+  [
+    /^[^|]*(diya|oil lamp)[^|]*\|/,
+    'Gifts & Frames › Decorative Showpieces › Decorative Showpieces',
+  ],
   [P('seasonal decorations'), 'Christmas Decorations'],
-  [P('wind chimes|decorative accessories', 'display|jewel|organi|stand|riser|rack'), 'Gifts & Frames › Decorative Showpieces › Decorative Showpieces'],
+  [
+    P('wind chimes|decorative accessories', 'display|jewel|organi|stand|riser|rack'),
+    'Gifts & Frames › Decorative Showpieces › Decorative Showpieces',
+  ],
   [/^[^|]*\bsaree[^|]*\|[^|]*ethnic wear/, 'Sarees'],
   [/^[^|]*chunri[^|]*\|/, 'Gifts & Frames › Decorative Showpieces › Decorative Showpieces'],
   [/^[^|]*\btops?\b[^|]*\|[^|]*western wear/, 'Clothing › Topwear › Tops'],
@@ -530,12 +690,47 @@ const JEWEL_STRAYS = [
 const CHAIN_STRAYS = [
   [/^[^|]*lock[^|]*\|[^|]*(luggage|travel)/, 'Travel Locks'],
   [/^[^|]*lock[^|]*\|[^|]*cycl/, 'Padlocks'],
-  [P('door hardware|tarps & tie-downs|home improvement > hardware|safety signs|pulling & lifting|livestock|bathroom hardware'), 'Hardwares › Ropes & Chains › Chains'],
+  [
+    P(
+      'door hardware|tarps & tie-downs|home improvement > hardware|safety signs|pulling & lifting|livestock|bathroom hardware',
+    ),
+    'Hardwares › Ropes & Chains › Chains',
+  ],
   [P('car & motorbike care'), 'Car Cleaning'],
   [P('cycling|oils & fluids|engine tools|motorbike accessories'), 'Bike Tool Kits'],
   [P('outdoor power tool'), 'Tools › Power Tools › Saws'],
 ];
-const JEWEL_TARGETS = ['Pendant Necklaces', 'Nose Rings', 'Fashion Rings', 'Adjustable Rings', 'Chokers', 'Mangalsutra', 'Meenakari Jewellery', 'CZ Jewellery', 'Hair Pins', 'Drop Earrings', 'Scrunchies', 'Chain Bracelets', 'Hoop Earrings', 'Stud Earrings', 'Oxidised Jewellery', 'Gold-Plated Jewellery', 'Temple Jewellery', 'Pearl Jewellery', 'Jhumkas', 'Bangles', 'Hair Clips', 'Charm Bracelets', 'Hair Bands', 'Pendant Sets', 'Layered Necklaces', 'Jewellery Organizers', 'Cocktail Rings', 'Travel Jewellery Cases', 'Jewellery Stands'];
+const JEWEL_TARGETS = [
+  'Pendant Necklaces',
+  'Nose Rings',
+  'Fashion Rings',
+  'Adjustable Rings',
+  'Chokers',
+  'Mangalsutra',
+  'Meenakari Jewellery',
+  'CZ Jewellery',
+  'Hair Pins',
+  'Drop Earrings',
+  'Scrunchies',
+  'Chain Bracelets',
+  'Hoop Earrings',
+  'Stud Earrings',
+  'Oxidised Jewellery',
+  'Gold-Plated Jewellery',
+  'Temple Jewellery',
+  'Pearl Jewellery',
+  'Jhumkas',
+  'Bangles',
+  'Hair Clips',
+  'Charm Bracelets',
+  'Hair Bands',
+  'Pendant Sets',
+  'Layered Necklaces',
+  'Jewellery Organizers',
+  'Cocktail Rings',
+  'Travel Jewellery Cases',
+  'Jewellery Stands',
+];
 
 /** Per-target rules, checked before ART_STRAYS. */
 const ART_OWN = {
@@ -545,7 +740,12 @@ const ART_OWN = {
     [P('women > |girls > |bangles & bracelets'), 'Pearl Jewellery'],
   ],
   // Eyebrow / beard scissors are grooming tools.
-  Scissors: [[P("eyebrow|tweezers|eye care|beauty > tools|women's > sets"), 'Cosmetics › Grooming › Grooming']],
+  Scissors: [
+    [
+      P("eyebrow|tweezers|eye care|beauty > tools|women's > sets"),
+      'Cosmetics › Grooming › Grooming',
+    ],
+  ],
   'Paint Sets': [[P('paintbrush'), 'Paint Brushes']],
   'Paint Brushes': [[P('painting materials > paints'), 'Paint Sets']],
   'Modelling Clay': [[P('ceramic & pottery tools|modeling tools'), 'Clay Tools']],
@@ -555,7 +755,11 @@ const ART_OWN = {
   ],
   'Clay Tools': [[P('ceramics & pottery > clay|clay & dough', 'tool'), 'Modelling Clay']],
   'Drawing Pencils': [
-    [P('coloured pencils'), 'Arts and Crafts › Drawing Materials › Color Pencils', ['Stationary › Pencils & Erasers › Color Pencils']],
+    [
+      P('coloured pencils'),
+      'Arts and Crafts › Drawing Materials › Color Pencils',
+      ['Stationary › Pencils & Erasers › Color Pencils'],
+    ],
     [P('mechanical pencil'), 'Mechanical Pencils', ['Drawing Pencils']],
   ],
   'Color Pencils': [[P('wooden pencils', 'colou?r'), 'Drawing Pencils']],
@@ -568,18 +772,85 @@ const ART_OWN = {
  * (checked last, after the stray rules).
  */
 const ART_TWO_PLACES = {
-  Canvas: ['Arts and Crafts › Art Supplies › Canvas', ['Arts and Crafts › Drawing Materials › Canvas']],
-  'Color Pencils': ['Arts and Crafts › Drawing Materials › Color Pencils', ['Stationary › Pencils & Erasers › Color Pencils']],
-  Crayons: ['Arts and Crafts › Drawing Materials › Crayons', ['Stationary › Pencils & Erasers › Crayons']],
+  Canvas: [
+    'Arts and Crafts › Art Supplies › Canvas',
+    ['Arts and Crafts › Drawing Materials › Canvas'],
+  ],
+  'Color Pencils': [
+    'Arts and Crafts › Drawing Materials › Color Pencils',
+    ['Stationary › Pencils & Erasers › Color Pencils'],
+  ],
+  Crayons: [
+    'Arts and Crafts › Drawing Materials › Crayons',
+    ['Stationary › Pencils & Erasers › Crayons'],
+  ],
   Markers: ['Arts and Crafts › Drawing Materials › Markers', ['Stationary › Markers']],
-  'Sketch Pens': ['Arts and Crafts › Drawing Materials › Sketch Pens', ['Stationary › Markers › Sketch Pens']],
-  'Glue & Adhesives': ['Arts and Crafts › Craft Tools › Glue & Adhesives', ['Stationary › Glue & Adhesives']],
+  'Sketch Pens': [
+    'Arts and Crafts › Drawing Materials › Sketch Pens',
+    ['Stationary › Markers › Sketch Pens'],
+  ],
+  'Glue & Adhesives': [
+    'Arts and Crafts › Craft Tools › Glue & Adhesives',
+    ['Stationary › Glue & Adhesives'],
+  ],
   'Glue Guns': ['Arts and Crafts › Craft Tools › Glue Guns', ['Tools › Power Tools › Glue Guns']],
-  Scissors: ['Arts and Crafts › Craft Tools › Scissors', ['Stationary › Office Supplies › Scissors']],
+  Scissors: [
+    'Arts and Crafts › Craft Tools › Scissors',
+    ['Stationary › Office Supplies › Scissors'],
+  ],
   'Embroidery Kits': ['Arts and Crafts › Embroidery Kits', ['Clothing › Embroidery Kits']],
 };
 
-const ART_TARGETS = ['Calligraphy Sets', 'Glass Beads', 'Modelling Clay', 'Wooden Beads', 'Moulds', 'Canvas', 'Glue & Adhesives', 'DIY Craft Kits', 'Paint Sets', 'Nibs', 'DIY Kits', 'Glue Guns', 'Palettes', 'Drawing Boards', 'Cardstock', 'Oil Colors', 'Handmade Paper', 'Pearl Beads', 'Charcoal', 'Drawing Pencils', 'Origami Paper', 'Ink', 'Polymer Clay', 'Clay Tools', 'Drawing Sheets', 'Paint Brushes', 'Sketch Pens', 'Jewellery Making Kits', 'Cutting Tools', 'Display Easels', 'Portable Easels', 'Poster Colors', 'Acrylic Colors', 'Color Pencils', 'Embroidery Kits', 'Stencils', 'Kids Craft Kits', 'Punches', 'Crayons', 'Acrylic Beads', 'Table Easels', 'Scissors', 'Markers', 'Calligraphy Pens', 'Water Colors', 'Floor Easels', 'Scrapbook Paper', 'Seed Beads'];
+const ART_TARGETS = [
+  'Calligraphy Sets',
+  'Glass Beads',
+  'Modelling Clay',
+  'Wooden Beads',
+  'Moulds',
+  'Canvas',
+  'Glue & Adhesives',
+  'DIY Craft Kits',
+  'Paint Sets',
+  'Nibs',
+  'DIY Kits',
+  'Glue Guns',
+  'Palettes',
+  'Drawing Boards',
+  'Cardstock',
+  'Oil Colors',
+  'Handmade Paper',
+  'Pearl Beads',
+  'Charcoal',
+  'Drawing Pencils',
+  'Origami Paper',
+  'Ink',
+  'Polymer Clay',
+  'Clay Tools',
+  'Drawing Sheets',
+  'Paint Brushes',
+  'Sketch Pens',
+  'Jewellery Making Kits',
+  'Cutting Tools',
+  'Display Easels',
+  'Portable Easels',
+  'Poster Colors',
+  'Acrylic Colors',
+  'Color Pencils',
+  'Embroidery Kits',
+  'Stencils',
+  'Kids Craft Kits',
+  'Punches',
+  'Crayons',
+  'Acrylic Beads',
+  'Table Easels',
+  'Scissors',
+  'Markers',
+  'Calligraphy Pens',
+  'Water Colors',
+  'Floor Easels',
+  'Scrapbook Paper',
+  'Seed Beads',
+];
 
 // --- cosmetics delivery --------------------------------------------------------------------------
 // Its Target Names are mostly right and its Amazon paths are noisy (a trimmer under "cake sculpting
@@ -591,7 +862,11 @@ const COS_PLACES = [
   ['Foundation', /face > (foundation|bb creams|cc creams)/, /foundation|\bbb cream|\bcc cream/],
   ['Compact Powder', /compact powder/, /compact|pressed powder/],
   ['Concealer', /concealer/, /concealer/],
-  ['Cosmetics › Face Makeup › Highlighter', /highlighters & illuminators/, /highlight|illuminat|strobe/],
+  [
+    'Cosmetics › Face Makeup › Highlighter',
+    /highlighters & illuminators/,
+    /highlight|illuminat|strobe/,
+  ],
   ['Blush', /blushes/, /blush/],
   ['Bronzer', /bronzers/, /bronz/],
   ['Makeup Primer', /> primers|eyeshadow bases & primers/, /primer/],
@@ -602,7 +877,11 @@ const COS_PLACES = [
   ['Lipstick', /lipsticks|lip stains/, /lipstick|lip (tint|stain|crayon)/],
   ['Lip Gloss', /lip glosses/, /gloss/],
   ['Lip Liner', /lip liners/, /lip ?liner/],
-  ['Nail Polish', /nails > (nail polish|nail gel)$/, /nail (polish|paint|lacquer|enamel)|gel polish/],
+  [
+    'Nail Polish',
+    /nails > (nail polish|nail gel)$/,
+    /nail (polish|paint|lacquer|enamel)|gel polish/,
+  ],
   [
     'Nail Care',
     /nail polish remover|manicure & pedicure > nail care|cuticle|nail tools|manicure kits/,
@@ -618,8 +897,16 @@ const COS_PLACES = [
   ['Sunscreen', /sunscreen/, /sunscreen|\bspf|sun ?block/],
   ['Face Masks', /face masks|face pack/, /mask|face pack/],
   ['Body Scrubs', /body scrubs|facial scrubs/, /scrub/],
-  ['Body Lotion', /body lotions|body creams|body butters/, /body (lotion|cream|butter|milk)|hand (and|&) body/],
-  ['Body Wash', /body wash|bathing > body washes|bath & body > body washes/, /body wash|shower gel/],
+  [
+    'Body Lotion',
+    /body lotions|body creams|body butters/,
+    /body (lotion|cream|butter|milk)|hand (and|&) body/,
+  ],
+  [
+    'Body Wash',
+    /body wash|bathing > body washes|bath & body > body washes/,
+    /body wash|shower gel/,
+  ],
   ['Hand Cream', /hand creams/, /hand (moisturi[sz]ing )?(cream|lotion)/],
   ['Foot Care', /foot care|foot creams|callus|foot rasps/, /foot|heel|callus/],
   ['Hair Serum', /hair serums|hair regrowth/, /hair.*serum|serum.*hair/],
@@ -631,7 +918,11 @@ const COS_PLACES = [
   ['Perfumes', /fragrance > (perfume|eau de)/, /perfume|eau de|\bedp\b|\bedt\b|parfum/],
   ['Body Mists', /body sprays & mists/, /mist|body spray/],
   ['Beard Care', /beard (conditioners|oils)|moustache waxes/, /beard|moustache/],
-  ['Shaving', /razor|shaving sets|men's > (creams|gels|foams)$|aftershave/, /razor|shav|after ?shave/],
+  [
+    'Shaving',
+    /razor|shaving sets|men's > (creams|gels|foams)$|aftershave/,
+    /razor|shav|after ?shave/,
+  ],
   ['Trimmers', /trimmers|body groomers|hair clippers/, /trimmer|groomer|clipper/],
 ];
 /** Each target's own words: a title that names them keeps the product where it was filed. */
@@ -734,9 +1025,15 @@ const REROUTES = {
     [/construction|hard hat|industrial|safety helmet|site/, 'Tools › Safety Equipment › Helmets'],
     [/./, 'Bike Riding Gear'],
   ],
-  'Sports Shoes': [[/./, 'Sports & Fitness › Sports Shoes', ['Footwear › Sports Footwear › Sports Shoes']]],
+  'Sports Shoes': [
+    [/./, 'Sports & Fitness › Sports Shoes', ['Footwear › Sports Footwear › Sports Shoes']],
+  ],
   'Smart Bulbs': [
-    [/wi-?fi|\bapp\b|alexa|google home|smart|rgb|bluetooth|voice/, 'Electrical and Lights › LED Bulbs › Smart Bulbs', ['Electronics › Smart Devices › Smart Bulbs']],
+    [
+      /wi-?fi|\bapp\b|alexa|google home|smart|rgb|bluetooth|voice/,
+      'Electrical and Lights › LED Bulbs › Smart Bulbs',
+      ['Electronics › Smart Devices › Smart Bulbs'],
+    ],
     [/./, 'Electrical and Lights › LED Bulbs › Smart Bulbs'],
   ],
   // --- cleaning delivery ---
@@ -771,19 +1068,39 @@ const REROUTES = {
   // Fragrances: filed under Religion, shown on the Fragrances page too ---
   Attars: [[/./, 'Religion › Islamic Items › Attars', ['Cosmetics › Fragrances › Attars']]],
   // kitchen deliveries: names the Kitchenware menu (or Cleaning) lists twice - filed once, shown on both.
-  'Knife Sets': [[/./, 'Kitchenware › Knives › Knife Sets', ['Kitchenware › Crockery › Knife Sets']]],
-  Casseroles: [[/./, 'Kitchenware › Crockery › Casseroles', ['Kitchenware › Cookware › Casseroles']]],
+  'Knife Sets': [
+    [/./, 'Kitchenware › Knives › Knife Sets', ['Kitchenware › Crockery › Knife Sets']],
+  ],
+  Casseroles: [
+    [/./, 'Kitchenware › Crockery › Casseroles', ['Kitchenware › Cookware › Casseroles']],
+  ],
   'Plastic Bins': [
-    [/./, 'Kitchenware › Plastic Household › Plastic Bins', ['Kitchenware › Storage Containers › Plastic Bins']],
+    [
+      /./,
+      'Kitchenware › Plastic Household › Plastic Bins',
+      ['Kitchenware › Storage Containers › Plastic Bins'],
+    ],
   ],
   'Kitchen Organizers': [
-    [/./, 'Kitchenware › Kitchen Organizers › Kitchen Organizers', ['Kitchenware › Plastic Household › Kitchen Organizers']],
+    [
+      /./,
+      'Kitchenware › Kitchen Organizers › Kitchen Organizers',
+      ['Kitchenware › Plastic Household › Kitchen Organizers'],
+    ],
   ],
   'Garbage Bags': [
-    [/./, 'Cleaning Products › Garbage Bags › Garbage Bags', ['Kitchenware › Disposable Items › Garbage Bags']],
+    [
+      /./,
+      'Cleaning Products › Garbage Bags › Garbage Bags',
+      ['Kitchenware › Disposable Items › Garbage Bags'],
+    ],
   ],
   'Spice Containers': [
-    [/./, 'Kitchenware › Storage Containers › Spice Containers', ['Kitchenware › Plastic Household › Spice Containers']],
+    [
+      /./,
+      'Kitchenware › Storage Containers › Spice Containers',
+      ['Kitchenware › Plastic Household › Spice Containers'],
+    ],
   ],
   // footwear delivery: Loafers are under both Men's and Women's Footwear.
   Loafers: [
@@ -791,15 +1108,29 @@ const REROUTES = {
     [/./, "Footwear › Men's Footwear › Loafers"],
   ],
   // hardware delivery: the Hardwares menu lists these under two sub-menus - filed once, shown on both.
-  Hinges: [[/./, 'Hardwares › Door & Cabinet Handles › Hinges', ['Hardwares › Furniture Fittings › Hinges']]],
-  Brackets: [[/./, 'Hardwares › Building Hardware › Brackets', ['Hardwares › Door & Cabinet Handles › Brackets']]],
+  Hinges: [
+    [
+      /./,
+      'Hardwares › Door & Cabinet Handles › Hinges',
+      ['Hardwares › Furniture Fittings › Hinges'],
+    ],
+  ],
+  Brackets: [
+    [
+      /./,
+      'Hardwares › Building Hardware › Brackets',
+      ['Hardwares › Door & Cabinet Handles › Brackets'],
+    ],
+  ],
   ...Object.fromEntries(
     ['Anchors', 'Nails', 'Screws'].map((n) => [
       n,
       [[/./, `Hardwares › Fasteners › ${n}`, [`Hardwares › Building Hardware › ${n}`]]],
     ]),
   ),
-  Fasteners: [[/./, 'Hardwares › Fasteners › Fasteners', ['Hardwares › Building Hardware › Fasteners']]],
+  Fasteners: [
+    [/./, 'Hardwares › Fasteners › Fasteners', ['Hardwares › Building Hardware › Fasteners']],
+  ],
   // electronics delivery: its "Keyboards" are computer keyboards (the menu also has musical ones).
   Keyboards: [
     [/gaming keyboards/, 'Electronics › Gaming Accessories › Gaming Keyboards'],
@@ -887,7 +1218,13 @@ const REROUTES = {
           : []),
         // Hooks is in Bath Fittings and in Hardwares: filed under bath, listed on both.
         ...(name === 'Hooks'
-          ? [[/./, 'Bath Fittings › Bathroom Accessories › Hooks', ['Hardwares › Door & Cabinet Handles › Hooks']]]
+          ? [
+              [
+                /./,
+                'Bath Fittings › Bathroom Accessories › Hooks',
+                ['Hardwares › Door & Cabinet Handles › Hooks'],
+              ],
+            ]
           : []),
       ],
     ]),
@@ -899,11 +1236,16 @@ const REROUTES = {
   Chains: [...JEWEL_STRAYS, ...CHAIN_STRAYS, [/./, 'Fashion Jewellery › Necklaces › Chains']],
 
   // --- cosmetics delivery (see COS_PLACES) ---
-  ...Object.fromEntries(COS_TARGETS.map((name) => [name, [
-    ...(COS_FIRST[name] ?? []),
-    ...cosmeticRules(name),
-    ...(COS_HOME[name] ? [[/./, ...COS_HOME[name]]] : []),
-  ]])),
+  ...Object.fromEntries(
+    COS_TARGETS.map((name) => [
+      name,
+      [
+        ...(COS_FIRST[name] ?? []),
+        ...cosmeticRules(name),
+        ...(COS_HOME[name] ? [[/./, ...COS_HOME[name]]] : []),
+      ],
+    ]),
+  ),
   // --- arts and crafts delivery (see ART_STRAYS) ---
   ...Object.fromEntries(
     ART_TARGETS.map((name) => [
@@ -1067,20 +1409,48 @@ const STAT_RULES = {
     [/./, 'Stationary › Markers › Highlighters'],
   ],
   'Lunch Boxes': [
-    [/^[^|]*plastic/, 'Stationary › School Supplies › Lunch Boxes', ['Kitchenware › Storage Containers › Lunch Boxes', 'Kitchenware › Plastic Household › Lunch Boxes']],
-    [/./, 'Stationary › School Supplies › Lunch Boxes', ['Kitchenware › Storage Containers › Lunch Boxes']],
+    [
+      /^[^|]*plastic/,
+      'Stationary › School Supplies › Lunch Boxes',
+      [
+        'Kitchenware › Storage Containers › Lunch Boxes',
+        'Kitchenware › Plastic Household › Lunch Boxes',
+      ],
+    ],
+    [
+      /./,
+      'Stationary › School Supplies › Lunch Boxes',
+      ['Kitchenware › Storage Containers › Lunch Boxes'],
+    ],
   ],
   Diaries: [
-    [/^[^|]*(personali[sz]|customi[sz]|with name|gift|leather)/, 'Stationary › Notebooks › Diaries', ['Gifts & Frames › Personalized Gifts › Diaries']],
+    [
+      /^[^|]*(personali[sz]|customi[sz]|with name|gift|leather)/,
+      'Stationary › Notebooks › Diaries',
+      ['Gifts & Frames › Personalized Gifts › Diaries'],
+    ],
     [/./, 'Stationary › Notebooks › Diaries'],
   ],
   'Art Supplies': [
-    [/./, 'Stationary › Art Supplies › Art Supplies', ['Arts and Crafts › Art Supplies › Art Supplies', 'Stationary › School Supplies › Art Supplies']],
+    [
+      /./,
+      'Stationary › Art Supplies › Art Supplies',
+      [
+        'Arts and Crafts › Art Supplies › Art Supplies',
+        'Stationary › School Supplies › Art Supplies',
+      ],
+    ],
   ],
   // Kitchen scales to Kitchen Tools, the rest (body, pocket, luggage) to Measuring Tools.
   Scales: [
-    [/^[^|]*(kitchen|food|cooking|baking)[^|]*\|[^|]*(small kitchen|health monitors|scales & balances|kitchen & dining)/, 'Kitchenware › Kitchen Tools'],
-    [P('small kitchen|health monitors|scales & balances|luggage|kitchen & dining'), 'Tools › Measuring Tools'],
+    [
+      /^[^|]*(kitchen|food|cooking|baking)[^|]*\|[^|]*(small kitchen|health monitors|scales & balances|kitchen & dining)/,
+      'Kitchenware › Kitchen Tools',
+    ],
+    [
+      P('small kitchen|health monitors|scales & balances|luggage|kitchen & dining'),
+      'Tools › Measuring Tools',
+    ],
   ],
   Scientific: [
     [P('learning & education|science kits'), 'STEM Toys'],
@@ -1088,11 +1458,23 @@ const STAT_RULES = {
   ],
   Compasses: [
     [P('car accessories|car & motorbike'), 'Auto Accessories › Car Accessories › Car Accessories'],
-    [P('sports gadgets|decorative|outdoor recreation|camping|keyrings', 'antique|vintage|brass|nautical|vastu|engraved') , 'Tools › Measuring Tools'],
-    [P('sports gadgets|decorative|outdoor recreation|camping|keyrings'), 'Gifts & Frames › Decorative Showpieces › Decorative Showpieces'],
+    [
+      P(
+        'sports gadgets|decorative|outdoor recreation|camping|keyrings',
+        'antique|vintage|brass|nautical|vastu|engraved',
+      ),
+      'Tools › Measuring Tools',
+    ],
+    [
+      P('sports gadgets|decorative|outdoor recreation|camping|keyrings'),
+      'Gifts & Frames › Decorative Showpieces › Decorative Showpieces',
+    ],
   ],
   'Music Books': [
-    [P('music stands|music-making accessories'), 'Musical Instruments › Music Accessories & Audio › Stands'],
+    [
+      P('music stands|music-making accessories'),
+      'Musical Instruments › Music Accessories & Audio › Stands',
+    ],
     [P('learning & education'), 'Toys & Games › Educational & Building Toys › Learning Toys'],
   ],
   'Writing Pads': [
@@ -1100,7 +1482,12 @@ const STAT_RULES = {
     [/^[^|]*folding[^|]*\|[^|]*furniture/, 'Folding Chairs'],
     [P('furniture'), 'Office Chairs'],
   ],
-  'Printer Paper': [[P('printer accessories', 'paper\\b(?! (tray|output|input))'), 'Electronics › Printers › Printers']],
+  'Printer Paper': [
+    [
+      P('printer accessories', 'paper\\b(?! (tray|output|input))'),
+      'Electronics › Printers › Printers',
+    ],
+  ],
   'Expanding Files': [[P('expanding foams|sealants'), 'Sealants']],
   'Communication Skills': [[P('flash cards|learning & education'), 'Educational Games']],
   Registers: [[P('dress up & pretend|shops & accessories'), 'Pretend Play']],
@@ -1115,7 +1502,8 @@ const STAT_RULES = {
     [P('fragrance|body sprays'), 'Body Mists'],
   ],
 };
-for (const [name, rules] of Object.entries(STAT_RULES)) REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
+for (const [name, rules] of Object.entries(STAT_RULES))
+  REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
 
 // --- gift delivery --------------------------------------------------------------------------------
 // Occasion shelves (Birthday / Couple / Festive Gifts...) keep whatever is sold as a gift (watches,
@@ -1128,14 +1516,29 @@ const GIFT_RULES = {
     [P('living room furniture|furniture > tables'), 'Coffee Tables'],
     [P('furniture hardware'), 'Hardwares › Furniture Fittings'],
   ],
-  'Wall Frames': [[P('storage hooks|hooks & hangers'), 'Hardwares › Door & Cabinet Handles › Hooks']],
-  'Digital Frames': [[P('artwork > (paintings|art prints|posters)'), 'Gifts & Frames › Photo Frames › Painting Frames']],
+  'Wall Frames': [
+    [P('storage hooks|hooks & hangers'), 'Hardwares › Door & Cabinet Handles › Hooks'],
+  ],
+  'Digital Frames': [
+    [
+      P('artwork > (paintings|art prints|posters)'),
+      'Gifts & Frames › Photo Frames › Painting Frames',
+    ],
+  ],
   Certificates: [[P('jewellery'), 'Festive Gifts']],
   // Two places (Gifts › Personalized Gifts; Kitchenware): gift mugs live in Gifts, plastic ones are
   // also on Plastic Household, ceramic coffee mugs also on Crockery › Coffee Mugs.
   Mugs: [
-    [/^[^|]*plastic/, 'Gifts & Frames › Personalized Gifts › Mugs', ['Kitchenware › Plastic Household › Mugs']],
-    [/^[^|]*(ceramic|coffee|tea)/, 'Gifts & Frames › Personalized Gifts › Mugs', ['Kitchenware › Crockery › Coffee Mugs']],
+    [
+      /^[^|]*plastic/,
+      'Gifts & Frames › Personalized Gifts › Mugs',
+      ['Kitchenware › Plastic Household › Mugs'],
+    ],
+    [
+      /^[^|]*(ceramic|coffee|tea)/,
+      'Gifts & Frames › Personalized Gifts › Mugs',
+      ['Kitchenware › Crockery › Coffee Mugs'],
+    ],
     [/./, 'Gifts & Frames › Personalized Gifts › Mugs'],
   ],
   // Two places (Gifts › Personalized Gifts; Stationary › Pens): personalised / gift pens in Gifts
@@ -1143,22 +1546,34 @@ const GIFT_RULES = {
   Pens: [
     [P('nails|manicure'), 'Nail Care'],
     [P('mobile accessories'), 'Electronics › Mobile Accessories › Mobile Accessories'],
-    [{ test: (t) => GIFT_WORDS.test(t.slice(0, t.lastIndexOf(' | '))) }, 'Gifts & Frames › Personalized Gifts › Pens', ['Stationary › Pens']],
+    [
+      { test: (t) => GIFT_WORDS.test(t.slice(0, t.lastIndexOf(' | '))) },
+      'Gifts & Frames › Personalized Gifts › Pens',
+      ['Stationary › Pens'],
+    ],
     [/./, 'Stationary › Pens'],
   ],
 };
-for (const [name, rules] of Object.entries(GIFT_RULES)) REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
+for (const [name, rules] of Object.entries(GIFT_RULES))
+  REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
 
 // --- pet / music / car + garden deliveries --------------------------------------------------------
 // Generic names catch other shelves: "Pumps" (women's shoes), "Stainless Steel Bowls" (katori sets),
 // "Electronic Drums" (printer drum units), "Picks" (toothpicks), "Stands" (plant / kitchen stands)...
 // Moved by Amazon PATH; a pet-word title keeps a pet product where it was filed.
 const PET_TITLE = 'dog|cat\\b|cats\\b|kitten|puppy|\\bpets?\\b|bird|parrot|fish|aquarium';
-const TOY_INSTRUMENTS = [[P('musical toy instruments'), 'Toys & Games › Musical Toys › Musical Toys']];
+const TOY_INSTRUMENTS = [
+  [P('musical toy instruments'), 'Toys & Games › Musical Toys › Musical Toys'],
+];
 const DECOR = 'Gifts & Frames › Decorative Showpieces › Decorative Showpieces';
 const PMM_RULES = {
   // pet
-  'Stainless Steel Bowls': [[P('tableware|kitchen & dining', PET_TITLE), 'Kitchenware › Stainless Steel › Stainless Steel Utensils']],
+  'Stainless Steel Bowls': [
+    [
+      P('tableware|kitchen & dining', PET_TITLE),
+      'Kitchenware › Stainless Steel › Stainless Steel Utensils',
+    ],
+  ],
   'Nail Clippers': [[P('beauty|personal care|medical', PET_TITLE), 'Nail Care']],
   Pumps: [[P('> shoes'), "Women's Heels"]],
   Heaters: [
@@ -1178,17 +1593,29 @@ const PMM_RULES = {
     [P('identification badges', PET_TITLE), 'Stationary › Office Supplies › Office Supplies'],
     [P('labels, index', PET_TITLE), 'Stationary › Office Supplies › Labels'],
   ],
-  'Interactive Toys': [[P('toys & games', PET_TITLE), 'Toys & Games › Educational & Building Toys › Learning Toys']],
-  'Bird Toys': [[P('stuffed animals|soft toys', PET_TITLE), 'Toys & Games › Soft Toys › Soft Toys']],
+  'Interactive Toys': [
+    [P('toys & games', PET_TITLE), 'Toys & Games › Educational & Building Toys › Learning Toys'],
+  ],
+  'Bird Toys': [
+    [P('stuffed animals|soft toys', PET_TITLE), 'Toys & Games › Soft Toys › Soft Toys'],
+  ],
   'Cat Toys': [[P('stuffed animals|soft toys', PET_TITLE), 'Toys & Games › Soft Toys › Soft Toys']],
   Harnesses: [[P('baby safety'), 'Baby Care › Baby Safety']],
   'Dog Kennels': [[P('household cleaners'), 'Disinfectants']],
   'pet Grooming Kits': [[/./, 'Pet Supplies › Pet Grooming › Grooming Kits']],
   // music
-  Cables: [[P('computers & accessories|mobiles & accessories|cord management'), 'Electronics › Mobile Accessories › Cables']],
+  Cables: [
+    [
+      P('computers & accessories|mobiles & accessories|cord management'),
+      'Electronics › Mobile Accessories › Cables',
+    ],
+  ],
   Amplifiers: [[P('car electronics'), 'Auto Accessories › Car Accessories › Car Accessories']],
   'Electronic Drums': [...TOY_INSTRUMENTS, [P('printers'), 'Electronics › Printers › Printers']],
-  Picks: [[P('kitchen & dining'), 'Kitchenware › Kitchen Tools'], [P('oral care'), undefined]],
+  Picks: [
+    [P('kitchen & dining'), 'Kitchenware › Kitchen Tools'],
+    [P('oral care'), undefined],
+  ],
   Tabla: [...TOY_INSTRUMENTS, [P('home & d.cor'), DECOR]],
   Harmoniums: [...TOY_INSTRUMENTS, [P('home & d.cor'), DECOR]],
   Stands: [
@@ -1197,31 +1624,77 @@ const PMM_RULES = {
     [P('large appliances'), 'Home Appliances › Washing Machines › Washing Machines'],
     [P('home fragrance|decorative'), DECOR],
     [P('laptop|monitor accessories|tablet accessories'), 'Laptop Stands'],
-    [P('cameras & photography|photo & video|mobile accessories > (mounts|stands)'), 'Camera Accessories'],
+    [
+      P('cameras & photography|photo & video|mobile accessories > (mounts|stands)'),
+      'Camera Accessories',
+    ],
     [P('bathroom hardware|bathroom accessories'), 'Bath Fittings › Bathroom Accessories'],
     [P('office supplies|office paper products'), 'Stationary › Office Supplies › Office Supplies'],
     [P('motorbike|cycling'), 'Auto Accessories › Bike Accessories'],
   ],
-  'Keyboard Stands': [[P('keyboards, mice'), 'Electronics › Computer Accessories › Keyboards'], [P('laptop'), 'Laptop Stands']],
+  'Keyboard Stands': [
+    [P('keyboards, mice'), 'Electronics › Computer Accessories › Keyboards'],
+    [P('laptop'), 'Laptop Stands'],
+  ],
   'Instrument Cases': [[P('pencil cases'), 'Stationary › School Supplies › Pencil Cases']],
   // car + garden ("match")
   'Tool Boxes': [
-    [P('car & motorbike|cycling'), 'Auto Accessories › Tool Kits › Tool Boxes', ['Tools › Tool Boxes & Organizers › Tool Boxes']],
-    [/./, 'Tools › Tool Boxes & Organizers › Tool Boxes', ['Auto Accessories › Tool Kits › Tool Boxes']],
+    [
+      P('car & motorbike|cycling'),
+      'Auto Accessories › Tool Kits › Tool Boxes',
+      ['Tools › Tool Boxes & Organizers › Tool Boxes'],
+    ],
+    [
+      /./,
+      'Tools › Tool Boxes & Organizers › Tool Boxes',
+      ['Auto Accessories › Tool Kits › Tool Boxes'],
+    ],
   ],
-  'Plant Stands': [[/./, 'Agri and Gardening › Plant Stands › Plant Stands', ['Artificial Flowers and Plants › Plant Stands › Plant Stands']]],
-  'Seat Cushions': [[P('home & kitchen > furniture'), 'Home Furnishing › Cushions & Pillows › Cushions']],
+  'Plant Stands': [
+    [
+      /./,
+      'Agri and Gardening › Plant Stands › Plant Stands',
+      ['Artificial Flowers and Plants › Plant Stands › Plant Stands'],
+    ],
+  ],
+  'Seat Cushions': [
+    [P('home & kitchen > furniture'), 'Home Furnishing › Cushions & Pillows › Cushions'],
+  ],
   Cultivators: [[P('hair colou?r'), undefined]],
-  Shovels: [[P('sweeping'), 'Dustpans'], [P('kitchen & dining'), 'Kitchenware › Kitchen Tools']],
+  Shovels: [
+    [P('sweeping'), 'Dustpans'],
+    [P('kitchen & dining'), 'Kitchenware › Kitchen Tools'],
+  ],
   Sprayers: [[P('kitchen & dining'), 'Kitchenware › Kitchen Tools']],
-  Rakes: [[P('pet supplies'), 'Pet Supplies › Pet Grooming › Pet Brushes'], [P('hair'), undefined]],
-  'USB Chargers': [[P('mobiles & accessories|computers & accessories'), 'Electronics › Mobile Accessories › Chargers']],
+  Rakes: [
+    [P('pet supplies'), 'Pet Supplies › Pet Grooming › Pet Brushes'],
+    [P('hair'), undefined],
+  ],
+  'USB Chargers': [
+    [
+      P('mobiles & accessories|computers & accessories'),
+      'Electronics › Mobile Accessories › Chargers',
+    ],
+  ],
   'Garden Ornaments': [[P('aquarium'), 'Aquarium Accessories']],
 };
-for (const name of ['Pianos', 'Drum Sets', 'Percussion Instruments', 'Digital Pianos', 'Classical Guitars', 'Acoustic Guitars', 'Mouth Organs', 'Ukuleles', 'Violins', 'Microphones', 'Karaoke Machines']) {
+for (const name of [
+  'Pianos',
+  'Drum Sets',
+  'Percussion Instruments',
+  'Digital Pianos',
+  'Classical Guitars',
+  'Acoustic Guitars',
+  'Mouth Organs',
+  'Ukuleles',
+  'Violins',
+  'Microphones',
+  'Karaoke Machines',
+]) {
   PMM_RULES[name] = [...TOY_INSTRUMENTS, ...(PMM_RULES[name] ?? [])];
 }
-for (const [name, rules] of Object.entries(PMM_RULES)) REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
+for (const [name, rules] of Object.entries(PMM_RULES))
+  REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
 
 /** Storefront slug of the Baby Care main category. */
 const BABY_ROOT = 'baby-care';
@@ -1352,7 +1825,10 @@ export function routeProduct(targetName, title, categoryPath, rootOf) {
 // Strays are moved by Amazon PATH (caps, hair clips, surgical masks, table lamps...).
 const PB = 'Party Decorations › Birthday Decorations';
 const P_HATS = ['Party Decorations › Party Decoration Kits › Party Hats', [`${PB} › Party Hats`]];
-const P_TABLE = ['Party Decorations › Party Tableware › Table Decorations', ['Party Decorations › Wedding Decorations › Table Decorations']];
+const P_TABLE = [
+  'Party Decorations › Party Tableware › Table Decorations',
+  ['Party Decorations › Wedding Decorations › Table Decorations'],
+];
 const P_RIBBON = 'Party Decorations › Backdrop Decorations › Ribbons';
 const HAIR = [
   [P('ponytail holders|> clips'), 'Fashion Jewellery › Hair Accessories › Hair Clips'],
@@ -1375,13 +1851,22 @@ const PARTY_STRAYS = [
   [P('end tables'), 'Furniture › Tables › Side Tables'],
   [P('wall hooks'), 'Hardwares › Door & Cabinet Handles › Hooks'],
   [P('gardening > flower pots'), 'Agri and Gardening › Pots & Planters › Pots & Planters'],
-  [P('gardening > plant stands'), 'Agri and Gardening › Plant Stands › Plant Stands', ['Artificial Flowers and Plants › Plant Stands › Plant Stands']],
+  [
+    P('gardening > plant stands'),
+    'Agri and Gardening › Plant Stands › Plant Stands',
+    ['Artificial Flowers and Plants › Plant Stands › Plant Stands'],
+  ],
   [P('keyrings'), 'Keychains'],
   [P('pencil cases'), 'Stationary › School Supplies › Pencil Cases'],
   [P('sling & cross-body'), 'Travel & Accessories › Travel Bags › Sling Bags'],
   [P('laptop messenger'), 'Travel & Accessories › Travel Bags › Laptop Bags'],
   [P('water cartridges'), 'Water Purifiers'],
-  [P('gas lighters|pressers & mashers|whisks|cake sculpting|chocolate moulds|baking tools|disposable coffee filters|reusable baking cups'), 'Kitchenware › Kitchen Tools'],
+  [
+    P(
+      'gas lighters|pressers & mashers|whisks|cake sculpting|chocolate moulds|baking tools|disposable coffee filters|reusable baking cups',
+    ),
+    'Kitchenware › Kitchen Tools',
+  ],
   [P('nail polish'), 'Cosmetics › Makeup › Nail Polish'],
   [P('car parts'), 'Auto Accessories › Car Accessories › Car Accessories'],
   [P('idols & figurines', 'cake|topper'), DECOR],
@@ -1395,7 +1880,10 @@ const PARTY_RULES = {
   Ribbons: [
     ...PARTY_STRAYS,
     ...HAIR,
-    [P('christmas trees|tree decorations'), 'Party Decorations › Festival Decorations › Christmas Decorations'],
+    [
+      P('christmas trees|tree decorations'),
+      'Party Decorations › Festival Decorations › Christmas Decorations',
+    ],
     [P('diyas'), 'Party Decorations › Festival Decorations › Diwali Decorations'],
     [P('craft materials > .*ribbons'), P_RIBBON, ['Clothing › Clothing Accessories › Ribbons']],
     [/./, P_RIBBON],
@@ -1407,10 +1895,21 @@ const PARTY_RULES = {
   ],
   'Disposable Cups': [
     ...PARTY_STRAYS,
-    [/^[^|]*\bpaper\b.*\| [^|]*(cups|drinkware)/, 'Party Decorations › Party Tableware › Disposable Cups', ['Kitchenware › Disposable Items › Paper Cups']],
-    [/^[^|]*plastic.*\| [^|]*(cups|drinkware|glasses|tumblers)/, 'Party Decorations › Party Tableware › Disposable Cups', ['Kitchenware › Disposable Items › Plastic Cups']],
+    [
+      /^[^|]*\bpaper\b.*\| [^|]*(cups|drinkware)/,
+      'Party Decorations › Party Tableware › Disposable Cups',
+      ['Kitchenware › Disposable Items › Paper Cups'],
+    ],
+    [
+      /^[^|]*plastic.*\| [^|]*(cups|drinkware|glasses|tumblers)/,
+      'Party Decorations › Party Tableware › Disposable Cups',
+      ['Kitchenware › Disposable Items › Plastic Cups'],
+    ],
     [/^[^|]*plate/, 'Party Decorations › Party Tableware › Disposable Plates'],
-    [/^[^|]*(paper|disposable|areca|leaf|bagasse)[^|]*bowl|^[^|]*bowl[^|]*(paper|disposable|areca|leaf|bagasse)/, 'Kitchenware › Disposable Items › Paper Bowls'],
+    [
+      /^[^|]*(paper|disposable|areca|leaf|bagasse)[^|]*bowl|^[^|]*bowl[^|]*(paper|disposable|areca|leaf|bagasse)/,
+      'Kitchenware › Disposable Items › Paper Bowls',
+    ],
     [P('bowls'), 'Kitchenware › Crockery › Serving Bowls'],
     [P('coffee cups & mugs', 'disposable|paper'), 'Kitchenware › Crockery › Coffee Mugs'],
     [P('water & juice glasses', 'disposable|plastic'), 'Kitchenware › Crockery › Glassware'],
@@ -1418,31 +1917,80 @@ const PARTY_RULES = {
   ],
   'Disposable Plates': [
     ...PARTY_STRAYS,
-    [/^[^|]*(paper|areca|leaf|bagasse|palm|eco|biodegradable)/, 'Party Decorations › Party Tableware › Disposable Plates', ['Kitchenware › Disposable Items › Paper Plates']],
-    [/^[^|]*plastic/, 'Party Decorations › Party Tableware › Disposable Plates', ['Kitchenware › Disposable Items › Plastic Plates']],
+    [
+      /^[^|]*(paper|areca|leaf|bagasse|palm|eco|biodegradable)/,
+      'Party Decorations › Party Tableware › Disposable Plates',
+      ['Kitchenware › Disposable Items › Paper Plates'],
+    ],
+    [
+      /^[^|]*plastic/,
+      'Party Decorations › Party Tableware › Disposable Plates',
+      ['Kitchenware › Disposable Items › Plastic Plates'],
+    ],
   ],
   'Party Lights': [
     ...PARTY_STRAYS,
     [P('tea lights'), `${PB} › Candles`],
-    [P('seasonal indoor string lights'), 'Party Decorations › Backdrop Decorations › Party Lights', ['Electrical and Lights › Decorative Lights › String Lights']],
-    [P('pa & stage'), 'Party Decorations › Backdrop Decorations › Party Lights', ['Musical Instruments › Music Accessories & Audio › DJ Equipment']],
+    [
+      P('seasonal indoor string lights'),
+      'Party Decorations › Backdrop Decorations › Party Lights',
+      ['Electrical and Lights › Decorative Lights › String Lights'],
+    ],
+    [
+      P('pa & stage'),
+      'Party Decorations › Backdrop Decorations › Party Lights',
+      ['Musical Instruments › Music Accessories & Audio › DJ Equipment'],
+    ],
   ],
   'Birthday Candles': [
     ...PARTY_STRAYS,
-    [P('pillar candles|jar candles|tea lights|taper candles|votive candles|floating candles|candle sets|specialty candles', 'birthday|cake'), `${PB} › Candles`],
+    [
+      P(
+        'pillar candles|jar candles|tea lights|taper candles|votive candles|floating candles|candle sets|specialty candles',
+        'birthday|cake',
+      ),
+      `${PB} › Candles`,
+    ],
   ],
   'Flower Decorations': [
     ...PARTY_STRAYS,
-    [P('artificial flowers'), 'Party Decorations › Wedding Decorations › Flower Decorations', ['Artificial Flowers and Plants › Artificial Flowers › Decorative Flowers']],
+    [
+      P('artificial flowers'),
+      'Party Decorations › Wedding Decorations › Flower Decorations',
+      ['Artificial Flowers and Plants › Artificial Flowers › Decorative Flowers'],
+    ],
   ],
   'Costume Props': [...PARTY_STRAYS, ...HAIR],
   Streamers: [...PARTY_STRAYS, ...HAIR],
-  'Gift Bags': [...PARTY_STRAYS, [P('craft materials > gift boxes'), 'Gifts & Frames › Gift Sets & Greeting Cards › Gift Boxes']],
+  'Gift Bags': [
+    ...PARTY_STRAYS,
+    [P('craft materials > gift boxes'), 'Gifts & Frames › Gift Sets & Greeting Cards › Gift Boxes'],
+  ],
 };
-for (const name of ['Party Masks', 'Candles', 'Balloon Sets', 'Balloon Arches', 'Latex Balloons', 'Foil Balloons', 'Cake Toppers', 'Confetti', 'Wedding Backdrops', 'Anniversary Decorations', 'Baby Shower Decorations', 'Banners', 'Birthday Banners', 'Holi Decorations', 'Diwali Decorations', 'New Year Decorations', 'Christmas Decorations', 'Photo Booth Props']) {
+for (const name of [
+  'Party Masks',
+  'Candles',
+  'Balloon Sets',
+  'Balloon Arches',
+  'Latex Balloons',
+  'Foil Balloons',
+  'Cake Toppers',
+  'Confetti',
+  'Wedding Backdrops',
+  'Anniversary Decorations',
+  'Baby Shower Decorations',
+  'Banners',
+  'Birthday Banners',
+  'Holi Decorations',
+  'Diwali Decorations',
+  'New Year Decorations',
+  'Christmas Decorations',
+  'Photo Booth Props',
+]) {
   PARTY_RULES[name] = [...PARTY_STRAYS, ...(PARTY_RULES[name] ?? [])];
 }
-for (const [name, rules] of Object.entries(PARTY_RULES)) REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
+for (const [name, rules] of Object.entries(PARTY_RULES))
+  REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
 
 // --- toys delivery -------------------------------------------------------------------------------
 // "Baby Toys" / "Bath Toys" sit in two menus (Toys & Games > Baby & Bath Toys and Baby Care > Baby
@@ -1451,11 +1999,14 @@ for (const [name, rules] of Object.entries(PARTY_RULES)) REROUTES[name] = [...ru
 // "Kitchen Sets", gamepads under "Games Accessories", motorcycle covers under "Scooters", facial kits
 // under "Magic Kits"...) go to their own categories; medical apparel and engine oil are skipped
 // (no category for them in the app).
-const TOY_WORDS = 'toy|kids|kid\'s|children|child|play|pretend|role play|baby|girls|boys|doll';
+const TOY_WORDS = "toy|kids|kid's|children|child|play|pretend|role play|baby|girls|boys|doll";
 const TB = 'Toys & Games › Baby & Bath Toys';
 const BC = 'Baby Care › Baby Toys';
 const TOY_STRAYS = [
-  [P('models & educational materials'), 'Toys & Games › Educational & Building Toys › Learning Kits'],
+  [
+    P('models & educational materials'),
+    'Toys & Games › Educational & Building Toys › Learning Kits',
+  ],
   [P('professional medical supplies > .*aprons'), 'Home Furnishing › Aprons › Aprons'],
   [P('professional medical supplies|surgical gowns|overalls & coveralls|engine oils'), SKIP],
   [P('keyrings'), 'Keychains'],
@@ -1463,10 +2014,22 @@ const TOY_STRAYS = [
   [P('garden figurines'), 'Agri and Gardening › Garden Decor › Garden Statues'],
   [P('tyre inflators'), 'Auto Accessories › Tyre Accessories › Inflators'],
   [P('breakdown assistance'), 'Auto Accessories › Tool Kits › Emergency Tool Kits'],
-  [P('motorcycle covers|tilts & protective sheets'), 'Auto Accessories › Bike Accessories › Bike Covers'],
-  [P('registration plate holders'), 'Auto Accessories › Car Exterior Accessories › Number Plate Frames'],
-  [P('dashboard & trim care|car & motorbike care > .*cleaning kits'), 'Auto Accessories › Car Care › Car Cleaning'],
-  [P('pet supplies > dogs > .*interactive toys|pet supplies > cats'), 'Pet Supplies › Pet Toys › Interactive Toys'],
+  [
+    P('motorcycle covers|tilts & protective sheets'),
+    'Auto Accessories › Bike Accessories › Bike Covers',
+  ],
+  [
+    P('registration plate holders'),
+    'Auto Accessories › Car Exterior Accessories › Number Plate Frames',
+  ],
+  [
+    P('dashboard & trim care|car & motorbike care > .*cleaning kits'),
+    'Auto Accessories › Car Care › Car Cleaning',
+  ],
+  [
+    P('pet supplies > dogs > .*interactive toys|pet supplies > cats'),
+    'Pet Supplies › Pet Toys › Interactive Toys',
+  ],
   [P('fish & aquatics'), 'Aquarium Accessories'],
   [P('bath bombs'), 'Cosmetics › Body Care › Body Care'],
   [P('bath mats'), 'Bath Mats'],
@@ -1482,10 +2045,19 @@ const TOY_STRAYS = [
   [P('gaming mice'), 'Electronics › Gaming Accessories › Gaming Mouse'],
   [P('gaming keyboards'), 'Electronics › Gaming Accessories › Gaming Keyboards'],
   [P('computers & accessories > .*headsets'), 'Electronics › Gaming Accessories › Gaming Headsets'],
-  [P('video games|mobiles & accessories > .*(triggers|finger sleeves)'), 'Electronics › Gaming Accessories › Gaming Accessories'],
+  [
+    P('video games|mobiles & accessories > .*(triggers|finger sleeves)'),
+    'Electronics › Gaming Accessories › Gaming Accessories',
+  ],
   // Real kitchenware (not play sets).
-  [P('kitchen & dining > .*spice jars', TOY_WORDS), 'Kitchenware › Plastic Household › Spice Containers'],
-  [P('kitchen & dining > .*jars & containers', TOY_WORDS), 'Kitchenware › Storage Containers › Food Storage Jars'],
+  [
+    P('kitchen & dining > .*spice jars', TOY_WORDS),
+    'Kitchenware › Plastic Household › Spice Containers',
+  ],
+  [
+    P('kitchen & dining > .*jars & containers', TOY_WORDS),
+    'Kitchenware › Storage Containers › Food Storage Jars',
+  ],
   [P('kitchen & dining > .*knife sets', TOY_WORDS), 'Kitchenware › Knives › Kitchen Knife Sets'],
   [P('kitchen & dining > .*pot & pan sets', TOY_WORDS), 'Kitchenware › Cookware › Pots'],
   [P('kitchen & dining > .*casseroles', TOY_WORDS), 'Kitchenware › Crockery › Casseroles'],
@@ -1501,23 +2073,54 @@ const TOY_RULES = {
     [P('teethers'), `${BC} › Teethers`, [`${TB} › Baby Toys`]],
     [P('rattles'), `${BC} › Rattles`, [`${TB} › Baby Toys`]],
     [P('sound toys|musical'), `${BC} › Musical Toys`, [`${TB} › Baby Toys`]],
-    [P('playmats|floor gyms|activity cubes|early development|activity & play'), `${BC} › Activity Toys`, [`${TB} › Baby Toys`]],
+    [
+      P('playmats|floor gyms|activity cubes|early development|activity & play'),
+      `${BC} › Activity Toys`,
+      [`${TB} › Baby Toys`],
+    ],
     [P('bath toys'), `${TB} › Bath Toys`, [`${BC} › Bath Toys`]],
     [/./, `${TB} › Baby Toys`, [`${BC} › Baby Toys`]],
   ],
   'Bath Toys': [...TOY_STRAYS, [/./, `${TB} › Bath Toys`, [`${BC} › Bath Toys`]]],
 };
 for (const name of [
-  'Art & Craft Toys', 'Building Blocks', 'Toy Trains', 'Scooters', 'Fashion Dolls', 'Card Games',
-  'Toy Trucks', 'Construction Vehicles', 'Learning Kits', 'Slime & Putty', 'Die-Cast Cars',
-  'Learning Toys', 'Games Accessories', 'Sports Toys', 'Tricycles', 'Educational Games', 'Playhouses',
-  'Pretend Play', 'Family Games', 'STEM Toys', 'Magic Kits', 'Puzzles', 'Montessori Toys',
-  'Strategy Games', 'Kitchen Sets', 'Doctor Sets', 'Remote Control Toys', 'Toy Bikes', 'Doll Houses',
-  'Party Games', 'Construction Sets', 'Ride Ons',
+  'Art & Craft Toys',
+  'Building Blocks',
+  'Toy Trains',
+  'Scooters',
+  'Fashion Dolls',
+  'Card Games',
+  'Toy Trucks',
+  'Construction Vehicles',
+  'Learning Kits',
+  'Slime & Putty',
+  'Die-Cast Cars',
+  'Learning Toys',
+  'Games Accessories',
+  'Sports Toys',
+  'Tricycles',
+  'Educational Games',
+  'Playhouses',
+  'Pretend Play',
+  'Family Games',
+  'STEM Toys',
+  'Magic Kits',
+  'Puzzles',
+  'Montessori Toys',
+  'Strategy Games',
+  'Kitchen Sets',
+  'Doctor Sets',
+  'Remote Control Toys',
+  'Toy Bikes',
+  'Doll Houses',
+  'Party Games',
+  'Construction Sets',
+  'Ride Ons',
 ]) {
   TOY_RULES[name] = [...TOY_STRAYS, ...(TOY_RULES[name] ?? [])];
 }
-for (const [name, rules] of Object.entries(TOY_RULES)) REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
+for (const [name, rules] of Object.entries(TOY_RULES))
+  REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
 
 // --- travel delivery -----------------------------------------------------------------------------
 // "Water Bottles" sits in two menus (Travel & Accessories > Travel Bottles and Kitchenware > Plastic
@@ -1529,46 +2132,108 @@ for (const [name, rules] of Object.entries(TOY_RULES)) REROUTES[name] = [...rule
 const TRAVEL_STRAYS = [
   [P('skin care > .*(eye creams|eye serums)'), 'Cosmetics › Skin Care › Serums'],
   [P('skin care > .*(masks|face masks|wrinkle patches)'), 'Cosmetics › Skin Care › Face Masks'],
-  [P('dress up & pretend play > .*masks'), 'Party Decorations › Party Decoration Kits › Party Masks'],
+  [
+    P('dress up & pretend play > .*masks'),
+    'Party Decorations › Party Decoration Kits › Party Masks',
+  ],
   [P('motorbike accessories & parts > .*face masks'), 'Bike Riding Gear'],
   [P('hose parts & connectors'), 'Agri and Gardening › Irrigation Equipment › Hose Connectors'],
-  [P('large appliances > .*hoses|washer parts'), 'Agri and Gardening › Gardening Tools › Garden Hoses'],
+  [
+    P('large appliances > .*hoses|washer parts'),
+    'Agri and Gardening › Gardening Tools › Garden Hoses',
+  ],
   [P('kitchen sink aerators'), 'Bath Fittings › Taps & Faucets › Pillar Taps'],
-  [P('home improvement > electrical > .*(plug adapters|multi-outlets|adapters & multi-outlets)'), 'Electrical and Lights › Extension Boards › Adapters', ['Travel & Accessories › Travel Accessories › Universal Adapters']],
+  [
+    P('home improvement > electrical > .*(plug adapters|multi-outlets|adapters & multi-outlets)'),
+    'Electrical and Lights › Extension Boards › Adapters',
+    ['Travel & Accessories › Travel Accessories › Universal Adapters'],
+  ],
   [P('usb cables'), 'Electronics › Mobile Accessories › Cables'],
   [P('flashlights'), 'Electrical and Lights › Emergency Lights › Torch Lights'],
-  [P('cosmetic bags|make-up pouches|toiletry kits'), 'Travel & Accessories › Travel Organizers › Toiletry Bags'],
+  [
+    P('cosmetic bags|make-up pouches|toiletry kits'),
+    'Travel & Accessories › Travel Organizers › Toiletry Bags',
+  ],
   [P('watch boxes'), 'Wall Clock & Watches › Watch Accessories › Watch Boxes'],
   [P('school supplies > .*pencil cases'), 'Stationary › School Supplies › Pencil Cases'],
   [P('plant bags'), 'Agri and Gardening › Pots & Planters › Grow Bags'],
-  [P('padlocks'), 'Hardwares › Door Locks › Padlocks', ['Travel & Accessories › Luggage Accessories › Travel Locks']],
+  [
+    P('padlocks'),
+    'Hardwares › Door Locks › Padlocks',
+    ['Travel & Accessories › Luggage Accessories › Travel Locks'],
+  ],
   [P('helmet locks'), 'Auto Accessories › Bike Accessories › Helmet Accessories'],
   [P('bungee cords|ratcheting|tie-downs'), 'Hardwares › Ropes & Chains › Nylon Ropes'],
-  [P('office supplies > .*(tags & tickets|key tags|pricemarker labels)'), 'Stationary › Office Supplies › Labels'],
+  [
+    P('office supplies > .*(tags & tickets|key tags|pricemarker labels)'),
+    'Stationary › Office Supplies › Labels',
+  ],
   [P('produce storage bags'), 'Kitchenware › Kitchen Organizers › Kitchen Organizers'],
   [P('spice racks'), 'Kitchenware › Kitchen Organizers › Kitchen Organizers'],
   [P('bathroom shelves'), 'Bath Fittings › Bathroom Accessories › Bathroom Shelves'],
-  [P('baby > nursery > .*blankets'), 'Baby Care › Baby Bedding › Baby Blankets', ['Travel & Accessories › Travel Comfort › Travel Blankets']],
+  [
+    P('baby > nursery > .*blankets'),
+    'Baby Care › Baby Bedding › Baby Blankets',
+    ['Travel & Accessories › Travel Comfort › Travel Blankets'],
+  ],
   [P('home furnishing > .*comforters'), 'Home Furnishing › Blankets › Comforters'],
-  [P('sippy cups|baby > feeding > .*food storage'), 'Baby Care › Baby Feeding Bottles › Feeding Bottles'],
+  [
+    P('sippy cups|baby > feeding > .*food storage'),
+    'Baby Care › Baby Feeding Bottles › Feeding Bottles',
+  ],
   [P('kitchen & dining > .*> tumblers$'), 'Kitchenware › Crockery › Tumblers'],
-  [P('kitchen & dining > .*> lunch boxes$'), 'Kitchenware › Storage Containers › Lunch Boxes', ['Travel & Accessories › Travel Bottles › Travel Containers']],
-  [P('kitchen & dining > .*> (jars & containers|containers)$'), 'Kitchenware › Storage Containers › Food Storage Jars', ['Travel & Accessories › Travel Bottles › Travel Containers']],
+  [
+    P('kitchen & dining > .*> lunch boxes$'),
+    'Kitchenware › Storage Containers › Lunch Boxes',
+    ['Travel & Accessories › Travel Bottles › Travel Containers'],
+  ],
+  [
+    P('kitchen & dining > .*> (jars & containers|containers)$'),
+    'Kitchenware › Storage Containers › Food Storage Jars',
+    ['Travel & Accessories › Travel Bottles › Travel Containers'],
+  ],
 ];
 const TRAVEL_RULES = {
   'Water Bottles': [
     ...TRAVEL_STRAYS,
-    [P('kitchen & dining|school supplies'), 'Travel & Accessories › Travel Bottles › Water Bottles', ['Kitchenware › Plastic Household › Water Bottles']],
+    [
+      P('kitchen & dining|school supplies'),
+      'Travel & Accessories › Travel Bottles › Water Bottles',
+      ['Kitchenware › Plastic Household › Water Bottles'],
+    ],
     [/./, 'Travel & Accessories › Travel Bottles › Water Bottles'],
   ],
 };
 for (const name of [
-  'Passport Organizers', 'Eye Masks', 'Shoe Bags', 'Travel Blankets', 'Trolley Bags', 'Garment Bags',
-  'Sling Bags', 'Universal Adapters', 'Backpacks', 'Travel Chargers', 'Hard Shell', 'Travel Containers',
-  'Soft Luggage', 'Cabin Luggage', 'Luggage Tags', 'Laptop Bags', 'Travel Locks', 'Check-in Luggage',
-  'Toiletry Bags', 'Packing Cubes', 'Luggage Straps', 'Travel Wallets', 'Passport Holders',
-  'Duffel Bags', 'Toiletry Bottles', 'Power Banks', 'RFID Passport Covers',
+  'Passport Organizers',
+  'Eye Masks',
+  'Shoe Bags',
+  'Travel Blankets',
+  'Trolley Bags',
+  'Garment Bags',
+  'Sling Bags',
+  'Universal Adapters',
+  'Backpacks',
+  'Travel Chargers',
+  'Hard Shell',
+  'Travel Containers',
+  'Soft Luggage',
+  'Cabin Luggage',
+  'Luggage Tags',
+  'Laptop Bags',
+  'Travel Locks',
+  'Check-in Luggage',
+  'Toiletry Bags',
+  'Packing Cubes',
+  'Luggage Straps',
+  'Travel Wallets',
+  'Passport Holders',
+  'Duffel Bags',
+  'Toiletry Bottles',
+  'Power Banks',
+  'RFID Passport Covers',
 ]) {
   TRAVEL_RULES[name] = [...TRAVEL_STRAYS, ...(TRAVEL_RULES[name] ?? [])];
 }
-for (const [name, rules] of Object.entries(TRAVEL_RULES)) REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
+for (const [name, rules] of Object.entries(TRAVEL_RULES))
+  REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];

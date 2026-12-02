@@ -15,6 +15,8 @@ export function signLink(payload: string): string {
 
 export function makeDownloadToken(orderId: string, userId: string, ttlSeconds: number) {
   const expiresAt = Math.floor(Date.now() / 1000) + ttlSeconds;
-  const payload = Buffer.from(JSON.stringify({ o: orderId, u: userId, e: expiresAt })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ o: orderId, u: userId, e: expiresAt })).toString(
+    'base64url',
+  );
   return { token: `${payload}.${signLink(payload)}`, expiresAt };
 }

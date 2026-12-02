@@ -5,7 +5,6 @@ import { Router } from 'express';
 import { AppError } from '@youmart/errors';
 import { requireAuth, requireServiceOrUser } from '../authMiddleware';
 import { requireUserId } from '../authToken';
-import { config } from '../config';
 import { getInvoiceByOrderId, type InvoiceView } from '../invoice/invoice.service';
 import { makeDownloadToken, signLink } from '../invoice/link';
 
@@ -61,7 +60,6 @@ invoiceRouter.get('/order/:orderId/download', requireServiceOrUser, async (req, 
 // PDF in the system browser (which can't send the in-memory bearer token). The link carries an
 // HMAC-signed { orderId, userId, expiry } and is valid for 5 minutes; anything else is a 404.
 const LINK_TTL_SECONDS = 5 * 60;
-
 
 invoiceRouter.post('/order/:orderId/download-link', requireAuth, async (req, res) => {
   const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
