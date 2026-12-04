@@ -14,12 +14,14 @@ import { TileImage } from '@/components/category/TileImage';
 import type { ExploreMain, ExploreSub } from '@/lib/category-taxonomy';
 import { ArrangeCategories, useCategoryOrder } from './CategoryOrder';
 
-const ROUND_ARROW =
-  'flex size-[34px] items-center justify-center rounded-full border border-card-border bg-white text-brand shadow-carousel-arrow transition-colors hover:bg-brand hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-brand';
+// Page arrows on the grid's left and right edges (vertically centred, half outside the box).
+const SIDE_ARROW =
+  'absolute top-1/2 z-10 flex size-[40px] -translate-y-1/2 items-center justify-center rounded-full border border-card-border bg-white text-brand shadow-carousel-arrow transition-colors hover:bg-brand hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-brand';
 
 /**
- * DESKTOP ONLY (>= 1025px, `lg`): the client's "Explore Categories" redesign - 5 x 2 main-category
- * cards paged by the arrows (alphabetical), each with its own horizontally scrolling sub-category
+ * DESKTOP ONLY (>= 1025px, `lg`): "Shop by Categories" (the client's Explore Categories redesign) - 5 x 2 main-category
+ * cards paged by the arrows on the grid's left and right edges (alphabetical), each with its own
+ * horizontally scrolling sub-category
  * row; a sub-category opens its sub-to-sub list in a panel anchored to the card.
  */
 export function ExploreCategories({ mains: natural }: { mains: readonly ExploreMain[] }) {
@@ -51,7 +53,7 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
           >
             <span aria-hidden="true" className="h-[4px] w-[34px] rounded-full bg-brand" />
             <span>
-              Explore <span className="text-brand">Categories</span>
+              Shop by <span className="text-brand">Categories</span>
             </span>
           </h2>
           <p className="max-w-[390px] font-sans text-[12.5px] leading-[1.5] text-ink-body">
@@ -61,26 +63,8 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
           <div className="ml-auto flex items-center gap-[10px]">
             <button
               type="button"
-              onClick={() => go(page - 1)}
-              disabled={page === 0}
-              aria-label="Previous categories"
-              className={ROUND_ARROW}
-            >
-              <ChevronLeft aria-hidden="true" className="size-[18px]" strokeWidth={2.5} />
-            </button>
-            <button
-              type="button"
-              onClick={() => go(page + 1)}
-              disabled={page >= pages.length - 1}
-              aria-label="Next categories"
-              className={ROUND_ARROW}
-            >
-              <ChevronRight aria-hidden="true" className="size-[18px]" strokeWidth={2.5} />
-            </button>
-            <button
-              type="button"
               onClick={() => setArranging(true)}
-              className="ml-[16px] inline-flex h-[40px] items-center gap-[8px] rounded-[12px] border border-brand/30 bg-white px-[16px] font-ui text-[14px] font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eef3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="inline-flex h-[40px] items-center gap-[8px] rounded-[12px] border border-brand/30 bg-white px-[16px] font-ui text-[14px] font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eef3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <LayoutGrid aria-hidden="true" className="size-[16px]" />
               {custom ? 'My order' : 'Arrange'}
@@ -107,16 +91,42 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
             go(0);
           }}
         />
-        <ul className="mt-[14px] grid grid-cols-5 gap-[12px]">
-          {items.map((main) => (
-            <MainCard
-              key={main.slug}
-              main={main}
-              openSub={open?.startsWith(`${main.slug}/`) ? open.slice(main.slug.length + 1) : null}
-              onOpenSub={(sub) => setOpen(sub ? `${main.slug}/${sub}` : null)}
-            />
-          ))}
-        </ul>
+        <div className="relative mt-[14px]">
+          <ul className="grid grid-cols-5 gap-[12px]">
+            {items.map((main) => (
+              <MainCard
+                key={main.slug}
+                main={main}
+                openSub={
+                  open?.startsWith(`${main.slug}/`) ? open.slice(main.slug.length + 1) : null
+                }
+                onOpenSub={(sub) => setOpen(sub ? `${main.slug}/${sub}` : null)}
+              />
+            ))}
+          </ul>
+          {pages.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => go(page - 1)}
+                disabled={page === 0}
+                aria-label="Previous categories"
+                className={`${SIDE_ARROW} left-[-20px]`}
+              >
+                <ChevronLeft aria-hidden="true" className="size-[20px]" strokeWidth={2.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(page + 1)}
+                disabled={page >= pages.length - 1}
+                aria-label="Next categories"
+                className={`${SIDE_ARROW} right-[-20px]`}
+              >
+                <ChevronRight aria-hidden="true" className="size-[20px]" strokeWidth={2.5} />
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );
