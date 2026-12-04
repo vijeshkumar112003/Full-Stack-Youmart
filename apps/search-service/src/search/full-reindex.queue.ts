@@ -1,4 +1,4 @@
-import { createQueue, registerWorker } from '@youmart/queue';
+import { createQueue, getConnection, registerWorker } from '@youmart/queue';
 import { z } from 'zod';
 import { config } from '../config';
 import { logger } from '../logger';
@@ -14,9 +14,21 @@ export const fullReindexQueue = createQueue(FULL_REINDEX_QUEUE_NAME, FullReindex
 let worker: ReturnType<typeof registerWorker<FullReindexJob>> | undefined;
 
 export function startFullReindexWorker(): ReturnType<typeof registerWorker<FullReindexJob>> {
-  worker = registerWorker(FULL_REINDEX_QUEUE_NAME, FullReindexJob, async () => {
-    await fullReindex();
-  });
+  // A rebuild takes hours of full CPU, so an interrupted or failed one is NOT run again: a restart
+  // mid-rebuild otherwise re-queued it from scratch (2026-12-04) and every failure retried it. The
+  // next scheduled run (or an admin reindex) covers it.
+  worker = registerWorker(
+    FULL_REINDEX_QUEUE_NAME,
+    FullReindexJob,
+    async (_payload, job) => {
+      if (job.attemptsMade > 0) {
+        logger.warn({ jobId: job.id }, 'full reindex: not retrying a failed rebuild');
+        return;
+      }
+      await fullReindex();
+    },
+    { connection: getConnection(), maxStalledCount: 0 },
+  );
   return worker;
 }
 
@@ -31,12 +43,12 @@ export async function closeFullReindexWorker(): Promise<void> {
  * The NIGHTLY safety net (Ch6.3): a BullMQ repeatable "job scheduler"
  * (`upsertScheduler`, the same pattern settlement-service's weekly job
  * uses, Ch5.3) that fires `fullReindex()` on `FULL_REINDEX_SCHEDULE_CRON`
- * (default `0 2 * * *` - 2 AM daily). Idempotent: re-registering on every
+ * (default `30 21 * * 0` - Monday 03:00 IST, weekly). Idempotent: re-registering on every
  * service restart updates the existing schedule in place rather than
  * creating a duplicate. This is what SELF-HEALS any product that the
  * event-driven path missed (e.g. a reindex job that failed after
  * exhausting its retries, or an out-of-band DB fix) - Typesense can never
- * permanently drift from Postgres for more than one night.
+ * permanently drift from Postgres for more than a week.
  */
 export async function scheduleNightlyFullReindex(): Promise<void> {
   await fullReindexQueue.upsertScheduler(

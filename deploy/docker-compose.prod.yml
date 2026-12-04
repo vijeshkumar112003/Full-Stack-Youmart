@@ -60,6 +60,9 @@ services:
     image: typesense/typesense:30.2
     restart: unless-stopped
     command: '--data-dir=/data --api-key=${TYPESENSE_API_KEY}'
+    # At most 1.5 of the 2 vCPUs: a full rebuild (AI embeddings for every product) otherwise takes
+    # all of the CPU for hours and the website stops answering (2026-12-03).
+    cpus: 1.5
     volumes:
       - typesense_data:/data
     healthcheck:

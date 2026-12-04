@@ -1,3 +1,4 @@
+import { config } from '../config';
 import { logger } from '../logger';
 import { typesenseClient, isTypesenseNotFound } from '../typesenseClient';
 import { getProductForIndex, listProductsForIndex } from '../catalogClient';
@@ -162,7 +163,73 @@ async function listProductsForIndexWithRetry(cursor: string | undefined) {
  * physical collection is deleted only AFTER the swap succeeds.
  */
 export async function fullReindex(): Promise<{ indexed: number; collectionName: string }> {
-  const physicalName = `products_${Date.now()}`;
+  // One rebuild at a time: a second one (nightly job + admin button, or a retry) would build a
+  // second full copy on the same disk and double the CPU load.
+  if (reindexRunning) throw new ReindexBusyError();
+  reindexRunning = true;
+  try {
+    await removeLeftoverCollections();
+    await assertDiskRoomForRebuild();
+    return await buildAndSwap();
+  } finally {
+    reindexRunning = false;
+  }
+}
+
+let reindexRunning = false;
+
+export class ReindexBusyError extends Error {
+  constructor() {
+    super('a full search rebuild is already running');
+  }
+}
+
+/**
+ * A rebuild that dies mid-way (crash, restart, disk full) never reaches its catch block, so its
+ * half-built `products_<ts>` copy stays on disk forever. Those piled up to 5 copies (~10 GB) on
+ * live and filled the disk (2026-12-03 outage). Everything except the collection the alias points
+ * at is such a leftover - safe because only one rebuild runs at a time (above).
+ */
+async function removeLeftoverCollections(): Promise<void> {
+  const live = await currentPhysicalCollectionName();
+  if (!live) return; // no alias yet: nothing is known to be live, delete nothing
+  const prefix = `${PRODUCTS_ALIAS}_`;
+  const all = await typesenseClient.collections().retrieve();
+  for (const { name, num_documents } of all) {
+    if (name === live || !name.startsWith(prefix)) continue;
+    await typesenseClient
+      .collections(name)
+      .delete()
+      .then(() => logger.warn({ name, num_documents }, 'removed leftover search collection'))
+      .catch((err: unknown) => logger.warn({ err, name }, 'could not remove leftover collection'));
+  }
+}
+
+/** Typesense's own disk figures (`/metrics.json`). A rebuild holds a second full copy until the
+ * swap, so refuse to start without room for it rather than fill the disk and take search down. */
+async function assertDiskRoomForRebuild(): Promise<void> {
+  const minFreeBytes = config.fullReindexMinFreeGb * 1024 ** 3;
+  let free: number;
+  try {
+    const metrics = (await typesenseClient.metrics.retrieve()) as unknown as Record<
+      string,
+      unknown
+    >;
+    free = Number(metrics.system_disk_total_bytes) - Number(metrics.system_disk_used_bytes);
+  } catch (err) {
+    logger.warn({ err }, 'full reindex: could not read Typesense disk metrics - continuing');
+    return;
+  }
+  if (Number.isFinite(free) && free < minFreeBytes) {
+    const freeGb = Math.round((free / 1024 ** 3) * 10) / 10;
+    throw new Error(
+      `full reindex refused: only ${freeGb} GB free on the Typesense disk, needs ${config.fullReindexMinFreeGb} GB`,
+    );
+  }
+}
+
+async function buildAndSwap(): Promise<{ indexed: number; collectionName: string }> {
+  const physicalName = `${PRODUCTS_ALIAS}_${Date.now()}`;
   await typesenseClient.collections().create(buildCollectionSchema(physicalName));
 
   let indexed = 0;

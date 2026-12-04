@@ -35,8 +35,14 @@ const searchServiceEnvSchema = z.object({
   SERVICE_HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(5000),
   // Cron pattern (BullMQ repeatable job) for the nightly full-reindex
   // safety net - config-driven so dev can use a short interval without a
-  // code change. Default: 2 AM daily.
-  FULL_REINDEX_SCHEDULE_CRON: z.string().default('0 2 * * *'),
+  // code change. Container clocks are UTC. Default: WEEKLY, Monday 03:00 IST (Sun 21:30 UTC).
+  // Every product change already updates search the moment it happens, so this is only a
+  // safety net - and on live a full rebuild (AI embeddings for every product) takes ~7 hours of
+  // CPU on 2 vCPUs, so a daily 07:30 IST run kept the site slow/down every morning.
+  FULL_REINDEX_SCHEDULE_CRON: z.string().default('30 21 * * 0'),
+  // A rebuild holds a second full copy of the index until the swap; refuse to start without this
+  // much free space on Typesense's disk.
+  FULL_REINDEX_MIN_FREE_GB: z.coerce.number().positive().default(10),
   // Ch6.5: shared symmetric secret for self-minted service-to-service
   // HS256 tokens - DEDICATED, separate from the JWT_PUBLIC_KEY above (not
   // part of baseEnvSchema here since this service defines its own schema).
@@ -69,6 +75,7 @@ export interface SearchServiceConfig {
   jwtAudience: string;
   serviceHttpTimeoutMs: number;
   fullReindexScheduleCron: string;
+  fullReindexMinFreeGb: number;
   serviceJwtSecret: string;
   serviceTokenTtlSeconds: number;
   anthropicApiKey: string;
@@ -91,6 +98,7 @@ export const config: Readonly<SearchServiceConfig> = Object.freeze({
   jwtAudience: parsed.JWT_AUDIENCE,
   serviceHttpTimeoutMs: parsed.SERVICE_HTTP_TIMEOUT_MS,
   fullReindexScheduleCron: parsed.FULL_REINDEX_SCHEDULE_CRON,
+  fullReindexMinFreeGb: parsed.FULL_REINDEX_MIN_FREE_GB,
   serviceJwtSecret: parsed.SERVICE_JWT_SECRET,
   serviceTokenTtlSeconds: parsed.SERVICE_TOKEN_TTL_SECONDS,
   anthropicApiKey: parsed.ANTHROPIC_API_KEY,
