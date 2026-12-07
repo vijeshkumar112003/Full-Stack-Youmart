@@ -13,6 +13,7 @@ const FILES: Readonly<Record<string, number>> = {
   'anveri textiles': require('../../assets/brand-logos/anveri-textiles.webp'),
   'aqua-agro': require('../../assets/brand-logos/aqua-agro.webp'),
   areoveda: require('../../assets/brand-logos/areoveda.webp'),
+  aristocrat: require('../../assets/brand-logos/aristocrat.webp'),
   'asian aura': require('../../assets/brand-logos/asian-aura.webp'),
   'auto spare hub': require('../../assets/brand-logos/auto-spare-hub.webp'),
   autofact: require('../../assets/brand-logos/autofact.webp'),

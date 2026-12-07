@@ -11,6 +11,7 @@ export const BRAND_LOGO_FILES: Readonly<Record<string, string>> = {
   'anveri textiles': '/brand-logos/anveri-textiles.webp',
   'aqua-agro': '/brand-logos/aqua-agro.webp',
   areoveda: '/brand-logos/areoveda.webp',
+  aristocrat: '/brand-logos/aristocrat.webp',
   'asian aura': '/brand-logos/asian-aura.webp',
   'auto spare hub': '/brand-logos/auto-spare-hub.webp',
   autofact: '/brand-logos/autofact.webp',
