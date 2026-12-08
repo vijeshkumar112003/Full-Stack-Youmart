@@ -1,4 +1,5 @@
 import { BRAND_DOMAINS } from '@youmart/shared-client/src/brand-domains.data';
+import { bundledBrandLogo } from './brand-logo-files';
 
 // Brand logos are hotlinked from the Brandfetch Logo API (their terms require embedding the CDN
 // URL directly — no downloading or re-hosting). We only keep brand -> official domain.
@@ -11,6 +12,11 @@ export type BrandLogoType = 'logo' | 'icon';
 
 export function brandDomain(name: string): string | null {
   return BRAND_DOMAINS[name.trim().toLowerCase()] ?? null;
+}
+
+/** True when the brand tile can show a logo (a bundled file, or a known official domain). */
+export function hasBrandLogo(name: string): boolean {
+  return bundledBrandLogo(name) !== null || brandDomain(name) !== null;
 }
 
 /**

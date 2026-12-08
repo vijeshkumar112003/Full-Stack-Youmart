@@ -33,6 +33,7 @@ import {
 import { ProductCard } from '@/components/ProductCard';
 import { FilterSheet } from '@/components/FilterSheet';
 import { BrandLogo } from '@/components/BrandLogo';
+import { hasBrandLogo } from '@/lib/brand-logos';
 import { colors, font, radii, space } from '@/theme';
 
 const RAIL_W = 80;
@@ -247,8 +248,9 @@ export default function CategoryScreen() {
     groupSlugs,
   ]);
 
-  // Brands: the ones with products here first (most products first), then the rest of the
-  // category sheet's brands for this node.
+  // Brands: those with a logo first, then the text-only ones. Within each group, the ones with
+  // products here first (most products first), then the rest of the category sheet's brands for
+  // this node. "Generic" / "Others" always last.
   const brands = useMemo(() => {
     const facet =
       data?.filters?.filters.find((f) => f.key === 'brand')?.values?.filter((v) => v.count > 0) ??
@@ -256,7 +258,10 @@ export default function CategoryScreen() {
     const stocked = [...facet].sort((a, b) => b.count - a.count).map((v) => v.value);
     const seen = new Set(stocked.map((b) => b.toLowerCase()));
     const listed = brandsFor(path).filter((b) => !seen.has(b.toLowerCase()));
-    const all = [...stocked, ...listed];
+    const generic = (b: string) => /^(generic|unbranded|others?)$/i.test(b.trim());
+    const rank = (b: string) => (generic(b) ? 2 : hasBrandLogo(b) ? 0 : 1);
+    // Array sort is stable, so the "stocked, then listed" order is kept inside each group.
+    const all = [...stocked, ...listed].sort((a, b) => rank(a) - rank(b));
     // The brand picked on Home (Top Brands) goes first, right after "All", so it's visible without
     // swiping; brands picked here stay in place (no jumping tiles). The selected brand always has
     // a tile, even if this category lists it nowhere else.
