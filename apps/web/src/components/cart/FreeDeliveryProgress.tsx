@@ -1,10 +1,11 @@
-import { Bike, PartyPopper } from 'lucide-react';
+import { PartyPopper } from 'lucide-react';
 import {
   FREE_DELIVERY_MIN,
   formatMoney,
   freeDeliveryProgress,
   type Money,
 } from '@youmart/shared-client';
+import { DeliveryRider } from '@/components/ui/DeliveryRider';
 
 /**
  * v1.16: "Add ₹X more for FREE delivery" + a filling bar, or "You've unlocked FREE delivery"
@@ -29,7 +30,8 @@ export function FreeDeliveryProgress({ subtotal, tone = 'light' }: { subtotal: M
           </>
         ) : (
           <>
-            <Bike aria-hidden="true" className={`size-[18px] shrink-0 ${dark ? 'text-white' : 'text-brand'}`} />
+            {/* The app's delivery rider (FreeDeliveryBar), not a bicycle. */}
+            <DeliveryRider size={18} className={dark ? 'text-white' : 'text-brand'} />
             <span>
               Add <strong className={strong}>{formatMoney(p.remaining)}</strong> more for{' '}
               <strong className={strong}>FREE delivery</strong>

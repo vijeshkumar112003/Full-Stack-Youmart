@@ -344,3 +344,22 @@ body:has(> .skiptranslate) {
     transform: translateY(242px);
   }
 }
+
+/* The app's delivery rider (FreeDeliveryBar's SpeedBike): a quick little bounce, as if riding. */
+@keyframes ym-ride {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-1.2px);
+  }
+}
+.ym-ride {
+  animation: ym-ride 300ms ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ym-ride {
+    animation: none;
+  }
+}
