@@ -1,32 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Check, ChevronDown, Lock, MapPin, Plus, X } from 'lucide-react';
 import { ROUTES, loginHref, type Address } from '@youmart/shared-client';
-import { useAddresses } from '@/lib/addresses';
+import { setDeliveryChoice, useAddresses, useDeliveryChoice } from '@/lib/addresses';
 import { useSession } from '@/lib/session';
 
 // The app's "Deliver to" pill (phone header) + its bottom sheet: sign in, or pick one of the saved
-// addresses (remembered in this browser), or add a new one.
-
-const KEY = 'ym.deliverTo';
-
-function readChoice(): string | null {
-  try {
-    return window.localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
-}
+// addresses (remembered in this browser), or add a new one. The list and the pick are shared with
+// the rest of the site (lib/addresses), so a new or edited address shows here straight away.
 
 export function DeliveryBar({ className = '' }: { className?: string }) {
   const session = useSession();
   const authed = session.status === 'authenticated';
   const { addresses } = useAddresses();
   const [open, setOpen] = useState(false);
-  const [choice, setChoice] = useState<string | null>(null);
-  useEffect(() => setChoice(readChoice()), []);
+  const choice = useDeliveryChoice();
 
   const selected: Address | undefined =
     addresses?.find((a) => a.id === choice) ??
@@ -39,12 +29,7 @@ export function DeliveryBar({ className = '' }: { className?: string }) {
       : 'Sign in to set delivery';
 
   const pick = (id: string) => {
-    setChoice(id);
-    try {
-      window.localStorage.setItem(KEY, id);
-    } catch {
-      // ignore
-    }
+    setDeliveryChoice(id);
     setOpen(false);
   };
 

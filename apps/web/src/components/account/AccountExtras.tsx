@@ -4,46 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { AtSign, Camera, KeyRound, Loader2, Lock, Mail, Phone, Trash2, UserRound } from 'lucide-react';
 import { ApiError, authUserLabel, formatPhone, type AuthUser } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { setSharedAvatar, useAvatar } from '@/lib/avatar';
 import { applyUserUpdate, useSession } from '@/lib/session';
 import { cleanUsername, passwordOk, useUsernameCheck } from '@/lib/username';
 import { PasswordRules, UsernameHint } from './PasswordAuthForms';
+import { AvatarCropper } from './AvatarCropper';
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, Banner, INPUT, PageHeader, Panel } from './ui';
 
-/** Longest side of the stored profile photo (the server caps the data URL at ~450 KB). */
+/** Side of the stored square profile photo (the server caps the data URL at ~450 KB). */
 const AVATAR_SIDE = 320;
-
-/** Resizes a picked image to a square-ish small JPEG data URL. */
-async function toAvatarDataUrl(file: File): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Not an image'));
-      el.src = url;
-    });
-    // Centre-crop to a square, then scale down.
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = Math.min(AVATAR_SIDE, side);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('No canvas');
-    ctx.drawImage(
-      img,
-      (img.naturalWidth - side) / 2,
-      (img.naturalHeight - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
-    return canvas.toDataURL('image/jpeg', 0.85);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 function initials(user: AuthUser): string {
   const base = user.name?.trim() || user.username || authUserLabel(user);
@@ -58,33 +27,29 @@ function initials(user: AuthUser): string {
 export function ProfileCard() {
   const session = useSession();
   const user = session.status === 'authenticated' ? session.user : null;
-  const [avatar, setAvatar] = useState<string | null | undefined>(undefined);
+  const avatar = useAvatar(user?.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    api.auth
-      .getAvatar()
-      .then((r) => setAvatar(r.avatar))
-      .catch(() => setAvatar(null));
-  }, []);
 
   if (!user) return null;
 
-  const pick = async (file: File | undefined) => {
+  // A picked photo opens the cropper; only the cropped square is uploaded.
+  const pick = (file: File | undefined) => {
+    if (fileRef.current) fileRef.current.value = '';
     if (!file) return;
     setError(null);
-    setBusy(true);
+    setCropFile(file);
+  };
+
+  const saveCropped = async (data: string) => {
     try {
-      const data = await toAvatarDataUrl(file);
       const saved = await api.auth.setAvatar(data);
-      setAvatar(saved.avatar);
+      setSharedAvatar(user.id, saved.avatar);
+      setCropFile(null);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'That photo couldn’t be used. Try a JPG or PNG.');
-    } finally {
-      setBusy(false);
-      if (fileRef.current) fileRef.current.value = '';
+      throw new Error(err instanceof ApiError ? err.message : 'That photo couldn’t be saved. Please try again.');
     }
   };
 
@@ -93,7 +58,7 @@ export function ProfileCard() {
     setError(null);
     try {
       await api.auth.removeAvatar();
-      setAvatar(null);
+      setSharedAvatar(user.id, null);
     } catch {
       setError('Could not remove the photo. Please try again.');
     } finally {
@@ -132,7 +97,7 @@ export function ProfileCard() {
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
             tabIndex={-1}
-            onChange={(e) => void pick(e.target.files?.[0])}
+            onChange={(e) => pick(e.target.files?.[0])}
           />
         </div>
         <div className="min-w-0 flex-1 pb-[4px] font-ui">
@@ -163,6 +128,9 @@ export function ProfileCard() {
         <div className="px-[22px] pb-[14px]">
           <Banner tone="error">{error}</Banner>
         </div>
+      ) : null}
+      {cropFile ? (
+        <AvatarCropper file={cropFile} outSize={AVATAR_SIDE} onCancel={() => setCropFile(null)} onSave={saveCropped} />
       ) : null}
     </section>
   );

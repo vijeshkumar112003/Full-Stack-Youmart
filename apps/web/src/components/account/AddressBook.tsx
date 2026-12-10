@@ -11,7 +11,7 @@ import {
   type AddressInput,
 } from '@youmart/shared-client';
 import { api } from '@/lib/api';
-import { useAddresses } from '@/lib/addresses';
+import { forgetDeliveryChoice, setDeliveryChoice, useAddresses } from '@/lib/addresses';
 import { AddressForm } from './AddressForm';
 import { Notice } from './Notice';
 import { BODY_TEXT, FORM_BUTTON, TEXT_LINK } from './formStyles';
@@ -53,11 +53,15 @@ export function AddressBook() {
         ...input,
         isDefault: editing.isDefault || Boolean(input.isDefault),
       });
+      // Made the default here: show it in the header's "Deliver to" right away.
+      if (!editing.isDefault && input.isDefault) setDeliveryChoice(editing.id);
     } else {
-      await api.addresses.create({
+      const created = await api.addresses.create({
         ...input,
         isDefault: addresses.length === 0 || Boolean(input.isDefault),
       });
+      // A new address is the one the shopper means to deliver to next.
+      setDeliveryChoice(created.id);
     }
     await reload();
     setView({ mode: 'list' });
@@ -81,7 +85,7 @@ export function AddressBook() {
 
   const remove = (address: Address) => {
     if (!window.confirm(`Delete the address for ${address.fullName}, ${address.city}?`)) return;
-    void act(address, () => api.addresses.remove(address.id), 'Address deleted.');
+    void act(address, () => api.addresses.remove(address.id).then(() => forgetDeliveryChoice(address.id)), 'Address deleted.');
   };
 
   if (view.mode === 'form') {
@@ -214,7 +218,7 @@ export function AddressBook() {
                       onClick={() =>
                         void act(
                           address,
-                          () => api.addresses.setDefault(address.id),
+                          () => api.addresses.setDefault(address.id).then(() => setDeliveryChoice(address.id)),
                           'Default address updated.',
                         )
                       }
@@ -252,7 +256,7 @@ export function AddressBook() {
                       onClick={() =>
                         void act(
                           address,
-                          () => api.addresses.setDefault(address.id),
+                          () => api.addresses.setDefault(address.id).then(() => setDeliveryChoice(address.id)),
                           'Default address updated.',
                         )
                       }

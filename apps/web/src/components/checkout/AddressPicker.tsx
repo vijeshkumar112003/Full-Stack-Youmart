@@ -11,6 +11,7 @@ import {
 } from '@youmart/shared-client';
 import { AddressForm } from '@/components/account/AddressForm';
 import { api } from '@/lib/api';
+import { setDeliveryChoice } from '@/lib/addresses';
 
 interface AddressPickerProps {
   addresses: readonly Address[];
@@ -32,6 +33,7 @@ export function AddressPicker({ addresses, selectedId, onSelect, onAdded }: Addr
       ...input,
       isDefault: addresses.length === 0 || Boolean(input.isDefault),
     });
+    setDeliveryChoice(address.id); // the header's "Deliver to" shows it straight away
     await onAdded(address);
     setAdding(false);
   };

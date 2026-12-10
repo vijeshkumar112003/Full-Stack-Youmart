@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { MyAccountView } from '@/components/account/MyAccountView';
 
-export const metadata: Metadata = { title: 'My account - You Mart' };
+export const metadata: Metadata = { title: 'Me - You Mart' };
 
 export default function MyAccountPage({
   searchParams,

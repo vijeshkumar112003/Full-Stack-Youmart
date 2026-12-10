@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, ShoppingBag, Volume2, VolumeX, X } from 'lucide-react';
+import { ExternalLink, Play, ShoppingBag, Volume2, VolumeX, X } from 'lucide-react';
 import { todaysVideo } from '@youmart/shared-client';
 import { adUrl, safeAdLink, useLiveAds } from '@/lib/ads';
 
@@ -11,12 +11,17 @@ const HIDE_KEY = 'ym:video-hidden';
  * v1.18 / v1.19 Home on the website: today's brand video (the brand's own YouTube Short, through
  * YouTube's embedded player) or a paid video ad, playing muted in a loop in a floating portrait
  * window in the bottom corner. Closing it hides it for the rest of the day.
+ *
+ * Phones: once the shopper scrolls (or after 8 seconds), the window shrinks to a small round play bubble, so it
+ * never sits on top of the category tiles and product cards (a tap there used to land on the video
+ * instead). Tapping the bubble opens the video again.
  */
 export function BrandVideoWindow() {
   const youtube = useMemo(() => todaysVideo(), []);
   const { video: ad } = useLiveAds();
   const [hidden, setHidden] = useState(true);
   const [muted, setMuted] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const videoEl = useRef<HTMLVideoElement>(null);
   const today = new Date().toDateString();
@@ -28,6 +33,23 @@ export function BrandVideoWindow() {
       setHidden(false);
     }
   }, [today]);
+
+  // Phones only (below the desktop breakpoint): collapse to the bubble when the page scrolls, or
+  // after a few seconds of playing - whichever comes first - so it doesn't keep covering the page.
+  useEffect(() => {
+    if (collapsed) return;
+    const phone = window.matchMedia('(max-width: 1024px)');
+    if (!phone.matches) return;
+    const onScroll = () => {
+      if (window.scrollY > 40) setCollapsed(true);
+    };
+    const timer = window.setTimeout(() => setCollapsed(true), 8000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [collapsed]);
 
   const source = ad?.media[0] ? { kind: 'ad' as const, src: adUrl(ad.media[0]) } : youtube ? { kind: 'yt' as const, id: youtube.youtubeId } : null;
   if (hidden || !source) return null;
@@ -52,6 +74,19 @@ export function BrandVideoWindow() {
       );
     }
   };
+
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        onClick={() => setCollapsed(false)}
+        aria-label={ad ? 'Play sponsored video' : 'Play brand video'}
+        className="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-[12px] z-[45] flex size-[52px] items-center justify-center rounded-full bg-brand text-white shadow-[0_10px_26px_rgba(1,66,170,0.4)] ring-[3px] ring-white lg:hidden"
+      >
+        <Play aria-hidden="true" className="ml-[2px] size-[22px] fill-current" />
+      </button>
+    );
+  }
 
   const link = ad ? safeAdLink(ad) : null;
   const shop = !ad && youtube ? `/search?${new URLSearchParams({ q: youtube.brand, brand: youtube.brand }).toString()}` : null;

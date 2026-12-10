@@ -3,12 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ROUTES } from '@youmart/shared-client';
+import { ROUTES, authUserLabel } from '@youmart/shared-client';
 import { CartCountBadge, cartLinkLabel } from '@/components/cart/CartCountBadge';
+import { useAvatar } from '@/lib/avatar';
 import { useCartCount } from '@/lib/cart';
+import { useSession } from '@/lib/session';
+import { MeAvatar } from './MeAvatar';
 
 // The app's bottom bar (apps/mobile/src/app/(tabs)/_layout.tsx + AiNavButton.tsx): Home,
-// Favourites, the "Ask" orb in the middle, My Cart and Account. Same solid icons as the app
+// Favourites, the "Ask" orb in the middle, My Cart and Me (the shopper's photo once they have one). Same solid icons as the app
 // (Ionicons home / bookmark / cart / person / chatbubbles, MIT), 24px, grey #989898 or brand
 // blue, 11px labels, 52px bar. Phone + tablet only.
 
@@ -60,7 +63,7 @@ const LEFT: Tab[] = [
 ];
 const RIGHT: Tab[] = [
   { href: ROUTES.cart, label: 'My Cart', icon: 'cart' },
-  { href: ROUTES.account, label: 'Account', icon: 'person' },
+  { href: ROUTES.account, label: 'Me', icon: 'person' },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -69,7 +72,18 @@ function isActive(pathname: string, href: string): boolean {
 
 const ITEM = 'flex h-full flex-col items-center justify-center gap-[2px] pt-[4px] font-ui text-[11px] leading-[14px]';
 
-function TabLink({ tab, pathname, cartCount }: { tab: Tab; pathname: string; cartCount: number }) {
+function TabLink({
+  tab,
+  pathname,
+  cartCount,
+  me,
+}: {
+  tab: Tab;
+  pathname: string;
+  cartCount: number;
+  /** The signed-in shopper, for the Me tab's photo / initials. */
+  me?: { avatar: string | null | undefined; name: string } | null;
+}) {
   const active = isActive(pathname, tab.href);
   return (
     <li>
@@ -80,7 +94,11 @@ function TabLink({ tab, pathname, cartCount }: { tab: Tab; pathname: string; car
         className={ITEM}
       >
         <span className="relative">
-          <AppNavIcon name={tab.icon} className={`size-[24px] ${active ? 'text-brand' : 'text-[#989898]'}`} />
+          {me ? (
+            <MeAvatar avatar={me.avatar} name={me.name} size={24} ring={active ? 'ring-2 ring-brand ring-offset-1' : 'ring-1 ring-[#d5dbe6]'} />
+          ) : (
+            <AppNavIcon name={tab.icon} className={`size-[24px] ${active ? 'text-brand' : 'text-[#989898]'}`} />
+          )}
           {tab.href === ROUTES.cart && <CartCountBadge count={cartCount} tone="onWhite" />}
         </span>
         <span className={`font-medium ${active ? 'text-brand' : 'text-[#818799]'}`}>{tab.label}</span>
@@ -92,6 +110,10 @@ function TabLink({ tab, pathname, cartCount }: { tab: Tab; pathname: string; car
 export function MobileBottomNav() {
   const pathname = usePathname() ?? '/';
   const cartCount = useCartCount();
+  const session = useSession();
+  const signedIn = session.status === 'authenticated' ? session.user : null;
+  const avatar = useAvatar(signedIn?.id);
+  const me = signedIn ? { avatar, name: signedIn.name?.trim() || authUserLabel(signedIn) } : null;
   // Product pages have the app's Add to Cart / Buy Now bar here instead of the tabs.
   // Checkout has the app's pay bar there instead.
   if (pathname.startsWith('/product/') || pathname === '/checkout') return null;
@@ -117,7 +139,7 @@ export function MobileBottomNav() {
           </Link>
         </li>
         {RIGHT.map((t) => (
-          <TabLink key={t.href} tab={t} pathname={pathname} cartCount={cartCount} />
+          <TabLink key={t.href} tab={t} pathname={pathname} cartCount={cartCount} me={t.href === ROUTES.account ? me : null} />
         ))}
       </ul>
     </nav>

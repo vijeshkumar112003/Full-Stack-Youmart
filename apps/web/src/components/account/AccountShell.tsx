@@ -65,7 +65,7 @@ const LINK =
 // Desktop account layout: a sticky side menu grouped by what it's for (Shopping, Money, Account,
 // Support) as a 27% column from 922px, stacked full-width above the content below it.
 export function AccountShell({ active, children, title, backHref = ROUTES.account }: AccountShellProps) {
-  const label = title ?? ACCOUNT_NAV.find((item) => item.key === active)?.label ?? 'My account';
+  const label = title ?? ACCOUNT_NAV.find((item) => item.key === active)?.label ?? 'Me';
   return (
     <>
     {/* Phones / tablets: the app's inner-screen header (back + title); no side menu. */}

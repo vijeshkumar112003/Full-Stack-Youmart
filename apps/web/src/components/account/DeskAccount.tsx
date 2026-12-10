@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { ROUTES, authUserLabel, formatMoney, formatPhone } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { useAvatar } from '@/lib/avatar';
 import { useUnreadCount } from '@/lib/inbox';
 import { useSession } from '@/lib/session';
 import { useWishlistCount } from '@/lib/wishlist';
@@ -85,16 +86,15 @@ export function DeskAccount() {
   const session = useSession();
   const user = session.status === 'authenticated' ? session.user : null;
   const [balance, setBalance] = useState<string | null>(null);
-  const [avatar, setAvatar] = useState<string | null>(null);
   const [offers, setOffers] = useState<number | null>(null);
   const unread = useUnreadCount();
   const favourites = useWishlistCount();
   const { orders, cards, counts } = useOrderList('all', '');
+  const avatar = useAvatar(user?.id);
 
   useEffect(() => {
     let on = true;
     api.wallet.get().then((w) => on && setBalance(w.available)).catch(() => undefined);
-    api.auth.getAvatar().then((r) => on && setAvatar(r.avatar)).catch(() => undefined);
     api.orders.coupons().then((r) => on && setOffers(r.items.length)).catch(() => undefined);
     return () => {
       on = false;
@@ -103,9 +103,6 @@ export function DeskAccount() {
 
   if (!user) return null;
   const name = user.name?.trim() || authUserLabel(user);
-  const first = name.split(/\s+/)[0];
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const recent = (orders ?? []).slice(0, 2);
 
   const stats = [
@@ -118,7 +115,7 @@ export function DeskAccount() {
 
   return (
     <div className="font-ui">
-      <h1 className="sr-only">My account</h1>
+      <h1 className="sr-only">Me</h1>
 
       {/* Profile hero with the wallet. */}
       <section className="relative mb-[18px] overflow-hidden rounded-[28px] bg-[linear-gradient(125deg,#0142aa_0%,#1d5fd1_55%,#3b82f6_100%)] p-[28px] text-white shadow-[0_18px_40px_rgba(1,66,170,0.28)]">
@@ -134,8 +131,7 @@ export function DeskAccount() {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold text-white/75">{greeting},</p>
-            <p className="truncate text-[30px] font-bold leading-[1.15]">{first}</p>
+            <p className="truncate text-[30px] font-bold leading-[1.15]">{name}</p>
             <p className="mt-[8px] flex flex-wrap gap-[8px] text-[13px] font-semibold">
               {user.username ? <span className="rounded-[8px] bg-white/15 px-[12px] py-[4px]">@{user.username}</span> : null}
               {user.phone ? (

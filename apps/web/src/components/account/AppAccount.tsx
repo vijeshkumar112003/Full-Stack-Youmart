@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { ROUTES, authUserLabel, formatMoney, formatPhone, loginHref } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { useAvatar } from '@/lib/avatar';
 import { logout, useSession } from '@/lib/session';
 
 // The app's Account tab (apps/mobile/src/app/(tabs)/account.tsx) for phones: blue header with the
@@ -108,6 +109,7 @@ export function AppAccount() {
   const label = user ? authUserLabel(user) : 'Hello, Guest';
   const [balance, setBalance] = useState<string | null>(null);
   const [confirmOut, setConfirmOut] = useState(false);
+  const avatar = useAvatar(user?.id);
 
   useEffect(() => {
     if (!loggedIn) return setBalance(null);
@@ -132,8 +134,13 @@ export function AppAccount() {
         <div className="relative flex items-center gap-[12px]">
           <span className="flex size-[72px] shrink-0 items-center justify-center rounded-full border-2 border-white/85">
             {loggedIn ? (
-              <span className="flex size-[68px] items-center justify-center rounded-full bg-white font-ui text-[28px] font-bold text-brand">
-                {label.slice(0, 1).toUpperCase()}
+              <span className="flex size-[68px] items-center justify-center overflow-hidden rounded-full bg-white font-ui text-[28px] font-bold text-brand">
+                {avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatar} alt="" className="size-full object-cover" />
+                ) : (
+                  label.slice(0, 1).toUpperCase()
+                )}
               </span>
             ) : (
               <span className="flex size-[68px] items-center justify-center rounded-full bg-white">

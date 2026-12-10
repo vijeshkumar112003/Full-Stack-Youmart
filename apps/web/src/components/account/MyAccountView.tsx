@@ -53,7 +53,7 @@ function Dashboard() {
 function LoginView({ returnTo }: { returnTo?: string }) {
   return (
     <div className="mx-auto max-w-[1240px] px-[20px] pt-[10px] font-ui lg:mb-[64px] lg:mt-[32px] lg:pt-0">
-      <h1 className="sr-only">My account</h1>
+      <h1 className="sr-only">Me</h1>
       <section className="relative mb-[22px] overflow-hidden rounded-[28px] bg-[linear-gradient(125deg,#0142aa_0%,#1d5fd1_55%,#3b82f6_100%)] px-[32px] py-[26px] text-white shadow-[0_18px_40px_rgba(1,66,170,0.25)]">
         <span aria-hidden="true" className="absolute -right-[60px] -top-[80px] size-[240px] rounded-full bg-white/10" />
         <div className="relative flex items-center gap-[24px]">

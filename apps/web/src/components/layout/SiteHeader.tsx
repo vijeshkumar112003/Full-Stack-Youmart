@@ -3,13 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, Bookmark, Headset, MessagesSquare, Package, QrCode, ShoppingCart, User } from 'lucide-react';
-import { ROUTES } from '@youmart/shared-client';
+import { ROUTES, authUserLabel } from '@youmart/shared-client';
 import { useSession } from '@/lib/session';
+import { useAvatar } from '@/lib/avatar';
 import { useCartCount } from '@/lib/cart';
 import { useWishlistCount } from '@/lib/wishlist';
 import { useUnreadCount } from '@/lib/inbox';
 import { cartLinkLabel } from '@/components/cart/CartCountBadge';
 import { Logo } from './Logo';
+import { MeAvatar } from './MeAvatar';
 import { SearchBar } from './SearchBar';
 import { DeliveryBar } from './DeliveryBar';
 import { hidesShopHeader } from '@/lib/phone-screens';
@@ -89,7 +91,7 @@ export function SiteHeader() {
   const cartCount = useCartCount();
   const wishlistCount = useWishlistCount();
   const unread = useUnreadCount();
-  const firstName = session.user?.name?.split(' ')[0];
+  const avatar = useAvatar(session.status === 'authenticated' ? session.user?.id : null);
 
   return (
     <header className="bg-white">
@@ -160,9 +162,15 @@ export function SiteHeader() {
             />
             <DeskTile
               href={ROUTES.account}
-              label={session.status === 'authenticated' ? [`Hi, ${firstName ?? 'there'}`] : ['Account']}
-              ariaLabel={session.status === 'authenticated' ? 'My account (signed in)' : 'Account'}
-              icon={<User aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />}
+              label={['Me']}
+              ariaLabel={session.status === 'authenticated' ? 'Me - your account (signed in)' : 'Me - sign in or create an account'}
+              icon={
+                session.status === 'authenticated' && session.user ? (
+                  <MeAvatar avatar={avatar} name={session.user.name?.trim() || authUserLabel(session.user)} size={26} />
+                ) : (
+                  <User aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />
+                )
+              }
             />
           </nav>
         </div>
