@@ -15,6 +15,7 @@ import {
 } from '@/lib/razorpay';
 import { useSession } from '@/stores/session';
 import { colors, font, radii, space } from '@/theme';
+import { TrolleyIcon } from '@/components/Trolley';
 
 // Payment (W9): YouMart Wallet first when the customer chose it, Razorpay (in a WebView) for any
 // rest. When the wallet covers the whole order the backend confirms it at once - no Razorpay step.
@@ -172,7 +173,7 @@ export default function PaymentScreen() {
         <Text style={styles.notPaidTitle}>Payment not completed</Text>
         <Text style={styles.msg}>{error}</Text>
         <View style={styles.cartNote}>
-          <Ionicons name="cart-outline" size={18} color={colors.feature.guarantee} />
+          <TrolleyIcon size={16} color={colors.feature.guarantee} />
           <Text style={styles.cartNoteText}>Your items are safe in your cart.</Text>
         </View>
         <Pressable

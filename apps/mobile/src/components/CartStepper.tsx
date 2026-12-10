@@ -7,11 +7,12 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import type { CartProduct } from '@youmart/shared-client';
 import { useCart } from '@/stores/cart';
 import { colors, font, radii } from '@/theme';
+import { TrolleyIcon } from '@/components/Trolley';
 
 /**
  * "Add" button that turns into a − qty + stepper once the SKU is in the cart (Flipkart-style).
@@ -62,11 +63,7 @@ export function CartStepper({
           <ActivityIndicator size="small" color={colors.white} />
         ) : (
           <>
-            <MaterialCommunityIcons
-              name="cart-plus"
-              size={compact ? 14 : 16}
-              color={colors.white}
-            />
+            <TrolleyIcon size={compact ? 12 : 14} color={colors.white} />
             <Text style={[styles.addText, compact && styles.textCompact]}>Add</Text>
           </>
         )}

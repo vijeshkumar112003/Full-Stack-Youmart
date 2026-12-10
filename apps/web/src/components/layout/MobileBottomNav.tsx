@@ -9,6 +9,7 @@ import { useAvatar } from '@/lib/avatar';
 import { useCartCount } from '@/lib/cart';
 import { useSession } from '@/lib/session';
 import { MeAvatar } from './MeAvatar';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // The app's bottom bar (apps/mobile/src/app/(tabs)/_layout.tsx + AiNavButton.tsx): Home,
 // Favourites, the "Ask" orb in the middle, My Cart and Me (the shopper's photo once they have one). Same solid icons as the app
@@ -96,6 +97,9 @@ function TabLink({
         <span className="relative">
           {me ? (
             <MeAvatar avatar={me.avatar} name={me.name} size={24} ring={active ? 'ring-2 ring-brand ring-offset-1' : 'ring-1 ring-[#d5dbe6]'} />
+          ) : tab.icon === 'cart' ? (
+            // YouMart's own trolley (from the logo) instead of a generic cart.
+            <TrolleyIcon className={`h-[24px] w-[28px] ${active ? 'text-brand' : 'text-[#989898]'}`} />
           ) : (
             <AppNavIcon name={tab.icon} className={`size-[24px] ${active ? 'text-brand' : 'text-[#989898]'}`} />
           )}

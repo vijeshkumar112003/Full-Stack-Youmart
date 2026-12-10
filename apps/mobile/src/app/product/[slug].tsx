@@ -10,7 +10,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/lib/router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,6 +44,7 @@ import { RemindSheet } from '@/components/RemindSheet';
 import { RemindCard } from '@/components/RemindCard';
 import * as Haptics from 'expo-haptics';
 import { colors, font, radii, space } from '@/theme';
+import { TrolleyIcon } from '@/components/Trolley';
 
 const TABBAR_H = 46;
 type TabKey = 'info' | 'reviews' | 'explore';
@@ -507,7 +508,7 @@ export default function ProductScreen() {
               <ActivityIndicator color={colors.white} />
             ) : (
               <>
-                <MaterialCommunityIcons name="cart-plus" size={19} color={colors.white} />
+                <TrolleyIcon size={17} color={colors.white} />
                 <Text style={styles.addText}>Add to Cart</Text>
               </>
             )}

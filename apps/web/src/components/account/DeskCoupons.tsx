@@ -10,11 +10,11 @@ import {
   Clock,
   Copy,
   Info,
-  ShoppingCart,
   Sparkles,
   TicketPercent,
 } from 'lucide-react';
 import { formatMoney, toPaise, type AvailableCoupon, type Money } from '@youmart/shared-client';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // DESKTOP (>= 1025px) Coupons in the app's design (apps/mobile/src/app/coupons.tsx): a brand hero,
 // how-to steps, tabs (all / fit your cart / need a bigger cart) and ticket-style coupon cards.
@@ -91,7 +91,7 @@ export function DeskCoupons({
       <ol className="mb-[18px] grid grid-cols-3 gap-[12px]">
         {[
           { Icon: ClipboardCopy, title: 'Copy a code', text: 'Tap the code on any offer' },
-          { Icon: ShoppingCart, title: 'Go to checkout', text: 'Add items and open checkout' },
+          { Icon: TrolleyIcon, title: 'Go to checkout', text: 'Add items and open checkout' },
           { Icon: Sparkles, title: 'Apply & save', text: 'Paste it under “Have a coupon?”' },
         ].map(({ Icon, title, text }, i) => (
           <li key={title} className="flex items-center gap-[12px] rounded-[18px] border border-brand-popup-border bg-white px-[16px] py-[12px] shadow-rail-card">

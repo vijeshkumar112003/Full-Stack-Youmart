@@ -27,7 +27,6 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
-  ShoppingCart,
   SlidersHorizontal,
   Star,
   Tags,
@@ -40,6 +39,7 @@ import { ROUTES, authUserLabel, formatMoney, formatPhone, loginHref } from '@you
 import { api } from '@/lib/api';
 import { useAvatar } from '@/lib/avatar';
 import { logout, useSession } from '@/lib/session';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // The app's Account tab (apps/mobile/src/app/(tabs)/account.tsx) for phones: blue header with the
 // profile, the wallet (or a sign-in card) floating over it, quick tiles, Sell / Advertise, and the
@@ -57,7 +57,7 @@ export const TINT = {
 export type Tint = keyof typeof TINT;
 
 export interface Item {
-  icon: LucideIcon;
+  icon: LucideIcon | typeof TrolleyIcon;
   label: string;
   tint: Tint;
   href: string;
@@ -74,7 +74,7 @@ export const ACTIVITY: Item[] = [
   { icon: Gift, label: 'Refer & Earn', tint: 'violet', href: ROUTES.refer },
   { icon: Navigation, label: 'Track an order', tint: 'blue', href: ROUTES.trackOrder },
   { icon: MapPin, label: 'Saved addresses', tint: 'teal', href: ROUTES.addresses, auth: true },
-  { icon: ShoppingCart, label: 'My cart', tint: 'amber', href: ROUTES.cart },
+  { icon: TrolleyIcon, label: 'My cart', tint: 'amber', href: ROUTES.cart },
   { icon: Undo2, label: 'Returns & refunds', tint: 'green', href: ROUTES.returns, auth: true },
   { icon: Clock, label: 'Recently viewed', tint: 'violet', href: ROUTES.recentlyViewed },
   { icon: Star, label: 'My reviews', tint: 'amber', href: ROUTES.myReviews, auth: true },
@@ -203,7 +203,7 @@ export function AppAccount() {
       <Link href={ROUTES.sell} className="relative mx-[16px] mt-[14px] flex items-center gap-[12px] overflow-hidden rounded-[18px] bg-brand p-[14px]">
         <span aria-hidden="true" className="absolute -right-[30px] -top-[40px] size-[120px] rounded-full bg-white/[0.07]" />
         <span className="flex size-[44px] shrink-0 items-center justify-center rounded-[12px] border border-white/25 bg-white/10">
-          <ShoppingCart aria-hidden="true" className="size-[22px] fill-[#ffd23f] text-[#ffd23f]" />
+          <TrolleyIcon aria-hidden="true" className="size-[22px] text-[#ffd23f]" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-ui text-[16px] font-bold text-white">Sell on YouMart</span>

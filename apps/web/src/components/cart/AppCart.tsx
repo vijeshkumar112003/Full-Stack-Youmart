@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ImageOff, Lock, Minus, Plus, ShoppingBag, ShoppingCart, Trash2 } from 'lucide-react';
+import { ArrowRight, ImageOff, Lock, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import {
   cartTotals,
   defaultCheckoutAddress,
@@ -18,6 +18,7 @@ import { useCart } from '@/lib/cart';
 import { skipImageOptimizer } from '@/lib/images';
 import { useProductImages } from '@/lib/product-images';
 import { FreeDeliveryProgress } from './FreeDeliveryProgress';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // The app's My Cart (apps/mobile/src/components/CartContent.tsx) for phones: "My Cart", one card
 // per line (photo, name, price, − qty + stepper, bin, line total, Buy now for just that line) and
@@ -36,7 +37,7 @@ export function AppCart() {
   if (cart.items.length === 0) {
     return (
       <div className="flex min-h-[42vh] flex-col items-center justify-center gap-[12px] px-[24px] text-center">
-        <ShoppingCart aria-hidden="true" className="size-[64px] text-card-border" strokeWidth={1.5} />
+        <TrolleyIcon aria-hidden="true" className="size-[64px] text-card-border" strokeWidth={1.5} />
         <p className="font-ui text-[20px] font-bold text-black">Your Cart is Empty</p>
         <Link href="/" className="rounded-[10px] bg-brand px-[28px] py-[12px] font-ui text-[15px] font-semibold text-white">
           Start shopping

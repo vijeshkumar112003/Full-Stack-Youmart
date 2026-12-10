@@ -53,6 +53,7 @@ import { BrandLogo } from './BrandLogo';
 import { MiniProductCard } from './MiniProductCard';
 import { PROMISES, QUICK_LINKS } from './footer-data';
 import { Dots, SNAP_ROW, SectionHead, usePager } from './pager';
+import { TrolleyMark } from '@/components/ui/Trolley';
 
 // The website's phone home (below 1025px) - the app's home screen section by section, same order,
 // same look (apps/mobile/src/app/(tabs)/index.tsx and its components).
@@ -620,9 +621,7 @@ export function AppFooter() {
   return (
     <footer className="relative mt-[20px] flex flex-col gap-[6px] overflow-hidden rounded-t-[20px] bg-[linear-gradient(170deg,#0b1f4d_0%,#0a2a6e_55%,#0142aa_100%)] px-[16px] pb-[12px] pt-[16px] lg:hidden">
       <span aria-hidden="true" className="absolute -right-[70px] -top-[100px] size-[200px] rounded-full bg-white/[0.06]" />
-      <p className="font-ui text-[24px] font-bold text-white">
-        You<span className="text-[#ffd23f]">Mart</span>
-      </p>
+      <TrolleyMark tone="dark" className="relative h-[40px] w-[48px]" />
       <p className="text-[12.5px] leading-[18px] text-white/80">Shop easy, live better - everything you need, delivered to your door.</p>
       <div className="mt-[8px] flex gap-[6px]">
         {PROMISES.map((p) => (

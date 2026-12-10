@@ -17,7 +17,6 @@ import {
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
-  ShoppingCart,
   Tag,
   Trash2,
   Truck,
@@ -53,6 +52,7 @@ import { skipImageOptimizer } from '@/lib/images';
 import { useProductImages } from '@/lib/product-images';
 import { useWishlist } from '@/lib/wishlist';
 import { FreeDeliveryProgress } from './FreeDeliveryProgress';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // DESKTOP (>= 1025px) cart in the app's design (apps/mobile/src/components/CartContent.tsx): the
 // app's line cards (photo, name, price, − qty + stepper, bin, line total, Buy now for just that
@@ -197,7 +197,7 @@ export function DeskCart() {
         {notices}
         <div className={`${CARD} mx-auto mt-[8px] flex max-w-[760px] flex-col items-center px-[32px] py-[56px] text-center font-ui`}>
           <span className="relative flex size-[120px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#eaf1ff_0%,#f6f9ff_100%)]">
-            <ShoppingCart aria-hidden="true" className="size-[54px] text-brand" strokeWidth={1.6} />
+            <TrolleyIcon aria-hidden="true" className="size-[54px] text-brand" strokeWidth={1.6} />
             <span className="absolute -right-[4px] top-[10px] flex size-[34px] items-center justify-center rounded-full bg-[#ffd60a] text-[16px] font-bold text-[#1f1300]">0</span>
           </span>
           <h2 className="mt-[22px] text-[28px] font-bold text-heading">Your Cart is Empty</h2>

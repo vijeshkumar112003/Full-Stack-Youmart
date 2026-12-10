@@ -16,7 +16,6 @@ import {
   RotateCcw,
   ShieldCheck,
   ShoppingBasket,
-  ShoppingCart,
   Star,
   TicketPercent,
   Truck,
@@ -25,6 +24,7 @@ import {
 } from 'lucide-react';
 import { ACCOUNT_NAV, ROUTES, type AccountNavGroup, type AccountSection } from '@youmart/shared-client';
 import { LogoutButton } from './LogoutButton';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 const ICONS: Record<AccountSection, typeof House> = {
   dashboard: House,
@@ -132,7 +132,7 @@ export function AccountShell({ active, children, title, backHref = ROUTES.accoun
         >
           <span aria-hidden="true" className="absolute -right-[30px] -top-[40px] size-[110px] rounded-full bg-white/[0.07]" />
           <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[12px] border border-white/25 bg-white/10">
-            <ShoppingCart aria-hidden="true" className="size-[19px] fill-[#ffd23f] text-[#ffd23f]" />
+            <TrolleyIcon aria-hidden="true" className="size-[19px] text-[#ffd23f]" />
           </span>
           <span className="relative min-w-0 flex-1">
             <span className="block font-ui text-[14.5px] font-bold text-white">Sell on YouMart</span>

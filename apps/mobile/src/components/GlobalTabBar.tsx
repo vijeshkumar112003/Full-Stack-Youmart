@@ -18,6 +18,7 @@ import { useAvatar } from '@/stores/profile';
 import { Avatar } from '@/components/Avatar';
 import { AiNavButton } from '@/components/AiNavButton';
 import { colors, font } from '@/theme';
+import { TrolleyIcon } from '@/components/Trolley';
 
 /** The four bottom tabs, in order (same as app/(tabs)); YouMart AI sits between Favourites and My Cart. */
 const TABS = [
@@ -167,7 +168,7 @@ export function GlobalTabBar() {
                   ) : i === 1 ? (
                     <Ionicons name="bookmark" size={24} color={color} />
                   ) : i === 2 ? (
-                    <Ionicons name="cart" size={24} color={color} />
+                    <TrolleyIcon size={22} color={color} />
                   ) : hasAvatar ? (
                     <View style={[styles.avatarRing, on && styles.avatarRingOn]}>
                       <Avatar name={avatarName} uri={uri} size={24} />

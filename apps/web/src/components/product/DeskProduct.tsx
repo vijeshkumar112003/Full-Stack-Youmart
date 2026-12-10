@@ -24,7 +24,6 @@ import {
   Share2,
   ShieldCheck,
   ShoppingBag,
-  ShoppingCart,
   Star,
   Tag,
   Truck,
@@ -53,6 +52,7 @@ import { usePurchase } from './PurchasePanel';
 import { RemindButton } from './RemindButton';
 import { VariantPicker } from './VariantPicker';
 import { WishlistButton } from './WishlistButton';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // DESKTOP (>= 1025px) product page in the app's design (apps/mobile/src/app/product/[slug].tsx):
 // photos, brand + title + rating, the price block, options, key features and "About this item",
@@ -530,7 +530,7 @@ function DeskBuyBox({
             onClick={() => void run('add')}
             className="flex h-[50px] items-center justify-center gap-[8px] rounded-[14px] bg-brand text-[15.5px] font-bold text-white shadow-[0_8px_14px_rgba(1,66,170,0.3)] hover:bg-[#013a96] disabled:opacity-60"
           >
-            <ShoppingCart aria-hidden="true" className="size-[19px]" /> {busy === 'add' ? 'Adding…' : 'Add to Cart'}
+            <TrolleyIcon aria-hidden="true" className="size-[19px]" /> {busy === 'add' ? 'Adding…' : 'Add to Cart'}
           </button>
         )}
         <button
@@ -647,7 +647,7 @@ function DeskSectionBar({
             </button>
           ) : (
             <button type="button" tabIndex={show ? 0 : -1} disabled={!canBuy || busy !== null} onClick={() => void run('add')} className="flex h-[42px] items-center gap-[6px] rounded-[12px] bg-brand px-[16px] font-ui text-[14px] font-bold text-white hover:bg-[#013a96] disabled:opacity-60">
-              <ShoppingCart aria-hidden="true" className="size-[17px]" /> Add to Cart
+              <TrolleyIcon aria-hidden="true" className="size-[17px]" /> Add to Cart
             </button>
           )}
           <button type="button" tabIndex={show ? 0 : -1} disabled={!canBuy || busy !== null} onClick={() => void run('buy')} className="flex h-[42px] items-center gap-[6px] rounded-[12px] bg-[#ffd60a] px-[16px] font-ui text-[14px] font-bold text-[#1f1300] hover:brightness-95 disabled:opacity-60">

@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, Search, ShoppingCart } from 'lucide-react';
+import { ChevronLeft, Search } from 'lucide-react';
 import { ROUTES } from '@youmart/shared-client';
 import { CartCountBadge, cartLinkLabel } from '@/components/cart/CartCountBadge';
 import { useCartCount } from '@/lib/cart';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 /** The app's product-screen top bar on phones: back, the product name, search and the cart. */
 export function ProductTopBar({ title }: { title: string }) {
@@ -22,7 +23,7 @@ export function ProductTopBar({ title }: { title: string }) {
         <Search aria-hidden="true" className="size-[19px]" />
       </Link>
       <Link href={ROUTES.cart} aria-label={cartLinkLabel(count)} className={`relative ${btn}`}>
-        <ShoppingCart aria-hidden="true" className="size-[19px]" />
+        <TrolleyIcon aria-hidden="true" className="size-[19px]" />
         <CartCountBadge count={count} tone="onWhite" />
       </Link>
     </div>

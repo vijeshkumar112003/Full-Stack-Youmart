@@ -3,11 +3,12 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { CheckCircle2, ShoppingBag } from 'lucide-react';
 import type { CartProduct } from '@youmart/shared-client';
 import { buyNowLine, useAddToCart, useCart } from '@/lib/cart';
 import { RemindButton } from './RemindButton';
 import { FreeDeliveryProgress } from '@/components/cart/FreeDeliveryProgress';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 interface PurchasePanelProps {
   /** The SKU the buttons buy (the product's cheapest); null = the product has none to sell. */
@@ -75,7 +76,7 @@ export function PurchasePanel({ product }: PurchasePanelProps) {
             onClick={() => void run('add')}
             className="flex h-[48px] flex-1 items-center justify-center gap-[6px] rounded-[12px] bg-brand font-ui text-[15px] font-bold text-white disabled:opacity-60"
           >
-            <ShoppingCart aria-hidden="true" className="size-[18px]" />{' '}
+            <TrolleyIcon aria-hidden="true" className="size-[18px]" />{' '}
             {busy === 'add' ? 'Adding…' : 'Add to Cart'}
           </button>
         )}

@@ -17,7 +17,6 @@ import {
   Phone,
   Plus,
   ShoppingBag,
-  ShoppingCart,
   Sparkles,
   Tags,
   Wallet,
@@ -32,6 +31,7 @@ import { ACTIVITY, INFO, REMINDERS, SETTINGS, TINT, type Item } from './AppAccou
 import { useOrderList } from './AppOrders';
 import { DeskOrderCard } from './DeskOrders';
 import { Skeleton } from './ui';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // DESKTOP (>= 1025px) account home in the app's design (apps/mobile/src/app/(tabs)/account.tsx):
 // a profile hero with the wallet, live stats, the app's grouped menu as cards, recent orders,
@@ -239,7 +239,7 @@ export function DeskAccount() {
           <Link href={ROUTES.sell} className="group relative flex items-center gap-[14px] overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#050f26,#0a2463_55%,#0142aa)] p-[18px] text-white shadow-rail-card">
             <span aria-hidden="true" className="absolute -right-[30px] -top-[40px] size-[120px] rounded-full bg-white/[0.07]" />
             <span className="flex size-[46px] shrink-0 items-center justify-center rounded-[14px] border border-white/25 bg-white/10">
-              <ShoppingCart aria-hidden="true" className="size-[22px] fill-[#ffd23f] text-[#ffd23f]" />
+              <TrolleyIcon aria-hidden="true" className="size-[22px] text-[#ffd23f]" />
             </span>
             <span className="relative min-w-0 flex-1">
               <span className="block text-[16px] font-bold">Sell on YouMart</span>

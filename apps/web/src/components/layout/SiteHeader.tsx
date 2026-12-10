@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, Bookmark, Headset, MessagesSquare, Package, QrCode, ShoppingCart, User } from 'lucide-react';
+import { Bell, Bookmark, Headset, MessagesSquare, Package, QrCode, User } from 'lucide-react';
 import { ROUTES, authUserLabel } from '@youmart/shared-client';
 import { useSession } from '@/lib/session';
 import { useAvatar } from '@/lib/avatar';
@@ -15,6 +15,7 @@ import { MeAvatar } from './MeAvatar';
 import { SearchBar } from './SearchBar';
 import { DeliveryBar } from './DeliveryBar';
 import { hidesShopHeader } from '@/lib/phone-screens';
+import { TrolleyIcon } from '@/components/ui/Trolley';
 
 function TwoLineLabel({ lines, className }: { lines: [string, string?]; className: string }) {
   return (
@@ -157,7 +158,7 @@ export function SiteHeader() {
               href={ROUTES.cart}
               label={['My Cart']}
               ariaLabel={cartLinkLabel(cartCount)}
-              icon={<ShoppingCart aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />}
+              icon={<TrolleyIcon aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />}
               badge={cartCount}
             />
             <DeskTile

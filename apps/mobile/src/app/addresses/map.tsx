@@ -20,6 +20,7 @@ import { useSession } from '@/stores/session';
 import { YOUMART_MAP_STYLE } from '@/lib/map-style';
 import { LeafletMap, type LeafletMapHandle } from '@/components/LeafletMap';
 import { colors, font, radii, space } from '@/theme';
+import { TrolleyIcon } from '@/components/Trolley';
 
 const INDIA: Region = {
   latitude: 20.5937,
@@ -311,7 +312,7 @@ export default function MapPickerScreen() {
         <View style={styles.finding}>
           <Animated.View style={[styles.findingRing, shimmerStyle]} />
           <View style={styles.pinHead}>
-            <Ionicons name="cart" size={18} color={colors.white} />
+            <TrolleyIcon size={15} color={colors.white} />
           </View>
           <Text style={styles.findingText}>Finding your location…</Text>
         </View>
@@ -326,7 +327,7 @@ export default function MapPickerScreen() {
           <View style={styles.pinBox}>
             <Animated.View style={[styles.pin, pinStyle]}>
               <View style={styles.pinHead}>
-                <Ionicons name="cart" size={18} color={colors.white} />
+                <TrolleyIcon size={15} color={colors.white} />
               </View>
               <View style={styles.pinStem} />
             </Animated.View>

@@ -13,6 +13,7 @@ import { SwipeTabBar } from '@/components/SwipeTabBar';
 import { emitHomeLogoTap } from '@/lib/home-tap';
 import { AiNavButton } from '@/components/AiNavButton';
 import { BAR_HEIGHT, BAR_SPACE, CART_BADGE_GLOW, CART_BADGE_RED } from '@/components/GlobalTabBar';
+import { TrolleyIcon } from '@/components/Trolley';
 
 export default function TabsLayout() {
   const { itemCount } = useCart();
@@ -96,7 +97,7 @@ export default function TabsLayout() {
             lineHeight: 15,
           },
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="cart" size={size} color={color as string} />
+            <TrolleyIcon size={size - 2} color={color as string} />
           ),
         }}
       />

@@ -18,6 +18,7 @@ import { AppHeader } from './AppHeader';
 import { FreeDeliveryBar } from './FreeDeliveryBar';
 import { useAddresses } from '@/stores/address';
 import { colors, font, radii, space } from '@/theme';
+import { TrolleyIcon } from '@/components/Trolley';
 
 /**
  * The cart, shown two ways: as the My Cart tab, and as a screen pushed over a product page ("Go to
@@ -66,7 +67,7 @@ export function CartContent({ inStack = false }: { inStack?: boolean }) {
   if (cart.items.length === 0) {
     return wrap(
       <View style={[styles.screen, styles.empty, { paddingTop: top }]}>
-        <Ionicons name="cart-outline" size={64} color={colors.card.border} />
+        <TrolleyIcon size={56} color={colors.card.border} />
         <Text style={styles.emptyTitle}>Your Cart is Empty</Text>
         <Pressable style={styles.shopBtn} onPress={() => router.push('/')}>
           <Text style={styles.shopText}>Start shopping</Text>
