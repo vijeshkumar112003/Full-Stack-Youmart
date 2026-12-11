@@ -6,6 +6,9 @@ import type { AppLanguageCode } from '@youmart/shared-client';
 type Dictionary = Record<string, string>;
 
 const hi: Dictionary = {
+  'View settings': 'व्यू सेटिंग्स',
+  'Product grid': 'प्रोडक्ट ग्रिड',
+  'Products per row on product pages': 'प्रोडक्ट पेज पर हर पंक्ति में प्रोडक्ट',
   'Back to top': 'ऊपर जाएँ',
   'Sign in to set delivery': 'डिलीवरी सेट करने के लिए साइन इन करें',
   Home: 'होम',
@@ -76,6 +79,9 @@ const hi: Dictionary = {
 };
 
 const ta: Dictionary = {
+  'View settings': 'காட்சி அமைப்புகள்',
+  'Product grid': 'பொருள் கட்டம்',
+  'Products per row on product pages': 'பொருள் பக்கங்களில் ஒரு வரிசைக்கு பொருட்கள்',
   'Back to top': 'மேலே செல்ல',
   'Sign in to set delivery': 'டெலிவரி அமைக்க உள்நுழையவும்',
   Home: 'முகப்பு',
@@ -146,6 +152,9 @@ const ta: Dictionary = {
 };
 
 const kn: Dictionary = {
+  'View settings': 'ವೀಕ್ಷಣೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+  'Product grid': 'ಉತ್ಪನ್ನ ಗ್ರಿಡ್',
+  'Products per row on product pages': 'ಉತ್ಪನ್ನ ಪುಟಗಳಲ್ಲಿ ಪ್ರತಿ ಸಾಲಿಗೆ ಉತ್ಪನ್ನಗಳು',
   'Back to top': 'ಮೇಲಕ್ಕೆ ಹೋಗಿ',
   'Sign in to set delivery': 'ಡೆಲಿವರಿ ಹೊಂದಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ',
   Home: 'ಮುಖಪುಟ',
@@ -216,6 +225,9 @@ const kn: Dictionary = {
 };
 
 const ml: Dictionary = {
+  'View settings': 'കാഴ്ച ക്രമീകരണങ്ങൾ',
+  'Product grid': 'ഉൽപ്പന്ന ഗ്രിഡ്',
+  'Products per row on product pages': 'ഉൽപ്പന്ന പേജുകളിൽ ഓരോ വരിയിലും ഉൽപ്പന്നങ്ങൾ',
   'Back to top': 'മുകളിലേക്ക്',
   'Sign in to set delivery': 'ഡെലിവറി സജ്ജമാക്കാൻ സൈൻ ഇൻ ചെയ്യൂ',
   Home: 'ഹോം',
@@ -286,6 +298,9 @@ const ml: Dictionary = {
 };
 
 const te: Dictionary = {
+  'View settings': 'వ్యూ సెట్టింగ్‌లు',
+  'Product grid': 'ఉత్పత్తి గ్రిడ్',
+  'Products per row on product pages': 'ఉత్పత్తి పేజీలలో ప్రతి వరుసకు ఉత్పత్తులు',
   'Back to top': 'పైకి వెళ్ళండి',
   'Sign in to set delivery': 'డెలివరీ సెట్ చేయడానికి సైన్ ఇన్ చేయండి',
   Home: 'హోమ్',

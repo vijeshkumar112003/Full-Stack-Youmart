@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AccountAddressCard } from './AccountAddressCard';
 import { LocaleButton } from '@/components/layout/LocalePicker';
+import { GridViewSetting } from '@/components/listing/GridToggle';
 import {
   AlarmClock,
   ArrowRight,
@@ -239,6 +240,13 @@ export function AppAccount() {
         <h2 className="mb-[8px] pl-[6px] font-ui text-[14px] font-bold uppercase tracking-[1px] text-[#4a5568]">Language & region</h2>
         <div className="rounded-[20px] bg-white px-[16px] py-[13px]">
           <LocaleButton variant="row" />
+        </div>
+      </section>
+      {/* How product pages lay out products: 2×2 or 3×3 (also switchable above every grid). */}
+      <section className="mt-[22px] px-[16px]">
+        <h2 className="mb-[8px] pl-[6px] font-ui text-[14px] font-bold uppercase tracking-[1px] text-[#4a5568]">View settings</h2>
+        <div className="rounded-[20px] bg-white px-[16px] py-[13px]">
+          <GridViewSetting />
         </div>
       </section>
       <Section title="Help & information" items={INFO} to={to} />

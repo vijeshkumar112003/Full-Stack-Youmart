@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { GridToggleBar } from '@/components/GridToggle';
+import { useGridColumns } from '@/stores/grid-view';
 import {
   ActivityIndicator,
   FlatList,
@@ -117,6 +119,8 @@ export default function CategoryScreen() {
   // A new random mix of this category's products every time the screen opens (kept while
   // scrolling, so no product repeats).
   const [seed] = useState(newBrowseSeed);
+  // 2×2 or 3×3 (the shopper's choice, shared by every product grid).
+  const cols = useGridColumns();
   // "Back to top": shown once the shopper has scrolled well down the products.
   const listRef = useRef<FlatList<ProductCardData>>(null);
   const [showTop, setShowTop] = useState(false);
@@ -296,7 +300,7 @@ export default function CategoryScreen() {
 
   const showBrands = brands.length > 0 && !comingSoon;
   const gridWidth = width - (rail.length ? RAIL_W : 0);
-  const cardWidth = (gridWidth - space.sm * 3) / 2;
+  const cardWidth = (gridWidth - space.sm * (cols + 1)) / cols;
 
   return (
     <View style={styles.screen}>
@@ -368,7 +372,7 @@ export default function CategoryScreen() {
           ) : data && data.products.length > 0 ? (
             <FlatList
               ref={listRef}
-              key={path.join('/')}
+              key={`${path.join('/')}-${cols}`}
               data={data.products}
               onScroll={(e) => {
                 const down = e.nativeEvent.contentOffset.y > 900;
@@ -376,10 +380,13 @@ export default function CategoryScreen() {
               }}
               scrollEventThrottle={100}
               keyExtractor={(p) => p.id}
-              numColumns={2}
+              numColumns={cols}
+              ListHeaderComponent={<GridToggleBar />}
               columnWrapperStyle={styles.col}
               contentContainerStyle={styles.grid}
-              renderItem={({ item }) => <ProductCard product={item} width={cardWidth} compact />}
+              renderItem={({ item }) => (
+                <ProductCard product={item} width={cardWidth} compact stacked={cols === 3} />
+              )}
               onEndReached={loadMore}
               onEndReachedThreshold={1.2}
               showsVerticalScrollIndicator={false}

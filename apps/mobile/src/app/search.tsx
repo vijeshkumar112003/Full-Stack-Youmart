@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { GridToggleBar } from '@/components/GridToggle';
+import { useGridColumns } from '@/stores/grid-view';
 import {
   ActivityIndicator,
   FlatList,
@@ -77,6 +79,7 @@ export default function SearchScreen() {
   const { q } = useLocalSearchParams<{ q?: string }>();
   const [query, setQuery] = useState(String(q ?? ''));
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
+  const cols = useGridColumns();
   const [results, setResults] = useState<Results | null>(null);
   // The filters the results offer (kept from the last page-1 response) + the sheet's visibility.
   const [offered, setOffered] = useState<Offered>({ groups: [], price: null });
@@ -453,7 +456,8 @@ export default function SearchScreen() {
       <FlatList
         data={results.products}
         keyExtractor={(p) => p.id}
-        numColumns={2}
+        key={`cols-${cols}`}
+        numColumns={cols}
         columnWrapperStyle={styles.col}
         contentContainerStyle={styles.grid}
         keyboardShouldPersistTaps="handled"
@@ -461,8 +465,15 @@ export default function SearchScreen() {
         onEndReached={loadMore}
         onEndReachedThreshold={1.2}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={resultsHeader ?? undefined}
-        renderItem={({ item }) => <ProductCard product={item} />}
+        ListHeaderComponent={
+          <>
+            {resultsHeader}
+            <GridToggleBar />
+          </>
+        }
+        renderItem={({ item }) => (
+          <ProductCard product={item} compact={cols === 3} stacked={cols === 3} />
+        )}
         ListFooterComponent={
           loadingMore ? <ActivityIndicator color={BRAND} style={{ margin: space.lg }} /> : undefined
         }

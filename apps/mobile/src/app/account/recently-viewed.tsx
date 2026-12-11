@@ -1,4 +1,6 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
+import { GridToggleBar } from '@/components/GridToggle';
+import { useGridColumns } from '@/stores/grid-view';
 import {
   ActivityIndicator,
   Alert,
@@ -20,6 +22,7 @@ import { colors, font, radii, space } from '@/theme';
 export default function RecentlyViewedScreen() {
   const router = useRouter();
   const navigation = useNavigation();
+  const cols = useGridColumns();
   const [items, setItems] = useState<ProductCardData[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -90,10 +93,14 @@ export default function RecentlyViewedScreen() {
       style={styles.screen}
       data={items}
       keyExtractor={(p) => p.id}
-      numColumns={2}
-      columnWrapperStyle={{ gap: space.md }}
+      key={`cols-${cols}`}
+      numColumns={cols}
+      columnWrapperStyle={{ gap: cols === 3 ? space.sm : space.md }}
       contentContainerStyle={styles.grid}
-      renderItem={({ item }) => <ProductCard product={item} />}
+      ListHeaderComponent={<GridToggleBar />}
+      renderItem={({ item }) => (
+        <ProductCard product={item} compact={cols === 3} stacked={cols === 3} />
+      )}
     />
   );
 }

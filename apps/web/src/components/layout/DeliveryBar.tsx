@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronDown, Lock, MapPin, Plus, X } from 'lucide-react';
 import { ROUTES, loginHref, type Address } from '@youmart/shared-client';
 import { setDeliveryChoice, useAddresses, useDeliveryChoice } from '@/lib/addresses';
+import { AddAddressChoices } from '@/components/account/AddAddressChoices';
 import { useSession } from '@/lib/session';
 
 // The app's "Deliver to" pill (phone header) + its bottom sheet: sign in, or pick one of the saved
@@ -98,6 +99,11 @@ export function DeliveryBar({ className = '' }: { className?: string }) {
               </div>
             ) : (
               <div className="flex flex-col gap-[8px]">
+                {/* The app's three ways to add one, then the saved addresses. */}
+                <AddAddressChoices onNavigate={() => setOpen(false)} />
+                {addresses && addresses.length > 0 ? (
+                  <p className="mt-[8px] font-ui text-[12.5px] font-bold uppercase tracking-[0.8px] text-ink-muted">Saved addresses</p>
+                ) : null}
                 {(addresses ?? []).map((a) => {
                   const on = a.id === selected?.id;
                   return (
@@ -131,13 +137,6 @@ export function DeliveryBar({ className = '' }: { className?: string }) {
                     </button>
                   );
                 })}
-                <Link
-                  href={ROUTES.addresses}
-                  onClick={() => setOpen(false)}
-                  className="flex items-center justify-center gap-[6px] rounded-[14px] border border-dashed border-brand bg-white py-[12px] font-ui text-[14px] font-semibold text-brand"
-                >
-                  <Plus aria-hidden="true" className="size-[16px]" /> Add a new address
-                </Link>
               </div>
             )}
           </div>

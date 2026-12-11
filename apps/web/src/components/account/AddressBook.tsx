@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Briefcase, Check, House, MapPin, Pencil, Phone, Plus, Star, Trash2 } from 'lucide-react';
 import {
   ADDRESS_TYPES,
@@ -13,13 +13,18 @@ import {
 import { api } from '@/lib/api';
 import { forgetDeliveryChoice, setDeliveryChoice, useAddresses } from '@/lib/addresses';
 import { AddressForm } from './AddressForm';
+import { AddAddressChoices, isAddMode, type AddAddressMode } from './AddAddressChoices';
 import { Notice } from './Notice';
 import { BODY_TEXT, FORM_BUTTON, TEXT_LINK } from './formStyles';
 import { BTN_PRIMARY, PageHeader } from './ui';
 
 const TYPE_ICON: Record<string, typeof House> = { HOME: House, WORK: Briefcase };
 
-type View = { mode: 'list' } | { mode: 'form'; id: string | null };
+type View =
+  | { mode: 'list' }
+  // Adding: first the app's three choices (map / detect / manual), then the form.
+  | { mode: 'choose' }
+  | { mode: 'form'; id: string | null; start?: AddAddressMode };
 
 // address-service owns the rules: one default per customer (setting one un-defaults the rest;
 // deleting the default promotes the newest), and every call is scoped to the signed-in user.
@@ -27,6 +32,11 @@ type View = { mode: 'list' } | { mode: 'form'; id: string | null };
 export function AddressBook() {
   const { addresses, failed, reload } = useAddresses();
   const [view, setView] = useState<View>({ mode: 'list' });
+  // `?add=map|detect|manual` (from the "Deliver to" popup): straight into that way of adding.
+  useEffect(() => {
+    const add = new URLSearchParams(window.location.search).get('add');
+    if (isAddMode(add)) setView({ mode: 'form', id: null, start: add });
+  }, []);
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -88,6 +98,20 @@ export function AddressBook() {
     void act(address, () => api.addresses.remove(address.id).then(() => forgetDeliveryChoice(address.id)), 'Address deleted.');
   };
 
+  if (view.mode === 'choose') {
+    return (
+      <>
+        <PageHeader title="Add a new address" icon={MapPin} subtitle="How would you like to add it?" />
+        <div className="max-w-[560px]">
+          <AddAddressChoices onPick={(start) => setView({ mode: 'form', id: null, start })} />
+          <button type="button" onClick={() => setView({ mode: 'list' })} className={`mt-[14px] ${TEXT_LINK} font-ui text-[14px]`}>
+            Cancel
+          </button>
+        </div>
+      </>
+    );
+  }
+
   if (view.mode === 'form') {
     const editing = addresses.find((a) => a.id === view.id);
     return (
@@ -108,6 +132,7 @@ export function AddressBook() {
             }
             onSave={save}
             onCancel={() => setView({ mode: 'list' })}
+            startOnMap={view.start === 'map' || view.start === 'detect'}
           />
         </div>
       </>
@@ -116,7 +141,7 @@ export function AddressBook() {
 
   const add = () => {
     setMessage(null);
-    setView({ mode: 'form', id: null });
+    setView({ mode: 'choose' });
   };
 
   const action = `font-ui text-[13px] disabled:cursor-wait disabled:opacity-60 ${TEXT_LINK}`;

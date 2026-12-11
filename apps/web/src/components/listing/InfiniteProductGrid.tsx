@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProductCardData } from '@youmart/shared-client';
 import { ProductCard } from '@/components/product/ProductCard';
 import { MiniProductCard } from '@/components/mhome/MiniProductCard';
+import { THREE_COLUMNS, useGridView } from '@/lib/grid-view';
+import { GridToggle } from './GridToggle';
 
 /**
  * Infinite-scroll product grid: server-renders the first page, then appends more via a server
@@ -16,6 +18,7 @@ export function InfiniteProductGrid({
   gridClassName,
   priorityCount = 0,
   card = 'listing',
+  showToggle = true,
 }: {
   initial: ProductCardData[];
   total: number;
@@ -26,7 +29,11 @@ export function InfiniteProductGrid({
   /** 'mini' = the app's compact card with Add / Buy (phone layouts); 'desk' = its desktop size;
    * 'responsive' = mini on phones and desk on desktop (search results). */
   card?: 'listing' | 'mini' | 'desk' | 'responsive';
+  /** The 2×2 / 3×3 switch above the grid (off for small "similar products" grids). */
+  showToggle?: boolean;
 }) {
+  // The shopper's 2×2 / 3×3 choice (shared by every grid and Account -> View settings).
+  const three = useGridView() === 'three';
   const [products, setProducts] = useState(initial);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -85,7 +92,12 @@ export function InfiniteProductGrid({
 
   return (
     <>
-      <ul className={gridClassName}>
+      {showToggle ? (
+        <div className="mb-[8px] flex justify-end">
+          <GridToggle />
+        </div>
+      ) : null}
+      <ul className={`${gridClassName} ${three ? THREE_COLUMNS : ''}`}>
         {products.map((product, i) => (
           <li key={product.id} className={card === 'listing' ? 'mb-[10px]' : ''}>
             {card === 'mini' ? (

@@ -24,6 +24,7 @@ import { SellerComingSoon } from '@/components/SellerComingSoon';
 import { AdvertiseEntry } from '@/components/AdvertiseEntry';
 import { AccountAddressCard } from '@/components/AccountAddressCard';
 import { LocaleRow } from '@/components/LocaleSheet';
+import { GridViewSetting } from '@/components/GridToggle';
 import { useT } from '@/stores/locale';
 import { colors, font, radii, space } from '@/theme';
 
@@ -310,6 +311,13 @@ export default function AccountScreen() {
           <Text style={styles.sectionTitle}>{t('Language & region')}</Text>
           <View style={styles.card}>
             <LocaleRow />
+          </View>
+        </View>
+        {/* How product pages lay out products: 2×2 or 3×3 (also switchable above every grid). */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('View settings')}</Text>
+          <View style={styles.card}>
+            <GridViewSetting />
           </View>
         </View>
         <Section title="Help & information" items={INFO} onPress={go} />

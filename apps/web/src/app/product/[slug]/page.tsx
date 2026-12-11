@@ -129,6 +129,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </div>
               </div>
               <InfiniteProductGrid
+                showToggle={false}
                 initial={gridInitial}
                 total={moreRes.total}
                 loadMore={loadMoreExplore}
@@ -193,6 +194,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   More to Explore
                 </h2>
                 <InfiniteProductGrid
+                showToggle={false}
                   initial={gridInitial}
                   total={moreRes.total}
                   loadMore={loadMoreExplore}

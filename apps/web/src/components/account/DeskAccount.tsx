@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AccountAddressCard } from './AccountAddressCard';
 import { LocaleButton } from '@/components/layout/LocalePicker';
+import { GridViewSetting } from '@/components/listing/GridToggle';
 import {
   ArrowRight,
   Bell,
@@ -242,6 +243,12 @@ export function DeskAccount() {
           <section aria-label="Language & region" className={`${CARD} p-[10px]`}>
             <h2 className="px-[12px] pb-[6px] pt-[8px] text-[12.5px] font-bold uppercase tracking-[1px] text-ink-muted">Language & region</h2>
             <LocaleButton variant="row" className="rounded-[16px] px-[12px] py-[10px] hover:bg-brand-popup-bg" />
+          </section>
+          <section aria-label="View settings" className={`${CARD} p-[10px]`}>
+            <h2 className="px-[12px] pb-[6px] pt-[8px] text-[12.5px] font-bold uppercase tracking-[1px] text-ink-muted">View settings</h2>
+            <div className="px-[12px] py-[10px]">
+              <GridViewSetting />
+            </div>
           </section>
         </div>
         <div className="flex flex-col gap-[16px]">

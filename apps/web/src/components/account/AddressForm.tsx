@@ -39,6 +39,8 @@ interface AddressFormProps {
   /** Saves through address-service; a rejection is shown above the form. */
   onSave: (input: AddressInput) => Promise<void>;
   onCancel: () => void;
+  /** Open the map straight away ("Select on map" / "Detect my location", as in the app). */
+  startOnMap?: boolean;
 }
 
 type TextKey = 'fullName' | 'phone' | 'line1' | 'line2' | 'landmark' | 'city' | 'pincode';
@@ -66,13 +68,13 @@ function Section({ title, icon: Icon, children }: { title: string; icon: LucideI
 // spot), then Contact details, Address and "Save address as" cards with icon inputs, type chips
 // and a default switch. Fields map 1:1 onto the address-service body (POST/PATCH /api/addresses);
 // like the app, "House / Flat" is line2 and "Street, Area" is line1.
-export function AddressForm({ initial, title, onSave, onCancel }: AddressFormProps) {
+export function AddressForm({ initial, title, onSave, onCancel, startOnMap = false }: AddressFormProps) {
   const id = useId();
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<AddressFormErrors>({});
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const [mapOpen, setMapOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(startOnMap);
   const [pinned, setPinned] = useState(false);
   const session = useSession();
   const signedInPhone = session.status === 'authenticated' ? session.user.phone : null;

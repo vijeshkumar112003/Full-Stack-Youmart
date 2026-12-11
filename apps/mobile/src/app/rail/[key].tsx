@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { GridToggleBar } from '@/components/GridToggle';
+import { useGridColumns } from '@/stores/grid-view';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
@@ -24,6 +26,7 @@ export default function RailScreen() {
   const theme = RAIL_THEME[railKey] ?? FALLBACK_RAIL_THEME;
   const heading = definition?.heading ?? 'Products';
 
+  const cols = useGridColumns();
   const [items, setItems] = useState<ProductCardData[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -103,11 +106,19 @@ export default function RailScreen() {
       style={styles.screen}
       data={items}
       keyExtractor={(p) => p.id}
-      numColumns={2}
-      columnWrapperStyle={{ gap: space.md }}
+      key={`cols-${cols}`}
+      numColumns={cols}
+      columnWrapperStyle={{ gap: cols === 3 ? space.sm : space.md }}
       contentContainerStyle={styles.grid}
-      ListHeaderComponent={banner}
-      renderItem={({ item }) => <ProductCard product={item} />}
+      ListHeaderComponent={
+        <>
+          {banner}
+          <GridToggleBar />
+        </>
+      }
+      renderItem={({ item }) => (
+        <ProductCard product={item} compact={cols === 3} stacked={cols === 3} />
+      )}
       onEndReached={() => void loadMore()}
       onEndReachedThreshold={0.6}
       ListFooterComponent={
