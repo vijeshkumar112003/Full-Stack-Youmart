@@ -43,12 +43,15 @@ export function DraggableCategoryGrid({
   onOpen,
   onMove,
   onReset,
+  custom = false,
 }: {
   cats: CatNode[];
   onOpen: (c: CatNode) => void;
   onMove: (from: number, to: number) => void;
-  /** Shown (as "Reset order") only once the shopper has moved categories around. */
+  /** "Reset order": back to A-Z. */
   onReset?: () => void;
+  /** True once the shopper has moved categories (the Reset button is full strength then). */
+  custom?: boolean;
 }) {
   const { width } = useWindowDimensions();
   const aref = useAnimatedRef<Animated.ScrollView>();
@@ -212,10 +215,19 @@ export function DraggableCategoryGrid({
   return (
     <View style={styles.wrap}>
       <View style={styles.header}>
-        <Text style={styles.title}>{t('Shop by category')}</Text>
+        {/* Title with the drag hint under it; Reset order is always there (dimmed while the
+            order is already A-Z). */}
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>{t('Shop by category')}</Text>
+          <Text style={styles.hint}>{t('Hold & drag to rearrange')}</Text>
+        </View>
         {onReset ? (
           <Pressable
-            style={({ pressed }) => [styles.reset, pressed && { opacity: 0.8 }]}
+            style={({ pressed }) => [
+              styles.reset,
+              !custom && { opacity: 0.55 },
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={onReset}
             accessibilityRole="button"
             accessibilityLabel="Reset category order to A to Z"
@@ -223,9 +235,7 @@ export function DraggableCategoryGrid({
             <Ionicons name="refresh" size={13} color={colors.brand.DEFAULT} />
             <Text style={styles.resetText}>{t('Reset order')}</Text>
           </Pressable>
-        ) : (
-          <Text style={styles.hint}>{t('Hold & drag to rearrange')}</Text>
-        )}
+        ) : null}
       </View>
 
       <View style={styles.gridWrap}>
@@ -347,7 +357,7 @@ const styles = StyleSheet.create({
   wrap: { marginTop: space.md },
   header: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: space.lg,
     marginBottom: space.md,

@@ -212,7 +212,8 @@ function CategoryPager() {
       cats={ordered}
       onOpen={open}
       onMove={move}
-      onReset={custom ? reset : undefined}
+      onReset={reset}
+      custom={custom}
     />
   );
 }
