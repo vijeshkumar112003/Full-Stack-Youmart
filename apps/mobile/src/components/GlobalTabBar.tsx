@@ -25,7 +25,7 @@ const TABS = [
   { path: '/', label: 'Home' },
   { path: '/buy-again', label: 'Buy Again' },
   { path: '/cart', label: 'My Cart' },
-  { path: '/account', label: 'Me' },
+  { path: '/account', label: 'You' },
 ] as const;
 
 export const BAR_HEIGHT = 52;

@@ -64,7 +64,7 @@ interface Tab {
 const LEFT: Tab[] = [{ href: ROUTES.home, label: 'Home', icon: 'home' }];
 const RIGHT: Tab[] = [
   { href: ROUTES.cart, label: 'My Cart', icon: 'cart' },
-  { href: ROUTES.account, label: 'Me', icon: 'person' },
+  { href: ROUTES.account, label: 'You', icon: 'person' },
 ];
 
 function isActive(pathname: string, href: string): boolean {

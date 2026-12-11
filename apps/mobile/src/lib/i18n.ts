@@ -6,6 +6,7 @@ import type { AppLanguageCode } from '@youmart/shared-client';
 type Dictionary = Record<string, string>;
 
 const hi: Dictionary = {
+  "You": "आप",
   'View settings': 'व्यू सेटिंग्स',
   'Product grid': 'प्रोडक्ट ग्रिड',
   'Products per row on product pages': 'प्रोडक्ट पेज पर हर पंक्ति में प्रोडक्ट',
@@ -79,6 +80,7 @@ const hi: Dictionary = {
 };
 
 const ta: Dictionary = {
+  "You": "நீங்கள்",
   'View settings': 'காட்சி அமைப்புகள்',
   'Product grid': 'பொருள் கட்டம்',
   'Products per row on product pages': 'பொருள் பக்கங்களில் ஒரு வரிசைக்கு பொருட்கள்',
@@ -152,6 +154,7 @@ const ta: Dictionary = {
 };
 
 const kn: Dictionary = {
+  "You": "ನೀವು",
   'View settings': 'ವೀಕ್ಷಣೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
   'Product grid': 'ಉತ್ಪನ್ನ ಗ್ರಿಡ್',
   'Products per row on product pages': 'ಉತ್ಪನ್ನ ಪುಟಗಳಲ್ಲಿ ಪ್ರತಿ ಸಾಲಿಗೆ ಉತ್ಪನ್ನಗಳು',
@@ -225,6 +228,7 @@ const kn: Dictionary = {
 };
 
 const ml: Dictionary = {
+  "You": "നിങ്ങൾ",
   'View settings': 'കാഴ്ച ക്രമീകരണങ്ങൾ',
   'Product grid': 'ഉൽപ്പന്ന ഗ്രിഡ്',
   'Products per row on product pages': 'ഉൽപ്പന്ന പേജുകളിൽ ഓരോ വരിയിലും ഉൽപ്പന്നങ്ങൾ',
@@ -298,6 +302,7 @@ const ml: Dictionary = {
 };
 
 const te: Dictionary = {
+  "You": "మీరు",
   'View settings': 'వ్యూ సెట్టింగ్‌లు',
   'Product grid': 'ఉత్పత్తి గ్రిడ్',
   'Products per row on product pages': 'ఉత్పత్తి పేజీలలో ప్రతి వరుసకు ఉత్పత్తులు',

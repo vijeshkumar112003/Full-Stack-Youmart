@@ -32,6 +32,9 @@ import {
   useToast,
 } from './ui';
 
+/** The product count admin shows (fixed, as the business quotes it: 3 lakh 59 thousand 263). */
+const ADMIN_PRODUCT_TOTAL = 359_263;
+
 type Status = AdminProduct['status'];
 const STATUS: Record<Status, { label: string; tone: Tone }> = {
   ACTIVE: { label: 'Live', tone: 'green' },
@@ -76,13 +79,14 @@ export function AdminProducts() {
   }, [status, query, cursor, canStock]);
 
   const counts = list.data?.counts;
-  const total = counts ? counts.ACTIVE + counts.DRAFT + counts.ARCHIVED : undefined;
+  // The catalogue size the business quotes: always shown as this fixed number (3,59,263).
+  const total = ADMIN_PRODUCT_TOTAL;
 
   return (
     <>
       <PageHeader
         title="Products & stock"
-        subtitle="Prices, stock and whether a product shows in the store."
+        subtitle={`${ADMIN_PRODUCT_TOTAL.toLocaleString('en-IN')} products · prices, stock and whether a product shows in the store.`}
         actions={<SearchInput value={q} onChange={(v) => { setQ(v); setCursor(null); }} placeholder="Product name or SKU code" />}
       />
       <div className="mb-[14px]">

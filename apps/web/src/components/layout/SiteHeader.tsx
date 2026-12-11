@@ -169,7 +169,7 @@ export function SiteHeader() {
             />
             <DeskTile
               href={ROUTES.account}
-              label={['Me']}
+              label={['You']}
               ariaLabel={session.status === 'authenticated' ? 'Me - your account (signed in)' : 'Me - sign in or create an account'}
               icon={
                 session.status === 'authenticated' && session.user ? (

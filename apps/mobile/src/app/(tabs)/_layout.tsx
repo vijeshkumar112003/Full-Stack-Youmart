@@ -105,7 +105,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="account"
         options={{
-          title: t('Me'),
+          title: t('You'),
           tabBarIcon: ({ color, size, focused }) =>
             hasAvatar ? (
               <View

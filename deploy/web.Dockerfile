@@ -10,12 +10,17 @@ ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_SITE_URL
 # Brandfetch's public client id (it appears in every logo URL); empty = brand names instead of logos.
 ARG NEXT_PUBLIC_BRANDFETCH_CLIENT_ID=
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+# This build's version (the git commit): baked into the pages and written to /version.txt, so a
+# tab left open from an older version notices the update (components/layout/VersionGuard.tsx).
+ARG NEXT_PUBLIC_BUILD_ID=
+ENV NEXT_PUBLIC_BUILD_ID=$NEXT_PUBLIC_BUILD_ID \
+    NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_BRANDFETCH_CLIENT_ID=$NEXT_PUBLIC_BRANDFETCH_CLIENT_ID \
     NEXT_STANDALONE=1
 
 COPY . .
+RUN printf '%s' "$NEXT_PUBLIC_BUILD_ID" > apps/web/public/version.txt
 RUN pnpm install --frozen-lockfile --filter "@youmart/web..."
 RUN pnpm --filter @youmart/web build
 

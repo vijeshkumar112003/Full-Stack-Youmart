@@ -118,7 +118,7 @@ export function DeskAccount() {
 
   return (
     <div className="font-ui">
-      <h1 className="sr-only">Me</h1>
+      <h1 className="sr-only">You</h1>
 
       {/* Profile hero with the wallet. */}
       <section className="relative mb-[18px] overflow-hidden rounded-[28px] bg-[linear-gradient(125deg,#0142aa_0%,#1d5fd1_55%,#3b82f6_100%)] p-[28px] text-white shadow-[0_18px_40px_rgba(1,66,170,0.28)]">

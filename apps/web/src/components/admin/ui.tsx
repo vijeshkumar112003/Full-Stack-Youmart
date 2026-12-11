@@ -145,7 +145,7 @@ export function Tabs<T extends string>({
                   active ? 'bg-[#0142aa] text-white' : 'bg-[#dfe4ee] text-[#4a5670]'
                 }`}
               >
-                {tab.count}
+                {tab.count.toLocaleString('en-IN')}
               </span>
             )}
           </button>
