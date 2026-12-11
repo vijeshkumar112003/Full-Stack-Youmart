@@ -229,7 +229,21 @@ export async function browse(
         ...(body.strict && body.strictTypos ? { min_len_1typo: 4 } : {}),
       }
     : { q: '*', query_by: 'title', exclude_fields: 'embedding' };
-  const sort = sortBy(body.sort, hasText, body.seed);
+  // The category the shopper means comes first ("fridge" -> refrigerators before fridge
+  // organisers), then the usual relevance.
+  const boost =
+    hasText &&
+    !body.strict &&
+    (body.sort ?? 'relevance') === 'relevance' &&
+    body.boostCategories?.length
+      ? `_eval([${body.boostCategories
+          .map(
+            (tier, i) =>
+              `(categoryName:=[${tier.map(quote).join(',')}]):${body.boostCategories!.length - i}`,
+          )
+          .join(',')}]):desc,_text_match:desc`
+      : undefined;
+  const sort = boost ?? sortBy(body.sort, hasText, body.seed);
   const searches: Record<string, unknown>[] = [
     {
       collection: PRODUCTS_ALIAS,

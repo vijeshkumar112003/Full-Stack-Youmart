@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -19,6 +19,7 @@ import {
   getListing,
   groupProductsPage,
   listMoreProducts,
+  newBrowseSeed,
   searchProductsPage,
   type Listing,
 } from '@/lib/catalog';
@@ -113,6 +114,12 @@ export default function CategoryScreen() {
     [node],
   );
 
+  // A new random mix of this category's products every time the screen opens (kept while
+  // scrolling, so no product repeats).
+  const [seed] = useState(newBrowseSeed);
+  // "Back to top": shown once the shopper has scrolled well down the products.
+  const listRef = useRef<FlatList<ProductCardData>>(null);
+  const [showTop, setShowTop] = useState(false);
   const [query, setQuery] = useState<ListingQuery>(() => {
     const q = emptyListingQuery();
     return typeof brandParam === 'string' && brandParam
@@ -170,9 +177,11 @@ export default function CategoryScreen() {
     }
     setLoading(true);
     const load: Promise<Results> = group
-      ? groupProductsPage(groupSlugs, 1, { brand: brand || undefined, sort: query.sort }).then(
-          (r) => ({ ...r, filters: null }),
-        )
+      ? groupProductsPage(groupSlugs, 1, {
+          brand: brand || undefined,
+          sort: query.sort,
+          seed,
+        }).then((r) => ({ ...r, filters: null }))
       : searchTerm
         ? searchProductsPage(searchTerm, 1, 100, brand || undefined, searchCategories).then(
             (r) => ({
@@ -180,7 +189,7 @@ export default function CategoryScreen() {
               filters: null,
             }),
           )
-        : getListing(catalogSlug, { ...query, page: 1 });
+        : getListing(catalogSlug, { ...query, page: 1 }, seed);
     load
       .then((res) => {
         if (!active) return;
@@ -216,6 +225,7 @@ export default function CategoryScreen() {
         ? await groupProductsPage(groupSlugs, nextPage, {
             brand: brand || undefined,
             sort: query.sort,
+            seed,
           })
         : searchTerm
           ? await searchProductsPage(
@@ -225,7 +235,7 @@ export default function CategoryScreen() {
               brand || undefined,
               searchCategories,
             )
-          : await listMoreProducts(catalogSlug, { ...query, page: nextPage });
+          : await listMoreProducts(catalogSlug, { ...query, page: nextPage }, seed);
       setData((prev) =>
         prev ? { ...prev, products: [...prev.products, ...res.products], total: res.total } : prev,
       );
@@ -357,8 +367,14 @@ export default function CategoryScreen() {
             </View>
           ) : data && data.products.length > 0 ? (
             <FlatList
+              ref={listRef}
               key={path.join('/')}
               data={data.products}
+              onScroll={(e) => {
+                const down = e.nativeEvent.contentOffset.y > 900;
+                if (down !== showTop) setShowTop(down);
+              }}
+              scrollEventThrottle={100}
               keyExtractor={(p) => p.id}
               numColumns={2}
               columnWrapperStyle={styles.col}
@@ -399,6 +415,19 @@ export default function CategoryScreen() {
               ) : null}
             </View>
           )}
+          {showTop && !loading ? (
+            <Pressable
+              style={({ pressed }) => [styles.toTop, pressed && { opacity: 0.85 }]}
+              onPress={() => {
+                listRef.current?.scrollToOffset({ offset: 0, animated: true });
+                setShowTop(false);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Back to top"
+            >
+              <Ionicons name="arrow-up" size={20} color={colors.brand.DEFAULT} />
+            </Pressable>
+          ) : null}
         </View>
       </View>
 
@@ -524,6 +553,24 @@ function BrandTile({
 }
 
 const styles = StyleSheet.create({
+  toTop: {
+    position: 'absolute',
+    bottom: space.lg,
+    alignSelf: 'center',
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.brandPopup.border,
+    backgroundColor: colors.white,
+    shadowColor: '#0142aa',
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
   screen: { flex: 1, backgroundColor: colors.page },
   body: { flex: 1, flexDirection: 'row' },
   rail: {

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AccountAddressCard } from './AccountAddressCard';
+import { LocaleButton } from '@/components/layout/LocalePicker';
 import {
   ArrowRight,
   Bell,
@@ -193,6 +195,9 @@ export function DeskAccount() {
         ))}
       </ul>
 
+      {/* The address orders go to now: change it here or manage the address book. */}
+      <AccountAddressCard className="mb-[18px] !rounded-[24px] !p-[18px] shadow-rail-card" />
+
       {/* Recent orders. */}
       <section aria-labelledby="acc-recent" className="mb-[18px]">
         <div className="mb-[12px] flex items-center justify-between">
@@ -234,6 +239,10 @@ export function DeskAccount() {
         <div className="flex flex-col gap-[16px]">
           <MenuCard title="Reminders & alerts" items={REMINDERS} />
           <MenuCard title="Account settings" items={SETTINGS} />
+          <section aria-label="Language & region" className={`${CARD} p-[10px]`}>
+            <h2 className="px-[12px] pb-[6px] pt-[8px] text-[12.5px] font-bold uppercase tracking-[1px] text-ink-muted">Language & region</h2>
+            <LocaleButton variant="row" className="rounded-[16px] px-[12px] py-[10px] hover:bg-brand-popup-bg" />
+          </section>
         </div>
         <div className="flex flex-col gap-[16px]">
           <Link href={ROUTES.sell} className="group relative flex items-center gap-[14px] overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#050f26,#0a2463_55%,#0142aa)] p-[18px] text-white shadow-rail-card">

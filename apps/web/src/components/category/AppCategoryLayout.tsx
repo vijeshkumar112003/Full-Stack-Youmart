@@ -121,10 +121,12 @@ export function AppCategoryLayout({
           {filterButton}
         </div>
         {brands.length > 0 ? (
-          <div className="-mx-[8px] mt-[8px] flex gap-[6px] overflow-x-auto px-[8px] pb-[4px] [scrollbar-width:none]">
+          // The selected outline is drawn inside the chip (ring-inset): this row scrolls sideways,
+          // which clips anything poking out of its top edge, so an outside ring lost its top side.
+          <div className="-mx-[8px] mt-[6px] flex gap-[6px] overflow-x-auto px-[8px] pb-[4px] pt-[2px] [scrollbar-width:none]">
             <Link
               href={brandHref(null)}
-              className={`flex h-[48px] w-[64px] shrink-0 items-center justify-center rounded-[12px] border bg-white font-ui text-[13px] font-bold ${chosen.length === 0 ? 'border-brand text-brand ring-1 ring-brand' : 'border-[#e3e9f3] text-heading'}`}
+              className={`flex h-[48px] w-[64px] shrink-0 items-center justify-center rounded-[12px] border bg-white font-ui text-[13px] font-bold ${chosen.length === 0 ? 'border-brand text-brand ring-1 ring-inset ring-brand' : 'border-[#e3e9f3] text-heading'}`}
             >
               All
             </Link>
@@ -135,7 +137,7 @@ export function AppCategoryLayout({
                   key={b.value}
                   href={brandHref(on ? null : b.value)}
                   aria-label={b.value}
-                  className={`flex h-[48px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border bg-white px-[4px] [&_img]:!max-h-[30px] [&_span]:!text-[11px] ${on ? 'border-brand ring-1 ring-brand' : 'border-[#e3e9f3]'}`}
+                  className={`flex h-[48px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] border bg-white px-[4px] [&_img]:!max-h-[30px] [&_span]:!text-[11px] ${on ? 'border-brand ring-1 ring-inset ring-brand' : 'border-[#e3e9f3]'}`}
                 >
                   <BrandLogo name={b.value} />
                 </Link>

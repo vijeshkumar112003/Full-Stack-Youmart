@@ -55,8 +55,20 @@ const SORTS: { key: SearchSort; label: string }[] = [
   { key: 'newest', label: 'Newest' },
 ];
 
-type Results = { products: ProductCardData[]; total: number; page: number };
-type Submitted = { term: string; sort: SearchSort; filters: SearchFilters };
+type Results = {
+  products: ProductCardData[];
+  total: number;
+  page: number;
+  /** Set when the spelling was corrected ("samsng" -> "samsung"). */
+  corrected?: string;
+};
+type Submitted = {
+  term: string;
+  sort: SearchSort;
+  filters: SearchFilters;
+  /** "Search instead for ...": exactly what was typed, no spelling correction. */
+  exact?: boolean;
+};
 type Offered = { groups: SearchFilterGroup[]; price: { min: number; max: number } | null };
 
 export default function SearchScreen() {
@@ -114,10 +126,15 @@ export default function SearchScreen() {
     if (!submitted) return;
     const id = (reqId.current += 1);
     setLoading(true);
-    searchFiltered(submitted.term, 1, PER_PAGE, submitted.sort, submitted.filters)
+    searchFiltered(submitted.term, 1, PER_PAGE, submitted.sort, submitted.filters, submitted.exact)
       .then((res) => {
         if (reqId.current !== id) return;
-        setResults({ products: res.products, total: res.total, page: 1 });
+        setResults({
+          products: res.products,
+          total: res.total,
+          page: 1,
+          ...(res.correctedQuery ? { corrected: res.correctedQuery } : {}),
+        });
         setOffered({ groups: res.filters, price: res.price });
       })
       .catch(() => reqId.current === id && setResults({ products: [], total: 0, page: 1 }))
@@ -159,11 +176,17 @@ export default function SearchScreen() {
         PER_PAGE,
         submitted.sort,
         submitted.filters,
+        submitted.exact,
       );
       if (reqId.current !== id) return;
       setResults((prev) =>
         prev
-          ? { products: [...prev.products, ...res.products], total: res.total, page: prev.page + 1 }
+          ? {
+              ...prev,
+              products: [...prev.products, ...res.products],
+              total: res.total,
+              page: prev.page + 1,
+            }
           : prev,
       );
     } catch {
@@ -326,9 +349,26 @@ export default function SearchScreen() {
       <View style={styles.resultsHead}>
         <Text style={styles.count}>
           {results ? `${results.total} result${results.total === 1 ? '' : 's'}` : 'Searching'} for “
-          {submitted.term}”
+          {results?.corrected ?? submitted.term}”
         </Text>
       </View>
+      {/* Spelling corrected, like Amazon: what was searched, and a way back to what was typed. */}
+      {results?.corrected ? (
+        <Text style={styles.corrected}>
+          Showing results for <Text style={styles.correctedWord}>{results.corrected}</Text>. Search
+          instead for{' '}
+          <Text
+            style={styles.correctedLink}
+            onPress={() => {
+              setResults(null);
+              setSubmitted({ ...submitted, exact: true });
+            }}
+            accessibilityRole="link"
+          >
+            {submitted.term}
+          </Text>
+        </Text>
+      ) : null}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -622,6 +662,19 @@ const styles = StyleSheet.create({
   col: { gap: space.md, paddingHorizontal: space.lg },
   resultsHead: { paddingHorizontal: space.lg },
   count: { fontFamily: font.uiMedium, fontSize: 13, color: colors.text.body },
+  corrected: {
+    paddingHorizontal: space.lg,
+    paddingTop: 2,
+    fontFamily: font.body,
+    fontSize: 13,
+    color: colors.text.body,
+  },
+  correctedWord: { fontFamily: font.uiBold, fontStyle: 'italic', color: colors.brand.DEFAULT },
+  correctedLink: {
+    fontFamily: font.uiSemibold,
+    color: colors.brand.DEFAULT,
+    textDecorationLine: 'underline',
+  },
   sortRow: { gap: 8, paddingHorizontal: space.lg, paddingVertical: space.md },
   sortChip: {
     flexDirection: 'row',

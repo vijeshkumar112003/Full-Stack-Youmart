@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ExternalLink, Play, ShoppingBag, Volume2, VolumeX, X } from 'lucide-react';
 import { todaysVideo } from '@youmart/shared-client';
-import { adUrl, safeAdLink, useLiveAds } from '@/lib/ads';
+import { adLayoutAt, adUrl, safeAdLink, useLiveAds } from '@/lib/ads';
+import { AdStory } from './AdStory';
 
 const HIDE_KEY = 'ym:video-hidden';
 
@@ -22,6 +23,7 @@ export function BrandVideoWindow() {
   const [hidden, setHidden] = useState(true);
   const [muted, setMuted] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
+  const [story, setStory] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
   const videoEl = useRef<HTMLVideoElement>(null);
   const today = new Date().toDateString();
@@ -91,16 +93,22 @@ export function BrandVideoWindow() {
   const link = ad ? safeAdLink(ad) : null;
   const shop = !ad && youtube ? `/search?${new URLSearchParams({ q: youtube.brand, brand: youtube.brand }).toString()}` : null;
   const label = ad ? ad.advertiserName : youtube?.brand;
+  // A video ad plays in the shape the advertiser picked: a wide window for landscape.
+  const wide = source.kind === 'ad' && ad ? adLayoutAt(ad, 0) === 'LANDSCAPE' : false;
   const caption = ad ? ad.headline : youtube?.title;
 
   return (
     <aside
       aria-label={ad ? 'Sponsored video' : 'Brand video'}
-      className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] right-[12px] z-[45] w-[128px] overflow-hidden rounded-[16px] bg-black font-ui shadow-[0_18px_48px_rgba(15,23,42,0.4)] ring-1 ring-black/10 lg:bottom-[24px] lg:right-[24px] lg:z-[70] lg:w-[172px]"
+      className={`fixed bottom-[calc(72px+env(safe-area-inset-bottom))] right-[12px] z-[45] overflow-hidden rounded-[16px] bg-black font-ui shadow-[0_18px_48px_rgba(15,23,42,0.4)] ring-1 ring-black/10 lg:bottom-[24px] lg:right-[24px] lg:z-[70] ${wide ? 'w-[236px] lg:w-[320px]' : 'w-[128px] lg:w-[172px]'}`}
     >
-      <div className="relative aspect-[9/16]">
+      <div className={`relative ${wide ? 'aspect-video' : 'aspect-[9/16]'}`}>
         {source.kind === 'ad' ? (
-          <video ref={videoEl} src={source.src} autoPlay muted loop playsInline className="absolute inset-0 size-full object-cover" />
+          <>
+            <video ref={videoEl} src={source.src} autoPlay muted loop playsInline className="absolute inset-0 size-full object-cover" />
+            {/* Tap the video ad: it opens full screen, like a story (with sound). */}
+            <button type="button" aria-label="Watch full screen" onClick={() => setStory(true)} className="absolute inset-0" />
+          </>
         ) : (
           <iframe
             ref={frame}
@@ -151,6 +159,7 @@ export function BrandVideoWindow() {
           </a>
         ) : null}
       </div>
+      {story && ad ? <AdStory ad={ad} onClose={() => setStory(false)} /> : null}
     </aside>
   );
 }

@@ -311,6 +311,8 @@ export interface AdminAd {
   linkUrl: string | null;
   /** API-relative media paths ("/sellers/ads/media/<file>"). */
   media: string[];
+  /** The shape the advertiser picked for each media file (same order). */
+  layouts?: ('PORTRAIT' | 'LANDSCAPE')[];
   startsAt: string;
   endsAt: string;
   days: number;

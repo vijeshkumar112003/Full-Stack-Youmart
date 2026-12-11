@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AccountAddressCard } from './AccountAddressCard';
+import { LocaleButton } from '@/components/layout/LocalePicker';
 import {
   AlarmClock,
   ArrowRight,
@@ -200,6 +202,9 @@ export function AppAccount() {
         ))}
       </div>
 
+      {/* The address orders go to now: change it here or manage the address book. */}
+      <AccountAddressCard className="mx-[16px] mt-[14px]" />
+
       <Link href={ROUTES.sell} className="relative mx-[16px] mt-[14px] flex items-center gap-[12px] overflow-hidden rounded-[18px] bg-brand p-[14px]">
         <span aria-hidden="true" className="absolute -right-[30px] -top-[40px] size-[120px] rounded-full bg-white/[0.07]" />
         <span className="flex size-[44px] shrink-0 items-center justify-center rounded-[12px] border border-white/25 bg-white/10">
@@ -229,6 +234,13 @@ export function AppAccount() {
       <Section title="Reminders & alerts" items={REMINDERS} to={to} />
       <Section title="My activity" items={ACTIVITY} to={to} />
       {loggedIn ? <Section title="Settings" items={SETTINGS} to={to} /> : null}
+      {/* Language & country (with flags) - for everyone, signed in or not. */}
+      <section className="mt-[22px] px-[16px]">
+        <h2 className="mb-[8px] pl-[6px] font-ui text-[14px] font-bold uppercase tracking-[1px] text-[#4a5568]">Language & region</h2>
+        <div className="rounded-[20px] bg-white px-[16px] py-[13px]">
+          <LocaleButton variant="row" />
+        </div>
+      </section>
       <Section title="Help & information" items={INFO} to={to} />
 
       {loggedIn ? (

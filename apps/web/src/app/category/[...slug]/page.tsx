@@ -9,6 +9,7 @@ import { DeskBrandWall, DeskCategoryHero, DeskSortBar } from '@/components/categ
 import { categoryBrands } from '@/lib/category-brands';
 import { FilterSheet } from '@/components/listing/FilterSheet';
 import { InfiniteProductGrid } from '@/components/listing/InfiniteProductGrid';
+import { BackToTop } from '@/components/ui/BackToTop';
 import { RelatedCategories } from '@/components/listing/RelatedCategories';
 import { AppCategoryLayout } from '@/components/category/AppCategoryLayout';
 import { getCategoryListing, listMoreCategoryProducts, resolveCategoryPath, searchProductsPage, type CategoryListing } from '@/lib/catalog';
@@ -41,6 +42,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   }
   const nodeName = node?.name ?? searchName!;
   const query = parseListingQuery(searchParams);
+  // A new random mix of this category's products on every visit (the default "relevance" sort;
+  // other sorts ignore it). loadMore reuses it, so scrolling never repeats or skips a product.
+  const seed = Math.floor(Math.random() * 2_000_000_000) + 1;
   const listing: CategoryListing = searchName
     ? await searchProductsPage(searchName, 1).then((r) => ({
         products: r.products,
@@ -48,7 +52,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         totalPages: Math.max(1, Math.ceil(r.total / 50)),
         filters: null,
       }))
-    : await getCategoryListing(path, { ...query, page: 1 });
+    : await getCategoryListing(path, { ...query, page: 1 }, seed);
   const basePath = categoryHref(...path);
   // Only the brands that have products in this category (the category's brand facet).
   const brands = categoryBrands(listing.filters);
@@ -63,13 +67,15 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   async function loadMore(page: number) {
     'use server';
     if (searchName) return (await searchProductsPage(searchName, page)).products;
-    const res = await listMoreCategoryProducts(path, { ...query, page });
+    const res = await listMoreCategoryProducts(path, { ...query, page }, seed);
     return res.products;
   }
 
   return (
     <>
       <CategoryBar mains={categoryBarMains()} activeSlug={context?.main.slug} />
+      {/* After scrolling well down the products: one tap back to the top of the category. */}
+      <BackToTop />
       {/* Phones / tablets: the app's category screen. */}
       <div className="lg:hidden">
         <AppCategoryLayout

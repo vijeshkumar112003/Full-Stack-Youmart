@@ -83,7 +83,7 @@ export function AddressCard({
         </View>
         {selected !== undefined ? (
           <Ionicons
-            name={selected ? 'checkmark-circle' : 'ellipse-outline'}
+            name={selected ? 'radio-button-on' : 'radio-button-off'}
             size={24}
             color={selected ? colors.brand.DEFAULT : colors.card.border}
           />

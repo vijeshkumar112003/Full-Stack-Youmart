@@ -37,7 +37,7 @@ import { Footer } from '@/components/Footer';
 import { SwipeTabs, HScrollZone } from '@/components/SwipeTabs';
 import { DraggableCategoryGrid } from '@/components/DraggableCategoryGrid';
 import { getHome, type HomeData } from '@/lib/catalog';
-import { mainCategories, catalogSlugOf, type CatNode } from '@/lib/home-categories';
+import { mainCategories, catalogSlugOf, showOnHome, type CatNode } from '@/lib/home-categories';
 import { useCategoryOrder } from '@/stores/category-order';
 import { colors, font, radii, space } from '@/theme';
 
@@ -196,8 +196,9 @@ export default function HomeScreen() {
 
 function CategoryPager() {
   const router = useRouter();
-  const cats = useMemo(() => mainCategories(), []);
-  const { ordered, move } = useCategoryOrder(cats);
+  // No "Accessories" categories on the home page.
+  const cats = useMemo(() => mainCategories().filter((c) => showOnHome(c.name)), []);
+  const { ordered, move, reset, custom } = useCategoryOrder(cats);
 
   // Always the category screen (sub-categories + brands). A category the catalog doesn't hold yet
   // (e.g. Religion) still opens there - the screen searches its products by name.
@@ -206,7 +207,14 @@ function CategoryPager() {
     router.push(`/category/${cslug}?taxo=${c.slug}`);
   };
 
-  return <DraggableCategoryGrid cats={ordered} onOpen={open} onMove={move} />;
+  return (
+    <DraggableCategoryGrid
+      cats={ordered}
+      onOpen={open}
+      onMove={move}
+      onReset={custom ? reset : undefined}
+    />
+  );
 }
 
 function RailsHeader() {

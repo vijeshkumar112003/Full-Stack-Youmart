@@ -1,5 +1,5 @@
 import { WELCOME_MESSAGE } from '@youmart/shared-client';
-import { LanguageSelector } from './LanguageSelector';
+import { LocaleButton } from './LocalePicker';
 
 // Live: desktop only (hidden below 1025px), 58px #0142aa band, a 900px scrolling marquee and the
 // language pill as one 1200px centred group. Marquee speed measured at 72px/s: (900 + 414) / 72.
@@ -14,7 +14,7 @@ export function WelcomeBar() {
             </p>
           </div>
         </div>
-        <LanguageSelector />
+        <LocaleButton variant="bar" />
       </div>
     </div>
   );

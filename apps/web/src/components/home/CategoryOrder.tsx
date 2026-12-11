@@ -67,7 +67,12 @@ export function useCategoryOrder<T extends { slug: string }>(all: readonly T[]) 
     if (authed) await api.auth.setCategoryOrder(next);
   };
 
-  return { ordered, save, custom: order.length > 0 };
+  // Only "custom" when the order really differs from the natural A-Z one.
+  const custom = ordered.some((c, i) => c.slug !== all[i]?.slug);
+  /** Back to the original A-Z order (clears the saved order). */
+  const reset = () => save([]);
+
+  return { ordered, save, reset, custom };
 }
 
 /** The arrange dialog: drag rows (or use the arrows), then Save. */

@@ -151,8 +151,12 @@ export interface Listing {
 }
 
 /** One generic listing for every category (attribute-driven filters, W3) via shared-client. */
-export async function getListing(category: string, query: ListingQuery): Promise<Listing> {
-  const params = catalogQuery(query, { category, seed: BROWSE_SEED });
+export async function getListing(
+  category: string,
+  query: ListingQuery,
+  seed: number = BROWSE_SEED,
+): Promise<Listing> {
+  const params = catalogQuery(query, { category, seed });
   try {
     const [page, filters] = await Promise.all([
       api.catalog.listProducts(params),
@@ -169,11 +173,10 @@ export async function getListing(category: string, query: ListingQuery): Promise
 export async function listMoreProducts(
   category: string,
   query: ListingQuery,
+  seed: number = BROWSE_SEED,
 ): Promise<{ products: ProductCardData[]; total: number }> {
   try {
-    const page = await api.catalog.listProducts(
-      catalogQuery(query, { category, seed: BROWSE_SEED }),
-    );
+    const page = await api.catalog.listProducts(catalogQuery(query, { category, seed }));
     return { products: page.items.map(toCardData), total: page.total };
   } catch (err) {
     if (isNotFound(err)) return { products: [], total: 0 };
@@ -201,9 +204,12 @@ export async function getProduct(slug: string): Promise<ProductDetailData | null
   }
 }
 
-/** v1.18 a new random mix of each category's products every time the app opens (stable while
- * it's open, so paging never repeats a product). */
-export const BROWSE_SEED = Math.floor(Math.random() * 2_000_000_000) + 1;
+/** A fresh random-mix seed. The same seed gives the same order, so paging never repeats a product. */
+export const newBrowseSeed = () => Math.floor(Math.random() * 2_000_000_000) + 1;
+
+/** The default mix for lists that don't keep their own seed (one per app launch). The category
+ * screen takes a new seed each time it opens, so a category shows a different mix every visit. */
+export const BROWSE_SEED = newBrowseSeed();
 
 let categoryIds: Promise<Map<string, string>> | null = null;
 
@@ -226,14 +232,14 @@ function categoryIdBySlug(): Promise<Map<string, string>> {
 export async function groupProductsPage(
   slugs: readonly string[],
   page: number,
-  opts: { brand?: string; sort?: string; perPage?: number } = {},
+  opts: { brand?: string; sort?: string; perPage?: number; seed?: number } = {},
 ): Promise<{ products: ProductCardData[]; total: number }> {
   const bySlug = await categoryIdBySlug();
   const ids = [...new Set(slugs.map((s) => bySlug.get(s)).filter((id): id is string => !!id))];
   if (ids.length === 0) return { products: [], total: 0 };
   const result = await api.search.products({
     categoryIn: ids.join(','),
-    seed: BROWSE_SEED,
+    seed: opts.seed ?? BROWSE_SEED,
     page,
     perPage: opts.perPage ?? 50,
     ...(opts.brand ? { brand: opts.brand } : {}),
@@ -316,11 +322,15 @@ export async function searchFiltered(
   perPage: number,
   sort: SearchSort,
   f: SearchFilters,
+  /** Search exactly what was typed (no spelling correction). */
+  exact = false,
 ): Promise<{
   products: ProductCardData[];
   total: number;
   filters: SearchFilterGroup[];
   price: { min: number; max: number } | null;
+  /** Set when the spelling was corrected ("samsng" -> "samsung"). */
+  correctedQuery?: string;
 }> {
   const attrs = Object.fromEntries(
     Object.entries(f.attributes)
@@ -339,6 +349,7 @@ export async function searchFiltered(
     ...(f.minRating ? { minRating: f.minRating } : {}),
     ...(f.minDiscount ? { minDiscount: f.minDiscount } : {}),
     ...(page === 1 ? { withFilters: '1' as const } : {}),
+    ...(exact ? { exact: '1' as const } : {}),
     ...attrs,
   });
   return {
@@ -346,6 +357,7 @@ export async function searchFiltered(
     total: result.found,
     filters: result.filters ?? [],
     price: result.price ?? null,
+    ...(result.correctedQuery ? { correctedQuery: result.correctedQuery } : {}),
   };
 }
 

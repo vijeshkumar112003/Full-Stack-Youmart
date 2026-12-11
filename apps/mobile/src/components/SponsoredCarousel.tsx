@@ -12,7 +12,8 @@ import {
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import type { LiveAd } from '@youmart/shared-client';
-import { adUrl, openAdLink } from '@/lib/ads';
+import { adUrl } from '@/lib/ads';
+import { AdStory } from '@/components/AdStory';
 import { colors, font, space } from '@/theme';
 
 // v1.19 Home "Sponsored" slot: the live image ad (approved + paid), its photos as a swipeable
@@ -32,8 +33,13 @@ export function SponsoredCarousel({
 }) {
   const { width } = useWindowDimensions();
   const cardW = fixedWidth ?? width - space.lg * 2;
-  const imgH = Math.round(cardW * 0.56);
+  // Each photo in the shape the advertiser picked: landscape 16:9, portrait 4:5. The frame takes
+  // the shape of the photo on screen.
+  const heightOf = (i: number) =>
+    Math.round(cardW * ((ad?.layouts?.[i] ?? 'LANDSCAPE') === 'PORTRAIT' ? 1.25 : 0.5625));
   const [index, setIndex] = useState(0);
+  // Tapping the ad opens it full screen, like a story.
+  const [story, setStory] = useState(false);
   const list = useRef<FlatList<string>>(null);
   const touching = useRef(false);
   const photos = ad?.media ?? [];
@@ -54,6 +60,7 @@ export function SponsoredCarousel({
   }, [photos.length, cardW]);
 
   if (!ad || photos.length === 0) return null;
+  const imgH = heightOf(index);
 
   const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     touching.current = false;
@@ -76,11 +83,11 @@ export function SponsoredCarousel({
             }}
             onMomentumScrollEnd={onEnd}
             getItemLayout={(_d, i) => ({ length: cardW, offset: cardW * i, index: i })}
-            renderItem={({ item }) => (
-              <Pressable onPress={() => openAdLink(ad)} disabled={!ad.linkUrl}>
+            renderItem={({ item, index: i }) => (
+              <Pressable onPress={() => setStory(true)} accessibilityLabel="View ad full screen">
                 <Image
                   source={{ uri: item.startsWith('/') ? adUrl(item) : item }}
-                  style={{ width: cardW, height: imgH }}
+                  style={{ width: cardW, height: heightOf(i) }}
                   contentFit="cover"
                   transition={200}
                 />
@@ -100,9 +107,9 @@ export function SponsoredCarousel({
         </View>
         <Pressable
           style={styles.info}
-          onPress={() => openAdLink(ad)}
-          disabled={!ad.linkUrl}
-          accessibilityRole={ad.linkUrl ? 'link' : undefined}
+          onPress={() => setStory(true)}
+          accessibilityRole="button"
+          accessibilityLabel="View ad full screen"
         >
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.headline} numberOfLines={1}>
@@ -112,14 +119,15 @@ export function SponsoredCarousel({
               {ad.caption ? `${ad.advertiserName} · ${ad.caption}` : ad.advertiserName}
             </Text>
           </View>
-          {ad.linkUrl ? (
+          {photos.length > 0 ? (
             <View style={styles.cta}>
-              <Text style={styles.ctaText}>Visit</Text>
-              <Ionicons name="open-outline" size={13} color={colors.brand.DEFAULT} />
+              <Text style={styles.ctaText}>View</Text>
+              <Ionicons name="expand-outline" size={13} color={colors.brand.DEFAULT} />
             </View>
           ) : null}
         </Pressable>
       </View>
+      <AdStory ad={ad} start={index} visible={story} onClose={() => setStory(false)} />
     </View>
   );
 }

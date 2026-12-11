@@ -18,7 +18,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, ReduceMotion, ZoomIn } from 'react-native-reanimated';
-import { ApiError, type AdAvailability, type AdKind, type AdView } from '@youmart/shared-client';
+import {
+  ApiError,
+  defaultAdLayout,
+  type AdAvailability,
+  type AdKind,
+  type AdLayout,
+  type AdView,
+} from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { AD_PRICE_FALLBACK, fmtWhen, mimeOf, rupees, uploadAdMedia } from '@/lib/ads';
 import { useRouter } from '@/lib/router';
@@ -41,9 +48,44 @@ type Item = {
   uri: string;
   mime: string;
   status: 'uploading' | 'done' | 'error';
+  /** Portrait or landscape: the ad shows this photo / video in this shape. */
+  layout: AdLayout;
   fileName?: string;
   error?: string;
 };
+
+/** Portrait | Landscape switch under each photo / video tile. */
+function LayoutToggle({ value, onChange }: { value: AdLayout; onChange: (l: AdLayout) => void }) {
+  return (
+    <View style={styles.layoutToggle} accessibilityRole="radiogroup">
+      {(['PORTRAIT', 'LANDSCAPE'] as const).map((l) => {
+        const on = value === l;
+        return (
+          <Pressable
+            key={l}
+            style={[styles.layoutBtn, on && styles.layoutBtnOn]}
+            onPress={() => onChange(l)}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={l === 'PORTRAIT' ? 'Portrait' : 'Landscape'}
+            hitSlop={4}
+          >
+            <View
+              style={[
+                styles.layoutIcon,
+                l === 'PORTRAIT' ? { width: 8, height: 12 } : { width: 13, height: 8 },
+                { borderColor: on ? PURPLE : '#94a3b8' },
+              ]}
+            />
+            <Text style={[styles.layoutText, on && { color: PURPLE }]}>
+              {l === 'PORTRAIT' ? 'Portrait' : 'Landscape'}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const hourLabel = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
@@ -213,6 +255,13 @@ export default function NewAd() {
       uri: a.uri,
       mime: mimeOf(a.uri, a.mimeType, video),
       status: 'uploading',
+      // Starts on the file's real shape; the advertiser can switch it.
+      layout:
+        a.width && a.height
+          ? a.height > a.width
+            ? 'PORTRAIT'
+            : 'LANDSCAPE'
+          : defaultAdLayout(kind),
     }));
     setItems((cur) => (video ? picked : [...cur, ...picked]));
     picked.forEach((p) => void upload(p));
@@ -249,6 +298,7 @@ export default function NewAd() {
         ...(caption.trim() ? { caption: caption.trim() } : {}),
         ...(linkUrl.trim() ? { linkUrl: linkUrl.trim() } : {}),
         media: items.map((x) => x.fileName!),
+        layouts: items.map((x) => x.layout),
         startsAt: new Date(start).toISOString(),
         days,
       });
@@ -332,37 +382,51 @@ export default function NewAd() {
         <View style={styles.card}>
           <View style={styles.mediaGrid}>
             {items.map((x, i) => (
-              <View key={x.key} style={styles.tile}>
-                {kind === 'IMAGE' ? (
-                  <Image source={{ uri: x.uri }} style={styles.tileImg} contentFit="cover" />
-                ) : (
-                  <View style={[styles.tileImg, styles.videoTile]}>
-                    <Ionicons name="film" size={26} color="#ffffff" />
-                    <Text style={styles.videoTileText}>Video</Text>
-                  </View>
-                )}
-                {x.status === 'uploading' ? (
-                  <View style={styles.tileOverlay}>
-                    <ActivityIndicator color="#ffffff" />
-                  </View>
-                ) : null}
-                {x.status === 'error' ? (
-                  <Pressable
-                    style={[styles.tileOverlay, styles.tileError]}
-                    onPress={() => void upload({ ...x, status: 'uploading' })}
-                  >
-                    <Ionicons name="refresh" size={18} color="#ffffff" />
-                    <Text style={styles.tileErrorText}>Retry</Text>
+              <View key={x.key} style={{ width: 106, gap: 5 }}>
+                <View
+                  style={[
+                    styles.tile,
+                    { width: 106 },
+                    x.layout === 'PORTRAIT' ? { height: 132 } : { height: 60 },
+                  ]}
+                >
+                  {kind === 'IMAGE' ? (
+                    <Image source={{ uri: x.uri }} style={styles.tileImg} contentFit="cover" />
+                  ) : (
+                    <View style={[styles.tileImg, styles.videoTile]}>
+                      <Ionicons name="film" size={26} color="#ffffff" />
+                      <Text style={styles.videoTileText}>Video</Text>
+                    </View>
+                  )}
+                  {x.status === 'uploading' ? (
+                    <View style={styles.tileOverlay}>
+                      <ActivityIndicator color="#ffffff" />
+                    </View>
+                  ) : null}
+                  {x.status === 'error' ? (
+                    <Pressable
+                      style={[styles.tileOverlay, styles.tileError]}
+                      onPress={() => void upload({ ...x, status: 'uploading' })}
+                    >
+                      <Ionicons name="refresh" size={18} color="#ffffff" />
+                      <Text style={styles.tileErrorText}>Retry</Text>
+                    </Pressable>
+                  ) : null}
+                  {x.status === 'done' && kind === 'IMAGE' ? (
+                    <View style={styles.tileNum}>
+                      <Text style={styles.tileNumText}>{i + 1}</Text>
+                    </View>
+                  ) : null}
+                  <Pressable style={styles.tileRemove} onPress={() => remove(x.key)} hitSlop={6}>
+                    <Ionicons name="close" size={13} color="#ffffff" />
                   </Pressable>
-                ) : null}
-                {x.status === 'done' && kind === 'IMAGE' ? (
-                  <View style={styles.tileNum}>
-                    <Text style={styles.tileNumText}>{i + 1}</Text>
-                  </View>
-                ) : null}
-                <Pressable style={styles.tileRemove} onPress={() => remove(x.key)} hitSlop={6}>
-                  <Ionicons name="close" size={13} color="#ffffff" />
-                </Pressable>
+                </View>
+                <LayoutToggle
+                  value={x.layout}
+                  onChange={(layout) =>
+                    setItems((cur) => cur.map((y) => (y.key === x.key ? { ...y, layout } : y)))
+                  }
+                />
               </View>
             ))}
             {(kind === 'IMAGE' && items.length < MAX_IMAGES) ||
@@ -385,8 +449,8 @@ export default function NewAd() {
           ) : null}
           <Text style={styles.mediaHint}>
             {kind === 'IMAGE'
-              ? 'Wide photos (16:9) look best. JPG, PNG or WEBP, up to 8 MB each. They play in this order.'
-              : 'Portrait (9:16) video, up to 60 seconds and 60 MB. It plays muted on loop until tapped.'}
+              ? 'Pick Portrait or Landscape under each photo - the ad shows it in that shape. JPG, PNG or WEBP, up to 8 MB each. They play in this order.'
+              : 'Pick Portrait or Landscape for your video - the ad plays in that shape. Up to 60 seconds and 60 MB; it plays muted on loop until tapped.'}
           </Text>
         </View>
 
@@ -572,6 +636,7 @@ export default function NewAd() {
                     caption: caption.trim() || null,
                     linkUrl: linkUrl.trim() || null,
                     media: items.map((x) => x.uri),
+                    layouts: items.map((x) => x.layout),
                     endsAt: new Date().toISOString(),
                   }}
                 />
@@ -580,8 +645,10 @@ export default function NewAd() {
                   <View style={styles.pipScreen}>
                     <Text style={styles.pipScreenText}>Home screen</Text>
                   </View>
-                  <View style={styles.pipBox}>
-                    <View style={styles.pipVideo}>
+                  <View style={[styles.pipBox, items[0]?.layout === 'LANDSCAPE' && { width: 170 }]}>
+                    <View
+                      style={[styles.pipVideo, items[0]?.layout === 'LANDSCAPE' && { height: 96 }]}
+                    >
                       <Ionicons name="play" size={22} color="#ffffff" />
                     </View>
                     <View style={styles.pipBand}>
@@ -710,6 +777,24 @@ const styles = StyleSheet.create({
   },
   mediaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { width: 92, height: 92, borderRadius: 12, overflow: 'hidden' },
+  layoutToggle: {
+    flexDirection: 'row',
+    gap: 3,
+    backgroundColor: '#f1f5fb',
+    borderRadius: 8,
+    padding: 2,
+  },
+  layoutBtn: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    borderRadius: 6,
+    paddingVertical: 4,
+  },
+  layoutBtnOn: { backgroundColor: '#ffffff' },
+  layoutIcon: { borderWidth: 1.5, borderRadius: 2 },
+  layoutText: { fontFamily: font.uiBold, fontSize: 9, color: '#64748b' },
   tileImg: { width: '100%', height: '100%' },
   videoTile: {
     backgroundColor: '#1e1b4b',

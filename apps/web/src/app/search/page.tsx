@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { PackageSearch, Search, SlidersHorizontal } from 'lucide-react';
 import { CategoryBar } from '@/components/category/CategoryBar';
 import { InfiniteProductGrid } from '@/components/listing/InfiniteProductGrid';
@@ -37,6 +38,8 @@ function filtersOf(searchParams: SearchPageProps['searchParams']): SearchFilterP
   if (minDiscount && minDiscount >= 1 && minDiscount <= 99) f.minDiscount = Math.round(minDiscount);
   const sort = first(searchParams.sort);
   if (SORTS.has(sort)) f.sort = sort as SearchFilterParams['sort'];
+  // "Search instead for ...": exactly what was typed, no spelling correction.
+  if (first(searchParams.exact) === '1') f.exact = '1';
   for (const [key, value] of Object.entries(searchParams)) {
     if (/^f_[a-z0-9_]{1,40}$/i.test(key)) {
       const v = first(value).slice(0, 500);
@@ -56,8 +59,10 @@ export function generateMetadata({ searchParams }: SearchPageProps): Metadata {
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const q = queryOf(searchParams);
   const filters = filtersOf(searchParams);
-  const { products, total, filters: groups, price } = await searchProductsFiltered(q, 1, filters);
-  const filtered = Object.keys(filters).some((k) => k !== 'sort');
+  const { products, total, filters: groups, price, correctedQuery } = await searchProductsFiltered(q, 1, filters);
+  const filtered = Object.keys(filters).some((k) => k !== 'sort' && k !== 'exact');
+  // Spelling corrected ("samsng" -> "samsung"): headings show what was searched.
+  const shown = correctedQuery ?? q;
 
   async function loadMore(page: number) {
     'use server';
@@ -75,8 +80,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </span>
           <div className="min-w-0">
             <h1 className="font-ui text-[20px] font-bold leading-[1.3] text-heading lg:text-[24px]">
-              {q ? <>Results for &ldquo;{q}&rdquo;</> : 'Search'}
+              {q ? <>Results for &ldquo;{shown}&rdquo;</> : 'Search'}
             </h1>
+            {correctedQuery ? (
+              <p className="font-ui text-[13.5px] text-ink-body lg:text-[14.5px]">
+                Showing results for <b className="font-bold italic text-brand">{correctedQuery}</b>. Search instead for{' '}
+                <Link href={`/search?${new URLSearchParams({ q, exact: '1' }).toString()}`} className="font-semibold text-brand underline underline-offset-2">
+                  {q}
+                </Link>
+              </p>
+            ) : null}
             {q && products.length > 0 ? (
               <p className="font-ui text-[13.5px] text-ink-muted lg:text-[14.5px]">
                 {total.toLocaleString('en-IN')} product{total === 1 ? '' : 's'} found
@@ -87,12 +100,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         {q && (products.length > 0 || filtered) ? (
           <div className="lg:grid lg:grid-cols-[270px_1fr] lg:items-start lg:gap-[22px]">
             <div className="lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
-              <PhoneFilterSheet activeCount={Object.keys(filters).filter((k) => k !== 'sort').length}>
+              <PhoneFilterSheet activeCount={Object.keys(filters).filter((k) => k !== 'sort' && k !== 'exact').length}>
                 <SearchFilters key={q} groups={groups} price={price} />
               </PhoneFilterSheet>
             </div>
             <div className="min-w-0">
-              <SearchToolbar total={total} q={q} />
+              <SearchToolbar total={total} q={shown} />
               {products.length > 0 ? (
                 <InfiniteProductGrid
                   key={`${q}|${JSON.stringify(filters)}`}
@@ -100,7 +113,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   total={total}
                   loadMore={loadMore}
                   card="responsive"
-                  gridClassName="grid grid-cols-2 gap-[8px] md:grid-cols-3 lg:grid-cols-4 lg:gap-x-[16px] lg:gap-y-0"
+                  gridClassName="grid grid-cols-2 gap-[8px] md:grid-cols-3 lg:grid-cols-4 lg:gap-[16px]"
                   priorityCount={4}
                 />
               ) : (

@@ -8,8 +8,8 @@ export const SYNONYM_SET = 'youmart-synonyms';
 /** Words shoppers use interchangeably (English spellings, Hindi/Hinglish names). Each group is
  * multi-way: searching any word also finds the others. Keep groups to true equivalents - a
  * near-miss here pulls unrelated products into results. */
-const GROUPS: readonly (readonly string[])[] = [
-  ['phone', 'mobile', 'smartphone', 'cellphone', 'mobile phone'],
+export const GROUPS: readonly (readonly string[])[] = [
+  ['phone', 'mobile', 'smartphone', 'cellphone', 'mobile phone', 'fone'],
   ['earphones', 'earphone', 'earbuds', 'earpods', 'in ear'],
   ['headphones', 'headphone', 'headset'],
   ['charger', 'adapter', 'adaptor'],
@@ -18,7 +18,7 @@ const GROUPS: readonly (readonly string[])[] = [
   ['tempered glass', 'temper glass', 'screen guard', 'screen protector'],
   ['laptop', 'notebook computer'],
   ['tv', 'television'],
-  ['fridge', 'refrigerator'],
+  ['fridge', 'refrigerator', 'frij', 'fridj', 'frig'],
   ['ac', 'air conditioner'],
   ['mixer', 'mixer grinder', 'mixie'],
   ['car', 'automobile'],
@@ -34,11 +34,15 @@ const GROUPS: readonly (readonly string[])[] = [
   ['composter', 'compost bin'],
   ['diaper', 'diapers', 'nappy', 'nappies'],
   ['bottle', 'water bottle'],
-  ['tshirt', 't-shirt', 't shirt', 'tee'],
+  ['tshirt', 't-shirt', 't shirt', 'tshirts', 't-shirts'],
   ['saree', 'sari'],
   ['slippers', 'chappal', 'flip flops'],
-  ['spectacles', 'specs', 'eyeglasses'],
-  ['watch', 'wristwatch'],
+  ['spectacles', 'specs', 'eyeglasses', 'spects'],
+  ['watch', 'wristwatch', 'watches'],
+  ['jewellery', 'jewelry', 'jewelery', 'jewellry'],
+  ['cooler', 'air cooler'],
+  ['iron box', 'steam iron', 'electric iron'],
+  ['geyser', 'water heater'],
   ['sofa', 'couch'],
   ['utensils', 'bartan', 'cookware'],
   ['atta', 'wheat flour'],
@@ -49,7 +53,7 @@ const GROUPS: readonly (readonly string[])[] = [
 
 /** One-way: searching the root also finds these (but not the other way round - "iphone" must not
  * return every phone). */
-const ONE_WAY: readonly { root: string; synonyms: readonly string[] }[] = [
+export const ONE_WAY: readonly { root: string; synonyms: readonly string[] }[] = [
   { root: 'phone', synonyms: ['iphone', 'galaxy', 'redmi', 'oneplus'] },
   { root: 'mobile', synonyms: ['iphone', 'galaxy', 'redmi', 'oneplus'] },
   { root: 'earphones', synonyms: ['airpods', 'neckband'] },

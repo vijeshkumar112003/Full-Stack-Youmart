@@ -77,9 +77,10 @@ export interface CategoryListing {
 export async function getCategoryListing(
   path: readonly string[],
   query: ListingQuery,
+  seed?: number,
 ): Promise<CategoryListing> {
   const category = path[path.length - 1];
-  const params = catalogQuery(query, { category });
+  const params = catalogQuery(query, { category, seed });
   try {
     const [page, filters] = await Promise.all([
       catalogApi.catalog.listProducts(params),
@@ -126,10 +127,11 @@ export async function getProductDetail(slug: string): Promise<ProductDetailData 
 export async function listMoreCategoryProducts(
   path: readonly string[],
   query: ListingQuery,
+  seed?: number,
 ): Promise<{ products: ProductCardData[]; total: number }> {
   const category = path[path.length - 1];
   try {
-    const page = await catalogApi.catalog.listProducts(catalogQuery(query, { category }));
+    const page = await catalogApi.catalog.listProducts(catalogQuery(query, { category, seed }));
     return { products: page.items.map(toCardData), total: page.total };
   } catch (err) {
     if (isNotFound(err)) return { products: [], total: 0 };
@@ -162,6 +164,8 @@ export async function searchProductsFiltered(
   total: number;
   filters: SearchFilterGroup[];
   price: { min: number; max: number } | null;
+  /** Set when the spelling was corrected ("samsng" -> "samsung"). */
+  correctedQuery?: string;
 }> {
   if (!q.trim()) return { products: [], total: 0, filters: [], price: null };
   const result = await catalogApi.search.products({
@@ -176,6 +180,7 @@ export async function searchProductsFiltered(
     total: result.found,
     filters: result.filters ?? [],
     price: result.price ?? null,
+    ...(result.correctedQuery ? { correctedQuery: result.correctedQuery } : {}),
   };
 }
 

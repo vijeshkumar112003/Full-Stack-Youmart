@@ -1,3 +1,4 @@
+import { useT } from '@/stores/locale';
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
@@ -16,6 +17,7 @@ import { BAR_HEIGHT, BAR_SPACE, CART_BADGE_GLOW, CART_BADGE_RED } from '@/compon
 import { TrolleyIcon } from '@/components/Trolley';
 
 export default function TabsLayout() {
+  const t = useT();
   const { itemCount } = useCart();
   const session = useSession();
   const { uri } = useAvatar();
@@ -60,7 +62,7 @@ export default function TabsLayout() {
           },
         })}
         options={{
-          title: 'Home',
+          title: t('Home'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" size={size} color={color as string} />
           ),
@@ -69,7 +71,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="buy-again"
         options={{
-          title: 'Buy Again',
+          title: t('Buy Again'),
           // Products ordered before (BuyAgainList): a solid re-order circle, grey / blue like the
           // other tab icons. Favourites stays on the Me page (/wishlist).
           tabBarIcon: ({ color, size }) => (
@@ -78,11 +80,11 @@ export default function TabsLayout() {
         }}
       />
       {/* v1.17: YouMart AI in the middle - a raised button that opens the assistant on top. */}
-      <Tabs.Screen name="ai" options={{ title: 'Ask', tabBarButton: () => <AiNavButton /> }} />
+      <Tabs.Screen name="ai" options={{ title: t('Ask'), tabBarButton: () => <AiNavButton /> }} />
       <Tabs.Screen
         name="cart"
         options={{
-          title: 'My Cart',
+          title: t('My Cart'),
           tabBarBadge: itemCount > 0 ? (itemCount > 99 ? '99+' : itemCount) : undefined,
           // Red count with a white ring so it stands out against the cart icon.
           tabBarBadgeStyle: {
@@ -103,7 +105,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="account"
         options={{
-          title: 'Me',
+          title: t('Me'),
           tabBarIcon: ({ color, size, focused }) =>
             hasAvatar ? (
               <View

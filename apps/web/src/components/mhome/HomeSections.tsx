@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { skipImageOptimizer } from '@/lib/images';
@@ -24,6 +24,7 @@ import {
   Star,
   Tags,
   Check,
+  RotateCcw,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
@@ -97,7 +98,7 @@ export interface MainCat {
 const PER_PAGE = 9;
 
 export function CategoryPager({ mains }: { mains: MainCat[] }) {
-  const { ordered, save } = useCategoryOrder(mains);
+  const { ordered, save, reset, custom } = useCategoryOrder(mains);
   const [arranging, setArranging] = useState(false);
   const pages: MainCat[][] = [];
   for (let i = 0; i < ordered.length; i += PER_PAGE) pages.push(ordered.slice(i, i + PER_PAGE));
@@ -106,9 +107,21 @@ export function CategoryPager({ mains }: { mains: MainCat[] }) {
     <section aria-label="Shop by category" className="mt-[12px]">
       <div className="mb-[12px] flex items-baseline justify-between px-[16px]">
         <h2 className="font-ui text-[17px] font-bold text-heading">Shop by category</h2>
-        <button type="button" onClick={() => setArranging(true)} className="font-ui text-[11.5px] font-medium text-ink-muted">
-          Tap to rearrange
-        </button>
+        <span className="flex items-center gap-[8px]">
+          {/* Moved some around? One tap puts them back in A-Z order. */}
+          {custom ? (
+            <button
+              type="button"
+              onClick={() => void reset().catch(() => {})}
+              className="flex items-center gap-[4px] rounded-[10px] border border-brand-popup-border bg-brand-popup-bg px-[10px] py-[4px] font-ui text-[12px] font-bold text-brand"
+            >
+              <RotateCcw aria-hidden="true" className="size-[12px]" /> Reset order
+            </button>
+          ) : null}
+          <button type="button" onClick={() => setArranging(true)} className="font-ui text-[11.5px] font-medium text-ink-muted">
+            {custom ? 'Rearrange' : 'Tap to rearrange'}
+          </button>
+        </span>
       </div>
       <div {...bind} className={SNAP_ROW}>
         {pages.map((page, p) => (
@@ -516,13 +529,56 @@ export function PicksShowcase({ showcase }: { showcase: Record<ProductFilter, Pr
 
 /* ------------------------------------------------------ best categories today */
 
+/** How long each category stays before the next one rotates in (as on desktop). */
+const BEST_ROTATE_MS = 7000;
+
 export function BestCategories({ slides }: { slides: BestCategorySlide[] }) {
   const [index, setIndex] = useState(0);
+  // Bumped when the shopper touches the section, so a rotation never lands mid-swipe.
+  const [touched, setTouched] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const tilesRef = useRef<HTMLDivElement>(null);
+  const count = slides.length;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([e]) => setVisible(!!e?.isIntersecting), { threshold: 0.3 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Rotates only while on screen, in a visible tab, and never for reduced motion. A fresh full
+  // interval after every change or touch.
+  useEffect(() => {
+    if (!visible || count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => {
+      // In a hidden tab: wait another full interval instead of rotating unseen.
+      if (document.hidden) setTouched((t) => t + 1);
+      else setIndex((i) => (i + 1) % count);
+    }, BEST_ROTATE_MS);
+    return () => window.clearTimeout(timer);
+  }, [visible, index, touched, count]);
+
+  // New category: its tiles start at the beginning and its chip scrolls into view (row only).
+  useEffect(() => {
+    if (tilesRef.current) tilesRef.current.scrollLeft = 0;
+    const row = chipsRef.current;
+    const chip = row?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (row && chip) row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+  }, [index]);
+
   const slide = slides[index];
   if (!slide) return null;
-  const go = (n: number) => setIndex((n + slides.length) % slides.length);
+  const go = (n: number) => setIndex((n + count) % count);
   return (
-    <section className="mt-[28px] px-[12px]">
+    <section
+      ref={sectionRef}
+      className="mt-[28px] px-[12px]"
+      onTouchStart={() => setTouched((t) => t + 1)}
+    >
       <div className="overflow-hidden rounded-[24px] border border-brand-popup-border bg-white">
         <div className="bg-brand-popup-bg px-[16px] pb-[12px] pt-[16px]">
           <div className="flex items-center gap-[8px]">
@@ -543,11 +599,12 @@ export function BestCategories({ slides }: { slides: BestCategorySlide[] }) {
               </button>
             </div>
           </div>
-          <div className={`${SNAP_ROW} -mr-[16px] mt-[12px] gap-[8px] pr-[16px]`}>
+          <div ref={chipsRef} className={`${SNAP_ROW} -mr-[16px] mt-[12px] gap-[8px] pr-[16px]`}>
             {slides.map((s, i) => (
               <button
                 key={s.slug}
                 type="button"
+                aria-current={i === index ? 'true' : undefined}
                 onClick={() => go(i)}
                 className={`h-[34px] shrink-0 rounded-[10px] border px-[14px] font-ui text-[12.5px] font-semibold ${i === index ? 'border-brand bg-brand text-white' : 'border-cart-line bg-white text-heading'}`}
               >
@@ -556,7 +613,7 @@ export function BestCategories({ slides }: { slides: BestCategorySlide[] }) {
             ))}
           </div>
         </div>
-        <div className={`${SNAP_ROW} gap-[12px] p-[16px]`}>
+        <div ref={tilesRef} className={`${SNAP_ROW} gap-[12px] p-[16px]`}>
           {slide.items.map((it) => (
             <Link key={it.key} href={it.href} className="w-[150px] shrink-0 snap-start overflow-hidden rounded-[18px] border border-cart-line bg-white">
               <span className="relative block aspect-[2/3] bg-brand-popup-bg">

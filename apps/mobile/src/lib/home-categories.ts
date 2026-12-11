@@ -189,25 +189,33 @@ export interface BestSlide {
   items: BestSlideItem[];
 }
 
+/** Categories kept OFF the home page (any "... Accessories"). They stay in the menu, search and
+ * their own pages - only the home sections leave them out. */
+const NOT_ON_HOME = /accessor/i;
+export const showOnHome = (name: string): boolean => !NOT_ON_HOME.test(name);
+
 /**
  * Best Categories Today built from the SAME taxonomy as the home category cards / Explore
  * Categories, so every tile has its portrait artwork. Mains with sub-categories, alphabetical,
  * rotated to start at `first`.
  */
 export function bestCategorySlides(first = 'fashion-jewellery'): BestSlide[] {
+  // Home only: no "Accessories" categories (main or sub).
   const slides: BestSlide[] = tree()
-    .filter((main) => main.subcategories.length > 0)
+    .filter((main) => main.subcategories.length > 0 && showOnHome(main.name))
     .map((main) => ({
       slug: main.slug,
       name: main.name,
       href: main.href,
-      items: main.subcategories.map((sub) => ({
-        slug: sub.slug,
-        name: sub.name,
-        href: sub.href,
-        key: `${main.slug}/${sub.slug}`,
-        imageKey: `${main.slug}/${sub.slug}`,
-      })),
+      items: main.subcategories
+        .filter((sub) => showOnHome(sub.name))
+        .map((sub) => ({
+          slug: sub.slug,
+          name: sub.name,
+          href: sub.href,
+          key: `${main.slug}/${sub.slug}`,
+          imageKey: `${main.slug}/${sub.slug}`,
+        })),
     }));
   const start = Math.max(
     0,

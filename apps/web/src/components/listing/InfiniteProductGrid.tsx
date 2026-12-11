@@ -23,7 +23,8 @@ export function InfiniteProductGrid({
   loadMore: (page: number) => Promise<ProductCardData[]>;
   gridClassName: string;
   priorityCount?: number;
-  /** 'mini' = the app's compact card with Add / Buy (phone layouts); 'desk' = its desktop size. */
+  /** 'mini' = the app's compact card with Add / Buy (phone layouts); 'desk' = its desktop size;
+   * 'responsive' = mini on phones and desk on desktop (search results). */
   card?: 'listing' | 'mini' | 'desk' | 'responsive';
 }) {
   const [products, setProducts] = useState(initial);
@@ -86,7 +87,7 @@ export function InfiniteProductGrid({
     <>
       <ul className={gridClassName}>
         {products.map((product, i) => (
-          <li key={product.id} className={card === 'mini' || card === 'desk' ? '' : card === 'responsive' ? 'lg:mb-[10px]' : 'mb-[10px]'}>
+          <li key={product.id} className={card === 'listing' ? 'mb-[10px]' : ''}>
             {card === 'mini' ? (
               <MiniProductCard product={product} />
             ) : card === 'desk' ? (
@@ -96,8 +97,9 @@ export function InfiniteProductGrid({
                 <div className="h-full lg:hidden">
                   <MiniProductCard product={product} />
                 </div>
+                {/* Desktop: the same Add + Buy card as the desktop category pages ('desk'). */}
                 <div className="hidden h-full lg:block">
-                  <ProductCard product={product} variant="listing" priority={i < priorityCount} />
+                  <MiniProductCard product={product} size="desktop" />
                 </div>
               </>
             ) : (

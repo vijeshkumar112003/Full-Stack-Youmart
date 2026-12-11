@@ -22,6 +22,9 @@ import { Avatar } from '@/components/Avatar';
 import { SwipeTabs } from '@/components/SwipeTabs';
 import { SellerComingSoon } from '@/components/SellerComingSoon';
 import { AdvertiseEntry } from '@/components/AdvertiseEntry';
+import { AccountAddressCard } from '@/components/AccountAddressCard';
+import { LocaleRow } from '@/components/LocaleSheet';
+import { useT } from '@/stores/locale';
 import { colors, font, radii, space } from '@/theme';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -119,10 +122,11 @@ export default function AccountScreen() {
   const router = useRouter();
   const session = useSession();
   const { uri, saving, setAvatar, removeAvatar } = useAvatar();
+  const t = useT();
 
   const loggedIn = session.status === 'authenticated';
   const user = loggedIn ? session.user : null;
-  const label = user ? authUserLabel(user) : 'Hello, Guest';
+  const label = user ? authUserLabel(user) : t('Hello, Guest');
   const [walletBalance, setWalletBalance] = useState<string | null>(null);
 
   // W9: the wallet balance on the wallet card, refreshed whenever the tab is shown.
@@ -227,7 +231,7 @@ export default function AccountScreen() {
             {loggedIn ? (
               <Pressable style={styles.editPill} onPress={() => router.push('/account/details')}>
                 <Ionicons name="create-outline" size={14} color={colors.white} />
-                <Text style={styles.editText}>Edit</Text>
+                <Text style={styles.editText}>{t('Edit')}</Text>
               </Pressable>
             ) : null}
           </View>
@@ -241,7 +245,7 @@ export default function AccountScreen() {
                 <Ionicons name="wallet" size={22} color={colors.white} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.walletLabel}>YouMart Wallet</Text>
+                <Text style={styles.walletLabel}>{t('YouMart Wallet')}</Text>
                 <Text style={styles.walletBalance}>
                   {walletBalance ? formatMoney(walletBalance) : '—'}
                 </Text>
@@ -252,17 +256,17 @@ export default function AccountScreen() {
                 hitSlop={6}
               >
                 <Ionicons name="add" size={16} color={colors.brand.DEFAULT} />
-                <Text style={styles.addMoneyText}>Add money</Text>
+                <Text style={styles.addMoneyText}>{t('Add money')}</Text>
               </Pressable>
             </Pressable>
           ) : (
             <View style={styles.signInCard}>
-              <Text style={styles.signInTitle}>Welcome to YouMart</Text>
+              <Text style={styles.signInTitle}>{t('Welcome to YouMart')}</Text>
               <Text style={styles.signInSub}>
                 Sign in for order tracking, instant wallet refunds and faster checkout.
               </Text>
               <Pressable style={styles.signInBtn} onPress={() => router.push('/auth/login')}>
-                <Text style={styles.signInBtnText}>Sign in / Sign up</Text>
+                <Text style={styles.signInBtnText}>{t('Sign in / Sign up')}</Text>
                 <Ionicons name="arrow-forward" size={16} color={colors.white} />
               </Pressable>
             </View>
@@ -280,13 +284,18 @@ export default function AccountScreen() {
               <View style={[styles.quickIcon, { backgroundColor: TINT[q.tint].bg }]}>
                 <Ionicons name={q.icon} size={22} color={TINT[q.tint].fg} />
               </View>
-              <Text style={styles.quickLabel}>{q.label}</Text>
+              <Text style={styles.quickLabel} numberOfLines={1} adjustsFontSizeToFit>
+                {t(q.label)}
+              </Text>
               <Text style={styles.quickSub} numberOfLines={1}>
-                {q.sub}
+                {t(q.sub)}
               </Text>
             </Pressable>
           ))}
         </View>
+
+        {/* The address orders go to now: change it here or manage the address book. */}
+        <AccountAddressCard />
 
         {/* Multi-vendor selling: not live yet, opens the /sell launch page. */}
         <SellerComingSoon />
@@ -296,6 +305,13 @@ export default function AccountScreen() {
         <Section title="Reminders & alerts" items={REMINDERS} onPress={go} />
         <Section title="My activity" items={ACTIVITY} onPress={go} />
         {loggedIn ? <Section title="Settings" items={SETTINGS} onPress={go} /> : null}
+        {/* Language & country (with flags) - for everyone, signed in or not. */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('Language & region')}</Text>
+          <View style={styles.card}>
+            <LocaleRow />
+          </View>
+        </View>
         <Section title="Help & information" items={INFO} onPress={go} />
 
         {loggedIn ? (
@@ -304,7 +320,7 @@ export default function AccountScreen() {
             onPress={confirmLogout}
           >
             <Ionicons name="log-out-outline" size={20} color={colors.price.discount} />
-            <Text style={styles.logoutText}>Log out</Text>
+            <Text style={styles.logoutText}>{t('Log out')}</Text>
           </Pressable>
         ) : null}
 
@@ -323,9 +339,10 @@ function Section({
   items: Item[];
   onPress: (item: Item) => void;
 }) {
+  const t = useT();
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text style={styles.sectionTitle}>{t(title)}</Text>
       <View style={styles.card}>
         {items.map((item, i) => (
           <Pressable
@@ -340,7 +357,7 @@ function Section({
             <View style={[styles.rowIcon, { backgroundColor: TINT[item.tint].bg }]}>
               <Ionicons name={item.icon} size={18} color={TINT[item.tint].fg} />
             </View>
-            <Text style={styles.rowLabel}>{item.label}</Text>
+            <Text style={styles.rowLabel}>{t(item.label)}</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.text.chevron} />
           </Pressable>
         ))}

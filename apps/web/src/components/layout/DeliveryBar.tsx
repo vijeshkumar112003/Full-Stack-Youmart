@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check, ChevronDown, Lock, MapPin, Plus, X } from 'lucide-react';
+import { ChevronDown, Lock, MapPin, Plus, X } from 'lucide-react';
 import { ROUTES, loginHref, type Address } from '@youmart/shared-client';
 import { setDeliveryChoice, useAddresses, useDeliveryChoice } from '@/lib/addresses';
 import { useSession } from '@/lib/session';
@@ -104,6 +104,8 @@ export function DeliveryBar({ className = '' }: { className?: string }) {
                     <button
                       key={a.id}
                       type="button"
+                      role="radio"
+                      aria-checked={on}
                       onClick={() => pick(a.id)}
                       className={`flex items-start gap-[10px] rounded-[14px] border bg-white p-[12px] text-left ${on ? 'border-brand ring-1 ring-brand' : 'border-card-border'}`}
                     >
@@ -119,7 +121,13 @@ export function DeliveryBar({ className = '' }: { className?: string }) {
                           {a.line1}, {a.city} {a.pincode}
                         </span>
                       </span>
-                      {on ? <Check aria-hidden="true" className="size-[18px] text-brand" /> : null}
+                      {/* A select (radio) circle - filled for the chosen address - rather than a tick. */}
+                      <span
+                        aria-hidden="true"
+                        className={`mt-[1px] flex size-[20px] shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-brand' : 'border-[#c3cfe2]'}`}
+                      >
+                        {on ? <span className="size-[10px] rounded-full bg-brand" /> : null}
+                      </span>
                     </button>
                   );
                 })}

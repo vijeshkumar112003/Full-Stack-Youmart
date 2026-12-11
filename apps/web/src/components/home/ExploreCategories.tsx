@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, RotateCcw, X } from 'lucide-react';
 import {
   EXPLORE_CATEGORY_PLACEHOLDER,
   ROUTES,
@@ -26,7 +26,7 @@ const SIDE_ARROW =
  */
 export function ExploreCategories({ mains: natural }: { mains: readonly ExploreMain[] }) {
   // W8: the shopper's own order (saved to the account when signed in - the app uses it too).
-  const { ordered: mains, save, custom } = useCategoryOrder(natural);
+  const { ordered: mains, save, reset, custom } = useCategoryOrder(natural);
   const [arranging, setArranging] = useState(false);
   // 5 x 2 cards per page (bigger cards; the shared default is 12).
   const pages = taxonomyPages(mains, 10);
@@ -61,6 +61,16 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
             exactly what you&rsquo;re looking for.
           </p>
           <div className="ml-auto flex items-center gap-[10px]">
+            {custom ? (
+              <button
+                type="button"
+                onClick={() => void reset().catch(() => {})}
+                className="inline-flex h-[40px] items-center gap-[8px] rounded-[12px] border border-brand/30 bg-white px-[16px] font-ui text-[14px] font-semibold text-brand transition-colors hover:border-brand hover:bg-[#eef3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <RotateCcw aria-hidden="true" className="size-[16px]" />
+                Reset order
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => setArranging(true)}

@@ -16,6 +16,10 @@ const KEY = 'ym.categoryOrder.v1';
 export function useCategoryOrder(all: CatNode[]): {
   ordered: CatNode[];
   move: (from: number, to: number) => void;
+  /** Back to the original A-Z order (clears the saved order). */
+  reset: () => void;
+  /** True when the order differs from the natural A-Z one. */
+  custom: boolean;
 } {
   const [order, setOrder] = useState<string[] | null>(null);
   const authed = useSession().status === 'authenticated';
@@ -86,5 +90,13 @@ export function useCategoryOrder(all: CatNode[]): {
     [ordered],
   );
 
-  return { ordered, move };
+  const reset = useCallback(() => {
+    setOrder([]);
+    if (authedRef.current) api.auth.setCategoryOrder([]).catch(() => {});
+    AsyncStorage.removeItem(KEY).catch(() => {});
+  }, []);
+
+  const custom = ordered.some((c, i) => c.slug !== all[i]?.slug);
+
+  return { ordered, move, reset, custom };
 }

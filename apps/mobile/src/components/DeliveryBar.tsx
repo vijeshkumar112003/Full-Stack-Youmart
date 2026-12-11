@@ -17,6 +17,7 @@ import { useAddresses } from '@/stores/address';
 import { useSession } from '@/stores/session';
 import { AddAddressOptions, useAddAddress } from '@/components/AddAddressOptions';
 import { colors, font, radii, space } from '@/theme';
+import { useT } from '@/stores/locale';
 
 const TYPE_ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
   HOME: 'home',
@@ -35,6 +36,7 @@ export function DeliveryBar() {
   const { addresses, selected, loading, reload, select } = useAddresses();
   const addAddress = useAddAddress();
   const [open, setOpen] = useState(false);
+  const t = useT();
   const authed = session.status === 'authenticated';
 
   // Refresh when the screen regains focus (e.g. after adding an address) so the pill updates.
@@ -47,14 +49,14 @@ export function DeliveryBar() {
   const summary = selected
     ? `${selected.line1}, ${selected.city}`
     : authed
-      ? 'Add a delivery address'
-      : 'Sign in to set delivery';
+      ? t('Add a delivery address')
+      : t('Sign in to set delivery');
 
   return (
     <>
       <Pressable style={styles.bar} onPress={() => setOpen(true)}>
         <Ionicons name="location" size={14} color={colors.brand.DEFAULT} />
-        <Text style={styles.barLabel}>Deliver to</Text>
+        <Text style={styles.barLabel}>{t('Deliver to')}</Text>
         <Text numberOfLines={1} style={styles.barValue}>
           {summary}
         </Text>
@@ -113,6 +115,8 @@ export function DeliveryBar() {
                     <Pressable
                       key={a.id}
                       style={[styles.addrCard, on && styles.addrCardOn]}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: on }}
                       onPress={async () => {
                         await select(a.id);
                         setOpen(false);
@@ -130,7 +134,6 @@ export function DeliveryBar() {
                           <Text style={styles.addrName}>{lines[0]}</Text>
                           {on ? (
                             <View style={styles.selectedPill}>
-                              <Ionicons name="checkmark" size={11} color={colors.white} />
                               <Text style={styles.selectedPillText}>Delivering here</Text>
                             </View>
                           ) : null}
@@ -140,6 +143,11 @@ export function DeliveryBar() {
                         </Text>
                         <Text style={styles.addrPhone}>{a.phone}</Text>
                       </View>
+                      <Ionicons
+                        name={on ? 'radio-button-on' : 'radio-button-off'}
+                        size={22}
+                        color={on ? colors.brand.DEFAULT : colors.card.border}
+                      />
                     </Pressable>
                   );
                 })}

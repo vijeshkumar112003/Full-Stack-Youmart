@@ -47,11 +47,14 @@ function Section({
   icon,
   title,
   right,
+  action,
   children,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   right?: string;
+  /** A small rounded-rectangle button at the end of the header (e.g. "Edit cart"). */
+  action?: { label: string; onPress: () => void };
   children: React.ReactNode;
 }) {
   return (
@@ -62,6 +65,15 @@ function Section({
         </View>
         <Text style={styles.sectionTitle}>{title}</Text>
         {right ? <Text style={styles.sectionRight}>{right}</Text> : null}
+        {action ? (
+          <Pressable
+            style={({ pressed }) => [styles.sectionAction, pressed && { opacity: 0.8 }]}
+            onPress={action.onPress}
+            accessibilityRole="button"
+          >
+            <Text style={styles.sectionActionText}>{action.label}</Text>
+          </Pressable>
+        ) : null}
       </View>
       {children}
     </View>
@@ -298,6 +310,7 @@ export default function CheckoutScreen() {
           icon="bag-handle"
           title="Order summary"
           right={`${cart.items.length} item${cart.items.length === 1 ? '' : 's'}`}
+          action={{ label: 'Edit cart', onPress: () => router.push('/my-cart') }}
         >
           {buyIds && fullCart.items.length > cart.items.length ? (
             <View style={styles.buyNote}>
@@ -647,6 +660,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionRight: { fontFamily: font.uiMedium, fontSize: 12.5, color: colors.text.muted },
+  sectionAction: {
+    marginLeft: space.sm,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.brandPopup.border,
+    backgroundColor: colors.brandPopup.bg,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  sectionActionText: { fontFamily: font.uiBold, fontSize: 12.5, color: colors.brand.DEFAULT },
   cardDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.card.border },
   billingBox: {
     backgroundColor: '#f6f9fd',

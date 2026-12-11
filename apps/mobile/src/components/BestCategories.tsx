@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AppState,
   FlatList,
   Pressable,
   ScrollView,
@@ -11,11 +12,14 @@ import {
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from '@/lib/router';
+import { useT } from '@/stores/locale';
 import { lookupCategoryImage } from '@/lib/category-images';
 import { bestCategorySlides, catalogSlugOf } from '@/lib/home-categories';
 import { colors, font, radii, space } from '@/theme';
 
 const CARD_WIDTH = 150;
+/** How long each category stays before the next one rotates in (as on the website). */
+const ROTATE_MS = 7000;
 
 /**
  * "Best Categories Today" — the DESKTOP design, adapted natively: a white rounded card with a
@@ -29,6 +33,28 @@ export function BestCategories() {
   const [index, setIndex] = useState(0);
   const chipsRef = useRef<ScrollViewInstance>(null);
   const trackRef = useRef<FlatList>(null);
+  // Bumped when the shopper swipes the tiles, so a rotation never lands mid-swipe.
+  const [touched, setTouched] = useState(0);
+  const count = slides.length;
+  const t = useT();
+
+  // Rotates on its own; a fresh full interval after every change or swipe, and never while the
+  // app is in the background.
+  useEffect(() => {
+    if (count < 2) return;
+    const timer = setTimeout(() => {
+      if (AppState.currentState !== 'active') {
+        setTouched((t) => t + 1);
+        return;
+      }
+      const next = (index + 1) % count;
+      setIndex(next);
+      trackRef.current?.scrollToOffset({ offset: 0, animated: false });
+      chipsRef.current?.scrollTo({ x: Math.max(0, next * 92 - 60), animated: true });
+    }, ROTATE_MS);
+    return () => clearTimeout(timer);
+  }, [index, touched, count]);
+
   const slide = slides[index];
   if (!slide) return null;
 
@@ -53,7 +79,7 @@ export function BestCategories() {
         <View style={styles.header}>
           <View style={styles.eyebrowRow}>
             <View style={styles.dash} />
-            <Text style={styles.eyebrow}>Best Categories Today</Text>
+            <Text style={styles.eyebrow}>{t('Best Categories Today')}</Text>
           </View>
 
           <View style={styles.titleRow}>
@@ -65,7 +91,9 @@ export function BestCategories() {
               style={styles.shopBtn}
               onPress={() => open(slide.href, slide.name, slide.slug)}
             >
-              <Text style={styles.shopText}>Shop {slide.name}</Text>
+              <Text style={styles.shopText}>
+                {t('Shop')} {slide.name}
+              </Text>
               <Ionicons name="arrow-forward" size={14} color={colors.white} />
             </Pressable>
             <View style={styles.arrowGroup}>
@@ -113,6 +141,7 @@ export function BestCategories() {
         {/* Sub-category tiles */}
         <FlatList
           ref={trackRef}
+          onScrollBeginDrag={() => setTouched((t) => t + 1)}
           horizontal
           data={slide.items}
           keyExtractor={(it) => it.key}

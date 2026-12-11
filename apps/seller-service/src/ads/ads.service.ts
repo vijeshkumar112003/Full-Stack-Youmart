@@ -19,6 +19,9 @@ export const AD_KINDS = ['IMAGE', 'VIDEO'] as const;
 export type AdKind = (typeof AD_KINDS)[number];
 export const MAX_DAYS = 30;
 export const MAX_IMAGES = 5;
+/** The advertiser picks the shape of each photo / video; the ad is shown in that shape. */
+export const AD_LAYOUTS = ['PORTRAIT', 'LANDSCAPE'] as const;
+export type AdLayout = (typeof AD_LAYOUTS)[number];
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
@@ -52,6 +55,8 @@ export const CreateAdBody = z.object({
     .array(z.string().regex(/^[a-f0-9]{32}\.(jpg|png|webp|mp4|mov)$/))
     .min(1)
     .max(MAX_IMAGES),
+  /** One per media file, same order. Left out = photos landscape, video portrait. */
+  layouts: z.array(z.enum(AD_LAYOUTS)).max(MAX_IMAGES).optional(),
   startsAt: z.coerce.date(),
   days: z.coerce.number().int().min(1).max(MAX_DAYS),
 });
@@ -98,6 +103,15 @@ export function adState(r: Pick<Row, 'status' | 'startsAt' | 'endsAt'>, now = Da
 
 const mediaOf = (r: Row): string[] => (Array.isArray(r.media) ? (r.media as string[]) : []);
 
+/** The shape of each media file. Older ads (no layouts saved) keep their original look. */
+function layoutsOf(r: Row): AdLayout[] {
+  const saved = Array.isArray(r.mediaLayouts) ? (r.mediaLayouts as unknown[]) : [];
+  const fallback: AdLayout = r.kind === 'VIDEO' ? 'PORTRAIT' : 'LANDSCAPE';
+  return mediaOf(r).map((_, i) =>
+    saved[i] === 'PORTRAIT' || saved[i] === 'LANDSCAPE' ? (saved[i] as AdLayout) : fallback,
+  );
+}
+
 function toView(r: Row) {
   return {
     adId: r.id,
@@ -108,6 +122,7 @@ function toView(r: Row) {
     caption: r.caption,
     linkUrl: r.linkUrl,
     media: mediaOf(r).map(mediaPath),
+    layouts: layoutsOf(r),
     startsAt: r.startsAt.toISOString(),
     endsAt: r.endsAt.toISOString(),
     days: r.days,
@@ -131,6 +146,7 @@ function toPublic(r: Row) {
     caption: r.caption,
     linkUrl: r.linkUrl,
     media: mediaOf(r).map(mediaPath),
+    layouts: layoutsOf(r),
     endsAt: r.endsAt.toISOString(),
   };
 }
@@ -233,6 +249,13 @@ export async function createAd(userId: string, body: CreateAdBody) {
   if (body.kind === 'IMAGE' && videos.length > 0) {
     throw new AppError('VALIDATION_ERROR', 400, 'An image ad can only have photos (up to 5).');
   }
+  if (body.layouts && body.layouts.length !== body.media.length) {
+    throw new AppError(
+      'VALIDATION_ERROR',
+      400,
+      'Choose portrait or landscape for each photo / video.',
+    );
+  }
 
   // Time: starts on the hour, at least an hour from now (time for review), whole days.
   const startsAt = new Date(Math.ceil(body.startsAt.getTime() / HOUR) * HOUR);
@@ -256,6 +279,7 @@ export async function createAd(userId: string, body: CreateAdBody) {
         caption: body.caption ? body.caption : null,
         linkUrl: body.linkUrl ?? null,
         media: body.media,
+        ...(body.layouts ? { mediaLayouts: body.layouts } : {}),
         startsAt,
         endsAt,
         days: body.days,

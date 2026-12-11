@@ -674,7 +674,7 @@ export function CheckoutView() {
                 !order ? (
                   <Link
                     href="/cart"
-                    className="rounded-[10px] bg-brand-popup-bg px-[14px] py-[6px] text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
+                    className="rounded-[10px] border border-brand-popup-border bg-brand-popup-bg px-[14px] py-[6px] text-[13px] font-bold text-brand hover:bg-brand hover:text-white"
                   >
                     Edit cart
                   </Link>
@@ -849,7 +849,7 @@ export function CheckoutView() {
             title="Order summary"
             right={
               !order ? (
-                <Link href="/cart" className="text-[12.5px] font-bold text-brand">
+                <Link href="/cart" className="rounded-[10px] border border-brand-popup-border bg-brand-popup-bg px-[12px] py-[5px] text-[12.5px] font-bold text-brand">
                   Edit cart
                 </Link>
               ) : (

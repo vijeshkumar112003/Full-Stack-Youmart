@@ -450,6 +450,9 @@ model AdCampaign {
   linkUrl        String?   @map("link_url")
   /// Ordered file names in the ad media store (1-5 images, or 1 video).
   media          Json
+  /// PORTRAIT / LANDSCAPE per media file (same order); null on older ads = photos landscape,
+  /// video portrait.
+  mediaLayouts   Json?     @map("media_layouts")
   startsAt       DateTime  @map("starts_at")
   endsAt         DateTime  @map("ends_at")
   days           Int

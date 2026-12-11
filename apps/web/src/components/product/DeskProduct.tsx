@@ -520,7 +520,7 @@ function DeskBuyBox({
 
       <div className="mt-[14px] flex flex-col gap-[10px]">
         {inCart ? (
-          <Link href="/cart" className="flex h-[50px] items-center justify-center gap-[8px] rounded-[14px] bg-[#16a34a] text-[15.5px] font-bold text-white shadow-[0_8px_14px_rgba(22,163,74,0.3)] hover:brightness-95">
+          <Link href="/cart" className="flex h-[50px] items-center justify-center gap-[8px] rounded-[14px] bg-brand text-[15.5px] font-bold text-white shadow-[0_8px_14px_rgba(1,66,170,0.3)] hover:bg-[#013a96]">
             <CheckCircle2 aria-hidden="true" className="size-[19px]" /> Go to Cart{inCart.quantity > 1 ? ` (${inCart.quantity})` : ''}
           </Link>
         ) : (
@@ -642,7 +642,7 @@ function DeskSectionBar({
             </p>
           </div>
           {inCart ? (
-            <button type="button" tabIndex={show ? 0 : -1} onClick={() => router.push('/cart')} className="flex h-[42px] items-center gap-[6px] rounded-[12px] bg-[#16a34a] px-[16px] font-ui text-[14px] font-bold text-white">
+            <button type="button" tabIndex={show ? 0 : -1} onClick={() => router.push('/cart')} className="flex h-[42px] items-center gap-[6px] rounded-[12px] bg-brand px-[16px] font-ui text-[14px] font-bold text-white hover:bg-[#013a96]">
               <CheckCircle2 aria-hidden="true" className="size-[17px]" /> Go to Cart
             </button>
           ) : (

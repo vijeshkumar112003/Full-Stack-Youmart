@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { adMediaUrl, type AdUpload, type LiveAd } from '@youmart/shared-client';
+import { adMediaUrl, defaultAdLayout, type AdKind, type AdLayout, type AdUpload, type LiveAd } from '@youmart/shared-client';
 import { API_URL, api, getAccessToken } from './api';
 import { refreshSession } from './session';
 
@@ -40,6 +40,39 @@ export function useLiveAds(): { image: LiveAd | null; video: LiveAd | null } {
 /** An ad's link, only when it is https. */
 export const safeAdLink = (ad: Pick<LiveAd, 'linkUrl'>) =>
   ad.linkUrl && ad.linkUrl.startsWith('https://') ? ad.linkUrl : null;
+
+/** The shape of media `i` of an ad (older ads have no saved shapes: their original look). */
+export const adLayoutAt = (ad: Pick<LiveAd, 'kind' | 'layouts'>, i: number): AdLayout =>
+  ad.layouts?.[i] ?? defaultAdLayout(ad.kind);
+
+/** The frame for a photo / video in the shape the advertiser picked. */
+export function adAspect(kind: AdKind, layout: AdLayout): string {
+  if (layout === 'LANDSCAPE') return 'aspect-video';
+  return kind === 'VIDEO' ? 'aspect-[9/16]' : 'aspect-[4/5]';
+}
+
+/** A first guess at a file's shape from its real size (the advertiser can still switch it). */
+export function detectLayout(file: File, fallback: AdLayout): Promise<AdLayout> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const done = (w: number, h: number) => {
+      URL.revokeObjectURL(url);
+      resolve(w && h ? (h > w ? 'PORTRAIT' : 'LANDSCAPE') : fallback);
+    };
+    if (file.type.startsWith('video/')) {
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.onloadedmetadata = () => done(v.videoWidth, v.videoHeight);
+      v.onerror = () => done(0, 0);
+      v.src = url;
+    } else {
+      const img = new Image();
+      img.onload = () => done(img.naturalWidth, img.naturalHeight);
+      img.onerror = () => done(0, 0);
+      img.src = url;
+    }
+  });
+}
 
 export const AD_MAX_IMAGES = 5;
 export const AD_MAX_DAYS = 30;

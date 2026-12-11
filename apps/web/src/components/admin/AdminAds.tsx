@@ -27,6 +27,10 @@ import {
   useToast,
 } from './ui';
 
+/** The shape the advertiser picked for media `i` (older ads: photos landscape, video portrait). */
+const shapeOf = (ad: AdminAd, i: number) =>
+  ad.layouts?.[i] ?? (ad.kind === 'VIDEO' ? 'PORTRAIT' : 'LANDSCAPE');
+
 // v1.19 Admin -> Advertisements: review ads people booked in the app (photos carousel or one
 // video). Approve -> the advertiser pays from their wallet -> it runs in its slot. One ad per
 // format at a time, so approving checks the slot is still free.
@@ -205,7 +209,11 @@ export function AdminAds() {
                   <img
                     src={media(open.media[slide] ?? open.media[0] ?? '')}
                     alt={`Photo ${slide + 1}`}
-                    className="aspect-[16/9] w-full object-cover"
+                    className={
+                      shapeOf(open, slide) === 'PORTRAIT'
+                        ? 'mx-auto aspect-[4/5] w-full max-w-[300px] object-cover'
+                        : 'aspect-[16/9] w-full object-cover'
+                    }
                   />
                   {open.media.length > 1 && (
                     <div className="flex gap-[6px] overflow-x-auto bg-[#0b1220] p-[8px]">
@@ -230,7 +238,9 @@ export function AdminAds() {
                   src={media(open.media[0] ?? '')}
                   controls
                   playsInline
-                  className="mx-auto max-h-[420px] w-full bg-black"
+                  className={`mx-auto bg-black object-cover ${
+                    shapeOf(open, 0) === 'PORTRAIT' ? 'aspect-[9/16] max-h-[420px]' : 'aspect-video w-full'
+                  }`}
                 />
               )}
             </div>
@@ -249,6 +259,12 @@ export function AdminAds() {
                   [
                     'Format',
                     open.kind === 'IMAGE' ? `Photo carousel (${open.media.length})` : 'Video',
+                  ],
+                  [
+                    'Shape',
+                    open.media
+                      .map((_, i) => (shapeOf(open, i) === 'PORTRAIT' ? 'Portrait' : 'Landscape'))
+                      .join(', '),
                   ],
                   ['Starts', fmtDateTime(open.startsAt)],
                   ['Ends', fmtDateTime(open.endsAt)],

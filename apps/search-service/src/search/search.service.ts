@@ -3,6 +3,7 @@ import { ATTR_STRING_PREFIX, PRODUCTS_ALIAS, type ProductDocument } from './coll
 import { paiseToMoney } from './money-paise';
 import { CATEGORY_NAME_KEY, TEXT_PARAMS, browse } from './browse.service';
 import type { SearchProductsQuery, SuggestQuery } from './search.schema';
+import { correctQuery, intentCategories } from './spell';
 
 export interface SearchResultItem {
   id: string;
@@ -40,6 +41,8 @@ export interface SearchProductsResult {
   /** v1.17 with `withFilters=1`: the filters these results offer, and their price range (rupees). */
   filters?: SearchFilterGroup[];
   price?: { min: number; max: number } | null;
+  /** Set when the spelling was corrected: what was searched instead ("Showing results for ..."). */
+  correctedQuery?: string;
 }
 
 interface TypesenseSearchResponse {
@@ -106,39 +109,54 @@ export async function searchProducts(query: SearchProductsQuery): Promise<Search
   const categories = list(query.categories);
   const categoryIn = (query.categoryIn ?? '').split(',').filter(Boolean).slice(0, 30);
   const withFilters = Boolean(query.withFilters);
-  const result = await browse(
-    {
-      q: query.q,
-      categoryId: query.category,
-      ...(!query.category && categoryIn.length ? { categoryIdsAny: categoryIn } : {}),
-      ...(query.seed ? { seed: query.seed } : {}),
-      filters: [
-        ...(brands.length ? [{ key: 'brand', kind: 'values' as const, values: brands }] : []),
-        ...Object.entries(query.attributes ?? {}).map(([key, values]) => ({
-          key,
-          kind: 'values' as const,
-          values,
-        })),
-      ],
-      minPrice: query.minPrice,
-      maxPrice: query.maxPrice,
-      minRating: query.minRating,
-      ...(categories.length ? { categoryNames: categories } : {}),
-      ...(query.minDiscount ? { minDiscount: query.minDiscount } : {}),
-      facets: [
-        { key: 'brand', kind: 'values' },
-        ...(withFilters
-          ? SEARCH_ATTRIBUTE_FILTERS.map((f) => ({ key: f.key, kind: 'values' as const }))
-          : []),
-      ],
-      facetCategories: withFilters,
-      includeStats: withFilters,
-      sort: query.sort,
-      page: query.page,
-      perPage: query.perPage,
-    },
-    { priceBuckets: true },
-  );
+  // Spelling: "samsng moblie" -> "samsung mobile" (unless the shopper asked for exactly what they typed).
+  const typed = (query.q ?? '').trim();
+  const fixed = typed && !query.exact ? correctQuery(typed) : typed;
+  const corrected = fixed.toLowerCase() !== typed.toLowerCase() ? fixed : undefined;
+  const run = (q: string | undefined) =>
+    browse(
+      {
+        q,
+        ...(q && !query.category && !categories.length
+          ? { boostCategories: intentCategories(q) }
+          : {}),
+        categoryId: query.category,
+        ...(!query.category && categoryIn.length ? { categoryIdsAny: categoryIn } : {}),
+        ...(query.seed ? { seed: query.seed } : {}),
+        filters: [
+          ...(brands.length ? [{ key: 'brand', kind: 'values' as const, values: brands }] : []),
+          ...Object.entries(query.attributes ?? {}).map(([key, values]) => ({
+            key,
+            kind: 'values' as const,
+            values,
+          })),
+        ],
+        minPrice: query.minPrice,
+        maxPrice: query.maxPrice,
+        minRating: query.minRating,
+        ...(categories.length ? { categoryNames: categories } : {}),
+        ...(query.minDiscount ? { minDiscount: query.minDiscount } : {}),
+        facets: [
+          { key: 'brand', kind: 'values' },
+          ...(withFilters
+            ? SEARCH_ATTRIBUTE_FILTERS.map((f) => ({ key: f.key, kind: 'values' as const }))
+            : []),
+        ],
+        facetCategories: withFilters,
+        includeStats: withFilters,
+        sort: query.sort,
+        page: query.page,
+        perPage: query.perPage,
+      },
+      { priceBuckets: true },
+    );
+  let result = await run(corrected ?? (typed || query.q));
+  let usedCorrection = Boolean(corrected);
+  // The correction found nothing: show what the shopper typed after all.
+  if (corrected && result.found === 0) {
+    result = await run(typed);
+    usedCorrection = false;
+  }
 
   const filters: SearchFilterGroup[] = [];
   if (withFilters) {
@@ -187,6 +205,7 @@ export async function searchProducts(query: SearchProductsQuery): Promise<Search
     found: result.found,
     page: result.page,
     perPage: result.perPage,
+    ...(usedCorrection && corrected ? { correctedQuery: corrected } : {}),
   };
 }
 

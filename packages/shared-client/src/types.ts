@@ -214,6 +214,8 @@ export interface SearchQuery {
   minDiscount?: number;
   /** v1.17 `'1'`: also return the filters the results offer. */
   withFilters?: '1';
+  /** `'1'`: search exactly what was typed - no spelling correction. */
+  exact?: '1';
   /** v1.17 attribute filters, `f_<key>`: comma-separated values ("f_ram": "8,12"). */
   [attribute: `f_${string}`]: string | undefined;
 }
@@ -264,6 +266,8 @@ export interface SearchResponse {
   /** v1.17 with `withFilters`: the filters offered and the results' price range (rupees). */
   filters?: SearchFilterGroup[];
   price?: { min: number; max: number } | null;
+  /** Set when the spelling was corrected: what was searched instead ("Showing results for ..."). */
+  correctedQuery?: string;
 }
 
 /** v1.10 YouMart Lens: photo search. */
@@ -926,6 +930,12 @@ export type AdState =
   | 'CANCELLED'
   | 'REMOVED';
 
+/** The shape the advertiser picked for a photo / video; the ad is shown in that shape. */
+export type AdLayout = 'PORTRAIT' | 'LANDSCAPE';
+
+/** What a photo / video looks like when no choice was saved (older ads). */
+export const defaultAdLayout = (kind: AdKind): AdLayout => (kind === 'VIDEO' ? 'PORTRAIT' : 'LANDSCAPE');
+
 export interface AdCreateBody {
   kind: AdKind;
   advertiserName: string;
@@ -934,6 +944,8 @@ export interface AdCreateBody {
   linkUrl?: string;
   /** File names returned by the upload. */
   media: string[];
+  /** Portrait or landscape for each file, same order. */
+  layouts?: AdLayout[];
   /** ISO start (rounded up to the hour by the server). */
   startsAt: string;
   days: number;
@@ -949,6 +961,8 @@ export interface AdView {
   linkUrl: string | null;
   /** API-relative paths ("/sellers/ads/media/<file>"); see adMediaUrl. */
   media: string[];
+  /** Portrait or landscape for each media file (same order). */
+  layouts?: AdLayout[];
   startsAt: string;
   endsAt: string;
   days: number;
@@ -970,6 +984,8 @@ export interface LiveAd {
   caption: string | null;
   linkUrl: string | null;
   media: string[];
+  /** Portrait or landscape for each media file (same order); older servers may leave it out. */
+  layouts?: AdLayout[];
   endsAt: string;
 }
 

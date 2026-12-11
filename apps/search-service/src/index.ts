@@ -4,6 +4,7 @@ import { config } from './config';
 import { logger } from './logger';
 import { initSearchIndex } from './search/index.service';
 import { startReindexWorker, closeReindexWorker } from './search/reindex.queue';
+import { startVocabulary } from './search/spell';
 import {
   startFullReindexWorker,
   closeFullReindexWorker,
@@ -21,6 +22,8 @@ initSearchIndex()
   });
 
 startReindexWorker();
+// Spelling correction + category intent: the catalog dictionary, built in the background.
+startVocabulary();
 logger.info({ queue: 'search-reindex' }, 'search-reindex worker registered');
 
 startFullReindexWorker();

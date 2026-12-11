@@ -23,6 +23,8 @@ export const SearchProductsQuery = z.object({
   minDiscount: z.coerce.number().int().min(1).max(99).optional(),
   /** v1.17 `1`: also return the filters these results offer (brands, categories, attributes...). */
   withFilters: z.enum(['1', 'true']).optional(),
+  /** `1`: search exactly what was typed - no spelling correction ("Search instead for ..."). */
+  exact: z.enum(['1', 'true']).optional(),
   sort: SearchSortEnum.default('relevance'),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(20),

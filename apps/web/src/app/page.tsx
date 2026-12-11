@@ -26,13 +26,20 @@ import {
   ReferBanner,
   type MainCat,
 } from '@/components/mhome/HomeSections';
-import { categoryTaxonomy, exploreCategories, taxonomyBestSlides } from '@/lib/category-taxonomy';
+import { categoryTaxonomy, exploreCategories, showOnHome, taxonomyBestSlides } from '@/lib/category-taxonomy';
 
 export default async function HomePage() {
-  const bestSlides = taxonomyBestSlides();
+  // No "Accessories" categories anywhere on the home page (main or sub).
+  const bestSlides = taxonomyBestSlides()
+    .filter((s) => showOnHome(s.name))
+    .map((s) => ({ ...s, items: s.items.filter((it) => showOnHome(it.name)) }))
+    .filter((s) => s.items.length > 0);
+  const explore = exploreCategories()
+    .filter((m) => showOnHome(m.name))
+    .map((m) => ({ ...m, subcategories: m.subcategories.filter((sub) => showOnHome(sub.name)) }));
   const { sliders, showcase } = await getHomeProducts();
 
-  const mains: MainCat[] = categoryTaxonomy.map((m) => ({
+  const mains: MainCat[] = categoryTaxonomy.filter((m) => showOnHome(m.name)).map((m) => ({
     slug: m.slug,
     name: m.name,
     href: m.href,
@@ -62,7 +69,7 @@ export default async function HomePage() {
       {/* Desktop (>= 1025px): the app's home, same sections in the same order, laid out wide. */}
       <div className="hidden flex-col pb-[8px] lg:flex">
         <PromoSlider />
-        <ExploreCategories mains={exploreCategories()} />
+        <ExploreCategories mains={explore} />
         <div className="mt-[24px]">
           <SponsoredSlot />
         </div>

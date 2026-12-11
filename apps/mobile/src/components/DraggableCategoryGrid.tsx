@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -7,6 +8,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useT } from '@/stores/locale';
 import Animated, {
   measure,
   runOnJS,
@@ -39,10 +42,13 @@ export function DraggableCategoryGrid({
   cats,
   onOpen,
   onMove,
+  onReset,
 }: {
   cats: CatNode[];
   onOpen: (c: CatNode) => void;
   onMove: (from: number, to: number) => void;
+  /** Shown (as "Reset order") only once the shopper has moved categories around. */
+  onReset?: () => void;
 }) {
   const { width } = useWindowDimensions();
   const aref = useAnimatedRef<Animated.ScrollView>();
@@ -200,13 +206,26 @@ export function DraggableCategoryGrid({
     };
   });
 
+  const t = useT();
   if (pages.length === 0) return null;
 
   return (
     <View style={styles.wrap}>
       <View style={styles.header}>
-        <Text style={styles.title}>Shop by category</Text>
-        <Text style={styles.hint}>Hold & drag to rearrange</Text>
+        <Text style={styles.title}>{t('Shop by category')}</Text>
+        {onReset ? (
+          <Pressable
+            style={({ pressed }) => [styles.reset, pressed && { opacity: 0.8 }]}
+            onPress={onReset}
+            accessibilityRole="button"
+            accessibilityLabel="Reset category order to A to Z"
+          >
+            <Ionicons name="refresh" size={13} color={colors.brand.DEFAULT} />
+            <Text style={styles.resetText}>{t('Reset order')}</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.hint}>{t('Hold & drag to rearrange')}</Text>
+        )}
       </View>
 
       <View style={styles.gridWrap}>
@@ -335,6 +354,19 @@ const styles = StyleSheet.create({
   },
   title: { fontFamily: font.uiBold, fontSize: 17, color: colors.heading },
   hint: { fontFamily: font.uiMedium, fontSize: 11.5, color: colors.text.muted },
+  reset: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'center',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.brandPopup.border,
+    backgroundColor: colors.brandPopup.bg,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  resetText: { fontFamily: font.uiBold, fontSize: 12, color: colors.brand.DEFAULT },
   gridWrap: { position: 'relative', overflow: 'visible' },
   page: {
     flexDirection: 'row',

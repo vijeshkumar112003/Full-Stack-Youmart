@@ -14,6 +14,7 @@ import { Logo } from './Logo';
 import { MeAvatar } from './MeAvatar';
 import { SearchBar } from './SearchBar';
 import { DeliveryBar } from './DeliveryBar';
+import { LocaleButton } from './LocalePicker';
 import { hidesShopHeader } from '@/lib/phone-screens';
 import { TrolleyIcon } from '@/components/ui/Trolley';
 
@@ -122,7 +123,11 @@ export function SiteHeader() {
             <AppTile href={ROUTES.customerCare} label={['Customer', 'Care']} icon={<Headset aria-hidden="true" className="size-[22px]" strokeWidth={1.8} />} />
           </nav>
         </div>
-        <DeliveryBar />
+        {/* "Deliver to" + the language & country picker (flag) on one line. */}
+        <div className="mt-[8px] flex items-center gap-[8px]">
+          <DeliveryBar className="!mt-0 min-w-0" />
+          <LocaleButton variant="pill" className="ml-auto" />
+        </div>
         <SearchBar id="search-mobile" size="app" className="mt-[12px]" />
       </div>
 
@@ -133,6 +138,7 @@ export function SiteHeader() {
         <div className="mx-auto flex h-[84px] max-w-[1440px] items-center gap-[20px] px-[32px]">
           <Logo className="w-[150px]" priority />
           <DeliveryBar className="!mt-0 max-w-[260px] shrink self-center" />
+          <LocaleButton variant="pill" className="self-center" />
           <SearchBar id="search-desktop" size="app" className="min-w-[260px] max-w-[620px] flex-1" />
           <nav aria-label="Quick links" className="ml-auto flex shrink-0 items-center">
             <DeskTile href="/qr-login" label={['QR', 'Login']} icon={<QrCode aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />} />

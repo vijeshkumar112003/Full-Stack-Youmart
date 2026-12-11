@@ -17,6 +17,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SEARCH_PLACEHOLDER } from '@youmart/shared-client';
 import { colors, font, radii, space } from '@/theme';
 import { DeliveryBar } from '@/components/DeliveryBar';
+import { LocalePill } from '@/components/LocaleSheet';
+import { useT } from '@/stores/locale';
 import { VoiceSearchSheet } from '@/components/VoiceSearchSheet';
 import { useUnreadCount } from '@/stores/inbox';
 import { emitHomeLogoTap, markLogoArrival } from '@/lib/home-tap';
@@ -33,6 +35,7 @@ export function AppHeader() {
   const [voice, setVoice] = useState(false);
   const unread = useUnreadCount();
   const pathname = usePathname();
+  const t = useT();
 
   // A quick squeeze-and-bounce on the logo; from another tab Home then glides in (see Home).
   const logoScale = useSharedValue(1);
@@ -72,11 +75,15 @@ export function AppHeader() {
             accessibilityLabel="Scan QR to sign in on a computer"
           >
             <Ionicons name="qr-code-outline" size={22} color={colors.brand.DEFAULT} />
-            <Text style={styles.tileLabel}>QR{'\n'}Login</Text>
+            <Text style={styles.tileLabel} numberOfLines={2} adjustsFontSizeToFit>
+              {t('QR\nLogin')}
+            </Text>
           </Pressable>
           <Pressable style={styles.tile} onPress={() => router.push('/track-order')} hitSlop={6}>
             <Ionicons name="cube-outline" size={22} color={colors.brand.DEFAULT} />
-            <Text style={styles.tileLabel}>Track{'\n'}Order</Text>
+            <Text style={styles.tileLabel} numberOfLines={2} adjustsFontSizeToFit>
+              {t('Track\nOrder')}
+            </Text>
           </Pressable>
           {/* v1.15: the inbox - order updates, refunds, support replies. */}
           <Pressable
@@ -97,7 +104,9 @@ export function AppHeader() {
                 </View>
               ) : null}
             </View>
-            <Text style={styles.tileLabel}>Alerts</Text>
+            <Text style={styles.tileLabel} numberOfLines={2} adjustsFontSizeToFit>
+              {t('Alerts')}
+            </Text>
           </Pressable>
           <Pressable
             style={styles.tile}
@@ -105,16 +114,24 @@ export function AppHeader() {
             hitSlop={6}
           >
             <Ionicons name="headset-outline" size={22} color={colors.brand.DEFAULT} />
-            <Text style={styles.tileLabel}>Customer{'\n'}Care</Text>
+            <Text style={styles.tileLabel} numberOfLines={2} adjustsFontSizeToFit>
+              {t('Customer\nCare')}
+            </Text>
           </Pressable>
         </View>
       </View>
-      <DeliveryBar />
+      {/* "Deliver to" + the language & country pill (flag) on one line. */}
+      <View style={styles.deliverRow}>
+        <View style={styles.deliverBar}>
+          <DeliveryBar />
+        </View>
+        <LocalePill />
+      </View>
       <View style={styles.search}>
         <Pressable style={styles.searchTap} onPress={() => router.push('/search')}>
           <Ionicons name="search" size={18} color={colors.text.placeholder} />
           <Text style={styles.searchText} numberOfLines={1}>
-            {SEARCH_PLACEHOLDER}
+            {t(SEARCH_PLACEHOLDER)}
           </Text>
         </Pressable>
         <Pressable
@@ -153,6 +170,8 @@ const styles = StyleSheet.create({
     paddingBottom: space.md,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  deliverRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  deliverBar: { flex: 1, minWidth: 0 },
   logo: { width: 132, height: 50 },
   // Tiles line up by their tops so every icon sits on one row (labels are 1 or 2 lines).
   actions: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginLeft: 'auto' },

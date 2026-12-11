@@ -19,7 +19,7 @@ interface PurchasePanelProps {
 const MAX_QTY = 999;
 
 // Live: joined -/qty/+ stepper (30/45/30 x 35) then full-width pill ADD TO CART / BUY NOW.
-// Once the product is in the cart, ADD TO CART becomes a yellow "Go to Cart" (as in the app).
+// Once the product is in the cart, ADD TO CART becomes a brand-blue "Go to Cart" (as in the app).
 // Buy Now (signed in) checks out just this product - the rest of the cart stays; a guest adds it
 // and goes to checkout, where they sign in.
 /** Add / Buy Now for one SKU: shared by the phone panel and the desktop buy box. */
@@ -65,7 +65,7 @@ export function PurchasePanel({ product }: PurchasePanelProps) {
         {inCart ? (
           <Link
             href="/cart"
-            className="flex h-[48px] flex-1 items-center justify-center gap-[6px] rounded-[12px] bg-[#16a34a] font-ui text-[15px] font-bold text-white"
+            className="flex h-[48px] flex-1 items-center justify-center gap-[6px] rounded-[12px] bg-brand font-ui text-[15px] font-bold text-white"
           >
             <CheckCircle2 aria-hidden="true" className="size-[18px]" /> Go to Cart
           </Link>

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, Check, ExternalLink, Images, Loader2, Megaphone, Minus, PlayCircle, Plus, Rocket, Send, ShieldCheck, Trash2, UploadCloud, Wallet } from 'lucide-react';
-import { ApiError, ROUTES, formatMoney, type AdAvailability, type AdKind, type AdView, type Money } from '@youmart/shared-client';
+import { ApiError, ROUTES, defaultAdLayout, formatMoney, type AdAvailability, type AdKind, type AdLayout, type AdView, type Money } from '@youmart/shared-client';
 import { api } from '@/lib/api';
-import { AD_MAX_DAYS, AD_MAX_IMAGES, uploadAdMedia } from '@/lib/ads';
+import { AD_MAX_DAYS, AD_MAX_IMAGES, adAspect, detectLayout, uploadAdMedia } from '@/lib/ads';
 import { BTN_PRIMARY, BTN_SECONDARY, Banner, INPUT, PageHeader, Panel, dateTime } from './ui';
 
 const HOUR = 3_600_000;
@@ -14,7 +14,40 @@ const PRICE_FALLBACK = '1000.00';
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const hourLabel = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
 
-type Item = { key: string; preview: string; status: 'uploading' | 'done' | 'failed'; fileName?: string; url?: string; error?: string };
+type Item = {
+  key: string;
+  preview: string;
+  status: 'uploading' | 'done' | 'failed';
+  /** Portrait or landscape: the ad shows this photo / video in this shape. */
+  layout: AdLayout;
+  fileName?: string;
+  url?: string;
+  error?: string;
+};
+
+/** Portrait | Landscape switch under each photo / video. */
+function LayoutToggle({ value, onChange }: { value: AdLayout; onChange: (l: AdLayout) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Shape" className="flex gap-[4px] rounded-[10px] bg-[#f1f5fb] p-[3px] font-ui text-[11.5px] font-bold">
+      {(['PORTRAIT', 'LANDSCAPE'] as const).map((l) => {
+        const on = value === l;
+        return (
+          <button
+            key={l}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(l)}
+            className={`flex flex-1 items-center justify-center gap-[5px] rounded-[8px] py-[5px] ${on ? 'bg-white text-brand shadow-[0_1px_3px_rgba(15,23,42,0.15)]' : 'text-ink-muted'}`}
+          >
+            <span aria-hidden="true" className={`inline-block rounded-[2px] border-[1.5px] border-current ${l === 'PORTRAIT' ? 'h-[12px] w-[9px]' : 'h-[9px] w-[13px]'}`} />
+            {l === 'PORTRAIT' ? 'Portrait' : 'Landscape'}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /** A numbered step card; the number turns into a green tick once the step is complete. */
 function Step({ n, title, done, aside, children }: { n: number; title: string; done: boolean; aside?: React.ReactNode; children: React.ReactNode }) {
@@ -93,8 +126,13 @@ export function AdCreateView() {
     if (!files?.length) return;
     const video = kind === 'VIDEO';
     const list = Array.from(files).slice(0, video ? 1 : AD_MAX_IMAGES - items.length);
-    const added: Item[] = list.map((f) => ({ key: `${f.name}-${f.size}-${Math.random()}`, preview: URL.createObjectURL(f), status: 'uploading' }));
+    const added: Item[] = list.map((f) => ({ key: `${f.name}-${f.size}-${Math.random()}`, preview: URL.createObjectURL(f), status: 'uploading', layout: defaultAdLayout(kind) }));
     setItems((cur) => (video ? added : [...cur, ...added]));
+    // Start each one on its real shape; the advertiser can switch it.
+    list.forEach((file, i) => {
+      const key = added[i]!.key;
+      void detectLayout(file, defaultAdLayout(kind)).then((layout) => setItems((cur) => cur.map((x) => (x.key === key ? { ...x, layout } : x))));
+    });
     await Promise.all(
       list.map(async (file, i) => {
         const key = added[i]!.key;
@@ -133,6 +171,7 @@ export function AdCreateView() {
         ...(caption.trim() ? { caption: caption.trim() } : {}),
         ...(linkUrl.trim() ? { linkUrl: linkUrl.trim() } : {}),
         media: uploaded.map((x) => x.fileName!),
+        layouts: uploaded.map((x) => x.layout),
         startsAt: new Date(start).toISOString(),
         days,
       });
@@ -198,6 +237,7 @@ export function AdCreateView() {
   const dayValue = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const shown = previewPhotos.length ? previewPhotos[slide % previewPhotos.length] : null;
+  const shownLayout: AdLayout = shown?.layout ?? defaultAdLayout(kind);
 
   return (
     <>
@@ -286,9 +326,13 @@ export function AdCreateView() {
               className="sr-only"
               onChange={(e) => void addFiles(e.target.files)}
             />
-            <div className="grid grid-cols-2 gap-[10px] md:grid-cols-3">
+            <p className="mb-[10px] text-[12.5px] text-ink-muted">
+              Pick <b className="text-heading">Portrait</b> or <b className="text-heading">Landscape</b> for each {kind === 'IMAGE' ? 'photo' : 'video'} - your ad is shown in that shape.
+            </p>
+            <div className="grid grid-cols-2 items-start gap-[10px] md:grid-cols-3">
               {items.map((x, i) => (
-                <div key={x.key} className={`relative overflow-hidden rounded-[10px] border border-catalog-rule bg-[#0f172a] lg:rounded-[14px] ${kind === 'IMAGE' ? 'aspect-video' : 'aspect-[9/16] max-h-[260px]'}`}>
+                <div key={x.key} className="flex flex-col gap-[6px]">
+                <div className={`relative overflow-hidden rounded-[10px] border border-catalog-rule bg-[#0f172a] lg:rounded-[14px] ${adAspect(kind, x.layout)}`}>
                   {kind === 'IMAGE' ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={x.preview} alt="" className="size-full object-cover" />
@@ -321,6 +365,8 @@ export function AdCreateView() {
                   >
                     <Trash2 aria-hidden="true" className="size-[13px]" />
                   </button>
+                </div>
+                <LayoutToggle value={x.layout} onChange={(layout) => setItems((cur) => cur.map((y) => (y.key === x.key ? { ...y, layout } : y)))} />
                 </div>
               ))}
               {(kind === 'IMAGE' ? items.length < AD_MAX_IMAGES : items.length === 0) ? (
@@ -571,7 +617,15 @@ export function AdCreateView() {
                 <span className="size-[6px] animate-pulse rounded-full bg-[#16a34a]" /> Updates as you type
               </span>
             </p>
-            <div className={`relative bg-[#0f172a] ${kind === 'IMAGE' ? 'aspect-[16/9]' : 'mx-auto my-[12px] aspect-[9/16] w-[150px] rounded-[12px] lg:w-[170px] lg:rounded-[18px] lg:ring-4 lg:ring-[#1a0b3d]'} overflow-hidden`}>
+            <div
+              className={`relative overflow-hidden bg-[#0f172a] ${
+                shownLayout === 'LANDSCAPE'
+                  ? 'aspect-video'
+                  : kind === 'IMAGE'
+                    ? 'mx-auto my-[12px] aspect-[4/5] w-[220px] rounded-[12px]'
+                    : 'mx-auto my-[12px] aspect-[9/16] w-[150px] rounded-[12px] lg:w-[170px] lg:rounded-[18px] lg:ring-4 lg:ring-[#1a0b3d]'
+              }`}
+            >
               {shown ? (
                 kind === 'IMAGE' ? (
                   // eslint-disable-next-line @next/next/no-img-element

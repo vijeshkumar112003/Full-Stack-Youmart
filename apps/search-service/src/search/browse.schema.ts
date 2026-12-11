@@ -45,6 +45,11 @@ export const BrowseRequestBody = z.object({
   strict: z.boolean().optional(),
   /** v1.18 with `strict`: also forgive one typo in words of 4+ letters (a retry for "prunning"). */
   strictTypos: z.boolean().optional(),
+  /** Categories the shopper means, best first ("headphone" -> [[Headphones], [Headsets]]): ranked first on relevance. */
+  boostCategories: z
+    .array(z.array(z.string().min(1).max(200)).max(25))
+    .max(2)
+    .optional(),
   filters: z.array(BrowseFilter).max(30).default([]),
   minPrice: z.number().nonnegative().optional(),
   maxPrice: z.number().nonnegative().optional(),

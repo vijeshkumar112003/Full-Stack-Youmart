@@ -14,7 +14,8 @@ import { useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from '@/lib/router';
 import { todaysVideo } from '@/lib/brand-videos';
-import { adUrl, openAdLink, useLiveAds } from '@/lib/ads';
+import { adUrl, useLiveAds } from '@/lib/ads';
+import { AdStory } from '@/components/AdStory';
 import { font } from '@/theme';
 
 // Same typing workaround as components/LeafletMap.tsx.
@@ -22,8 +23,10 @@ const Web = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebVi
 
 const W = 112;
 const VIDEO_H = Math.round((W * 16) / 9);
+/** A landscape video ad plays in a wide 16:9 window instead (the advertiser's choice). */
+const WIDE_W = 210;
+const WIDE_VIDEO_H = Math.round((WIDE_W * 9) / 16);
 const BAND_H = 30;
-const H = VIDEO_H + BAND_H;
 const EDGE = 10;
 
 /** YouTube's own embedded player (IFrame API): muted autoplay, inline, looping, no controls. */
@@ -91,6 +94,8 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
   const [closed, setClosed] = useState(false);
   const [focused, setFocused] = useState(true);
   const [muted, setMuted] = useState(true);
+  // A video ad opens full screen, like a story (with sound).
+  const [story, setStory] = useState(false);
   const web = useRef<WebView>(null);
 
   useEffect(() => {
@@ -107,8 +112,14 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
     }, []),
   );
 
+  // The window's shape: portrait (default) or wide for a landscape video ad.
+  const wide = (ad?.layouts?.[0] ?? 'PORTRAIT') === 'LANDSCAPE';
+  const cardW = wide ? WIDE_W : W;
+  const videoH = wide ? WIDE_VIDEO_H : VIDEO_H;
+  const H = videoH + BAND_H;
+
   // Where it rests: right edge at first; after a drag it snaps to the nearer side.
-  const restX = width - W - EDGE;
+  const restX = width - cardW - EDGE;
   const restY = height - bottom - H;
   const pos = useRef(new Animated.ValueXY({ x: restX, y: restY })).current;
   const at = useRef({ x: restX, y: restY });
@@ -128,14 +139,25 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
         }),
         onPanResponderRelease: (_e, g) => {
           pos.flattenOffset();
-          const x = at.current.x + g.dx + W / 2 < width / 2 ? EDGE : width - W - EDGE;
+          const x = at.current.x + g.dx + cardW / 2 < width / 2 ? EDGE : width - cardW - EDGE;
           const y = Math.min(Math.max(at.current.y + g.dy, 90), height - bottom - H);
           at.current = { x, y };
           Animated.spring(pos, { toValue: { x, y }, useNativeDriver: false, friction: 7 }).start();
         },
       }),
-    [pos, width, height, bottom],
+    [pos, width, height, bottom, cardW, H],
   );
+
+  // The ad (and so the window's size) can arrive after the first paint: keep it on screen.
+  useEffect(() => {
+    const x = Math.min(at.current.x, width - cardW - EDGE);
+    const y = Math.min(at.current.y, height - bottom - H);
+    if (x !== at.current.x || y !== at.current.y || !moved.current) {
+      const next = moved.current ? { x, y } : { x: restX, y: restY };
+      at.current = next;
+      pos.setValue(next);
+    }
+  }, [cardW, H, width, height, bottom, restX, restY, pos]);
 
   if ((!ad && !youtube) || closed) return null;
 
@@ -147,7 +169,7 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
   };
   const close = () => setClosed(true);
   const shop = () => {
-    if (ad) openAdLink(ad);
+    if (ad) setStory(true);
     else if (youtube) router.push({ pathname: '/search', params: { q: youtube.brand } });
   };
   const label = ad ? ad.advertiserName : (youtube?.brand ?? '');
@@ -155,10 +177,10 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
 
   return (
     <Animated.View
-      style={[styles.card, { transform: pos.getTranslateTransform() }]}
+      style={[styles.card, { width: cardW, height: H, transform: pos.getTranslateTransform() }]}
       {...pan.panHandlers}
     >
-      <View style={styles.video}>
+      <View style={[styles.video, { height: videoH }]}>
         {focused ? (
           <Web
             key={ad?.adId ?? youtube?.youtubeId}
@@ -205,6 +227,7 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
           </View>
         )}
       </Pressable>
+      {ad ? <AdStory ad={ad} visible={story} onClose={() => setStory(false)} /> : null}
     </Animated.View>
   );
 }
@@ -215,7 +238,7 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     width: W,
-    height: H,
+    height: VIDEO_H + BAND_H,
     borderRadius: 14,
     overflow: 'hidden',
     backgroundColor: '#000',

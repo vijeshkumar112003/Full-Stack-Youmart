@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
-import { adUrl, safeAdLink, useLiveAds } from '@/lib/ads';
+import { ChevronLeft, ChevronRight, Expand } from 'lucide-react';
+import { adLayoutAt, adUrl, useLiveAds } from '@/lib/ads';
+import { AdStory } from './AdStory';
 
 const AUTO_MS = 4500;
 
@@ -15,22 +16,30 @@ export function SponsoredSlot() {
   const { image: ad } = useLiveAds();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Tapping the ad opens it full screen, like a story.
+  const [story, setStory] = useState(false);
   const photos = ad?.media ?? [];
 
   useEffect(() => setIndex(0), [ad?.adId]);
   useEffect(() => {
-    if (photos.length < 2 || paused) return;
+    if (photos.length < 2 || paused || story) return;
     const t = setInterval(() => setIndex((i) => (i + 1) % photos.length), AUTO_MS);
     return () => clearInterval(t);
-  }, [photos.length, paused]);
+  }, [photos.length, paused, story]);
 
   if (!ad || photos.length === 0) return null;
-  const link = safeAdLink(ad);
   const go = (d: number) => setIndex((i) => (i + d + photos.length) % photos.length);
+  // Each photo shows in the shape the advertiser picked: portrait = a tall 4:5 frame, landscape =
+  // a wide 16:9 one (the frame follows the photo on screen).
+  const portrait = adLayoutAt(ad, index) === 'PORTRAIT';
 
   const body = (
-    <div className="grid overflow-hidden rounded-[18px] border border-catalog-rule bg-white shadow-rail-card md:grid-cols-[1.6fr_1fr]">
-      <div className="relative aspect-[16/8] bg-[#0f172a]">
+    <div
+      className={`grid overflow-hidden rounded-[18px] border border-catalog-rule bg-white shadow-rail-card ${
+        portrait ? 'md:grid-cols-[minmax(0,340px)_1fr]' : 'md:grid-cols-[1.6fr_1fr]'
+      }`}
+    >
+      <div className={`relative bg-[#0f172a] ${portrait ? 'aspect-[4/5]' : 'aspect-video'}`}>
         {photos.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -46,7 +55,7 @@ export function SponsoredSlot() {
               type="button"
               aria-label="Previous photo"
               onClick={(e) => {
-                e.preventDefault();
+                e.stopPropagation();
                 go(-1);
               }}
               className="absolute left-[12px] top-1/2 flex size-[36px] -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-heading shadow hover:bg-white"
@@ -57,7 +66,7 @@ export function SponsoredSlot() {
               type="button"
               aria-label="Next photo"
               onClick={(e) => {
-                e.preventDefault();
+                e.stopPropagation();
                 go(1);
               }}
               className="absolute right-[12px] top-1/2 flex size-[36px] -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-heading shadow hover:bg-white"
@@ -79,11 +88,9 @@ export function SponsoredSlot() {
         <p className="text-[13px] font-semibold text-brand">{ad.advertiserName}</p>
         <h2 className="text-[24px] font-semibold leading-[1.25] text-heading">{ad.headline}</h2>
         {ad.caption ? <p className="text-[14.5px] leading-[1.55] text-ink-muted">{ad.caption}</p> : null}
-        {link ? (
-          <span className="mt-[6px] inline-flex w-fit items-center gap-[8px] rounded-[10px] bg-brand px-[18px] py-[10px] text-[14px] font-semibold text-white">
-            Visit <ExternalLink aria-hidden="true" className="size-[15px]" />
-          </span>
-        ) : null}
+        <span className="mt-[6px] inline-flex w-fit items-center gap-[8px] rounded-[10px] bg-brand px-[18px] py-[10px] text-[14px] font-semibold text-white">
+          <Expand aria-hidden="true" className="size-[15px]" /> View
+        </span>
       </div>
     </div>
   );
@@ -95,13 +102,22 @@ export function SponsoredSlot() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {link ? (
-        <a href={link} target="_blank" rel="noopener noreferrer sponsored" className="block transition-transform hover:-translate-y-[1px]">
-          {body}
-        </a>
-      ) : (
-        body
-      )}
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label={`View ad from ${ad.advertiserName}`}
+        onClick={() => setStory(true)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setStory(true);
+          }
+        }}
+        className="block cursor-pointer transition-transform hover:-translate-y-[1px]"
+      >
+        {body}
+      </div>
+      {story ? <AdStory ad={ad} start={index} onClose={() => setStory(false)} /> : null}
     </section>
   );
 }
