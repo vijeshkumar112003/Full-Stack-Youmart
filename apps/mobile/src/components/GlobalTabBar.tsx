@@ -20,10 +20,10 @@ import { AiNavButton } from '@/components/AiNavButton';
 import { colors, font } from '@/theme';
 import { TrolleyIcon } from '@/components/Trolley';
 
-/** The four bottom tabs, in order (same as app/(tabs)); YouMart AI sits between Favourites and My Cart. */
+/** The four bottom tabs, in order (same as app/(tabs)); YouMart AI sits between Buy Again and My Cart. */
 const TABS = [
   { path: '/', label: 'Home' },
-  { path: '/buy-again', label: 'Favourites' },
+  { path: '/buy-again', label: 'Buy Again' },
   { path: '/cart', label: 'My Cart' },
   { path: '/account', label: 'Me' },
 ] as const;
@@ -166,7 +166,7 @@ export function GlobalTabBar() {
                   {i === 0 ? (
                     <Ionicons name="home" size={24} color={color} />
                   ) : i === 1 ? (
-                    <Ionicons name="bookmark" size={24} color={color} />
+                    <Ionicons name="reload-circle" size={25} color={color} />
                   ) : i === 2 ? (
                     <TrolleyIcon size={22} color={color} />
                   ) : hasAvatar ? (

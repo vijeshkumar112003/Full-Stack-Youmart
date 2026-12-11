@@ -69,10 +69,11 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="buy-again"
         options={{
-          title: 'Favourites',
-          // Saved items: a solid bookmark, grey / blue like the other tab icons.
+          title: 'Buy Again',
+          // Products ordered before (BuyAgainList): a solid re-order circle, grey / blue like the
+          // other tab icons. Favourites stays on the Me page (/wishlist).
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="bookmark" size={size} color={color as string} />
+            <Ionicons name="reload-circle" size={size + 1} color={color as string} />
           ),
         }}
       />
@@ -96,9 +97,7 @@ export default function TabsLayout() {
             borderRadius: 9,
             lineHeight: 15,
           },
-          tabBarIcon: ({ color, size }) => (
-            <TrolleyIcon size={size - 2} color={color as string} />
-          ),
+          tabBarIcon: ({ color, size }) => <TrolleyIcon size={size - 2} color={color as string} />,
         }}
       />
       <Tabs.Screen

@@ -6,7 +6,7 @@ export const BUSINESS = {
   phone: '+91 99445 57815',
   phoneHref: 'tel:+919944557815',
   /** Live's "Download App" / "Install App" target. */
-  appStoreHref: 'https://play.google.com/store/apps/details?id=com.infinest.youmart',
+  appStoreHref: 'https://play.google.com/store/apps/details?id=com.infinest.youmart&hl=en_IN',
   whatsappHref: 'https://wa.me/919944557815?text=Hello%20Team,%20I%20need%20assistance.',
   /** v1.17 Customer care: the WhatsApp number (same as our WhatsApp updates) and support email
    * (the address our emails come from), with a prefilled subject. */

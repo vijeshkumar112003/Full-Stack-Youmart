@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ROUTES, authUserLabel } from '@youmart/shared-client';
+import { BUSINESS, ROUTES, authUserLabel } from '@youmart/shared-client';
+import { Download } from 'lucide-react';
 import { CartCountBadge, cartLinkLabel } from '@/components/cart/CartCountBadge';
 import { useAvatar } from '@/lib/avatar';
 import { useCartCount } from '@/lib/cart';
@@ -58,10 +59,9 @@ interface Tab {
   icon: keyof typeof APP_NAV_ICONS;
 }
 
-const LEFT: Tab[] = [
-  { href: ROUTES.home, label: 'Home', icon: 'home' },
-  { href: ROUTES.wishlist, label: 'Favourites', icon: 'bookmark' },
-];
+// Phone browser: the second tab sends shoppers to the YouMart app on the Play Store (it was
+// Favourites - still on the Me page and in the desktop header).
+const LEFT: Tab[] = [{ href: ROUTES.home, label: 'Home', icon: 'home' }];
 const RIGHT: Tab[] = [
   { href: ROUTES.cart, label: 'My Cart', icon: 'cart' },
   { href: ROUTES.account, label: 'Me', icon: 'person' },
@@ -131,6 +131,20 @@ export function MobileBottomNav() {
         {LEFT.map((t) => (
           <TabLink key={t.href} tab={t} pathname={pathname} cartCount={cartCount} />
         ))}
+        <li>
+          <a
+            href={BUSINESS.appStoreHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Download the YouMart app on Google Play"
+            className={ITEM}
+          >
+            <span className="grid size-[24px] place-items-center rounded-[7px] bg-brand text-white">
+              <Download aria-hidden="true" className="size-[15px]" strokeWidth={2.4} />
+            </span>
+            <span className="whitespace-nowrap font-semibold text-brand">Download App</span>
+          </a>
+        </li>
         <li>
           <Link href="/ask" aria-label="Ask - Yumo and YouFind Bot" className={ITEM}>
             <span className="relative grid h-[24px] w-[34px] place-items-center">

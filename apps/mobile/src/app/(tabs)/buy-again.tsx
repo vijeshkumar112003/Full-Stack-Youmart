@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native';
 import { AppHeader } from '@/components/AppHeader';
-import { WishlistList } from '@/components/WishlistList';
+import { BuyAgainList } from '@/components/BuyAgainList';
 import { SwipeTabs } from '@/components/SwipeTabs';
 import { colors } from '@/theme';
 
@@ -9,7 +9,7 @@ export default function BuyAgainScreen() {
     <SwipeTabs index={1} style={styles.screen}>
       <AppHeader />
       <View style={styles.body}>
-        <WishlistList />
+        <BuyAgainList />
       </View>
     </SwipeTabs>
   );
