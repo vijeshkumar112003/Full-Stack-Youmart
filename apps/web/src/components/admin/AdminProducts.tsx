@@ -10,6 +10,7 @@ import {
   type Page,
   type StockLevel,
   type Tone,
+  ADMIN_PRODUCT_TOTAL,
 } from '@/lib/admin';
 import { useAdmin } from './AdminShell';
 import {
@@ -32,8 +33,6 @@ import {
   useToast,
 } from './ui';
 
-/** The product count admin shows (fixed, as the business quotes it: 3 lakh 59 thousand 263). */
-const ADMIN_PRODUCT_TOTAL = 359_263;
 
 type Status = AdminProduct['status'];
 const STATUS: Record<Status, { label: string; tone: Tone }> = {

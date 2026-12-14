@@ -408,3 +408,6 @@ export function timeAgo(iso: string): string {
   if (s < 7 * 86_400) return `${Math.floor(s / 86_400)} d ago`;
   return fmtDate(iso);
 }
+
+/** The product count admin shows (fixed, as the business quotes it: 3 lakh 59 thousand 263). */
+export const ADMIN_PRODUCT_TOTAL = 359_263;

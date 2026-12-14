@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   Truck,
   Wallet,
+  Boxes,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { formatMoney, type Money } from '@youmart/shared-client';
@@ -25,6 +26,7 @@ import {
   type AdminStats,
   type Page,
   type StockLevel,
+  ADMIN_PRODUCT_TOTAL,
 } from '@/lib/admin';
 import { useAdmin } from './AdminShell';
 import { Badge, Card, ErrorNote, Loading, PageHeader, td, Table, useAdminData } from './ui';
@@ -97,7 +99,7 @@ function Overview() {
         stats.loading && <Loading label="Loading the numbers" />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-[16px] md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-[16px] md:grid-cols-2 lg:grid-cols-5">
             <Stat
               icon={IndianRupee}
               label="Today's sales"
@@ -122,6 +124,13 @@ function Overview() {
               label="Average order"
               value={formatMoney(s.last30Days.averageOrder)}
               note="Last 30 days"
+            />
+            {/* The catalogue size the business quotes (fixed, same as Products & stock). */}
+            <Stat
+              icon={Boxes}
+              label="Products"
+              value={ADMIN_PRODUCT_TOTAL.toLocaleString('en-IN')}
+              note="In the catalogue"
             />
           </div>
 
