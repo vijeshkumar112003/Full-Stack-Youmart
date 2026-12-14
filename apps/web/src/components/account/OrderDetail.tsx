@@ -61,7 +61,8 @@ import { TEXT_LINK } from './formStyles';
 
 const SHIPPED = new Set(['SHIPPED', 'DELIVERED', 'RETURNED']);
 /** Lines that have left the warehouse - can no longer be cancelled. */
-const DISPATCHED = new Set(['SHIPPED', 'DELIVERED', 'RETURNED']);
+/** Packed or further: too late to cancel (only a return after delivery). */
+const DISPATCHED = new Set(['PACKED', 'SHIPPED', 'DELIVERED', 'RETURNED']);
 
 const RETURN_REASONS = [
   'Damaged or defective',
@@ -503,7 +504,7 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
             {payment && !pending ? (
               <div className="mt-[10px] space-y-[6px] rounded-[10px] bg-[#f6f8fb] p-[10px] text-[13px] lg:mt-[14px] lg:space-y-[8px] lg:rounded-[12px] lg:p-[12px] lg:text-[13.5px]">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.05em] text-ink-muted">
-                  Paid with
+                  {cod ? 'Payment' : 'Paid with'}
                 </p>
                 {payment.walletAmount !== '0.00' ? (
                   <p className="flex items-center justify-between">
@@ -531,6 +532,17 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                       {payment.cod.collected ? '' : ' (due)'}
                     </span>
                     <span className="tabular-nums">{formatMoney(payment.cod.amount)}</span>
+                  </p>
+                ) : null}
+                {!payment.cod && cod ? (
+                  <p className="flex items-center justify-between">
+                    <span className="flex items-center gap-[8px] text-heading">
+                      <Banknote aria-hidden="true" className="size-[15px] text-woo-success" /> Cash
+                      on Delivery
+                    </span>
+                    <span className="text-ink-muted">
+                      {order.status === 'CANCELLED' ? 'Nothing to pay' : 'Pay on delivery'}
+                    </span>
                   </p>
                 ) : null}
                 {payment.refunds.length > 0 ? (

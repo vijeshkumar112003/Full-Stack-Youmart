@@ -237,10 +237,14 @@ export function toOrderView(order: OrderWithItems): OrderView {
     shippingAddress: toShippingAddressView(order),
     ...billingOf(order),
     createdAt: order.createdAt.toISOString(),
-    timeline: order.statusHistory.map((h) => ({
-      status: h.toStatus,
-      at: h.createdAt.toISOString(),
-    })),
+    // Real status changes only - notes that keep the status (WhatsApp answers, delivery asks)
+    // are for the admins, not the customer's timeline.
+    timeline: order.statusHistory
+      .filter((h) => h.fromStatus !== h.toStatus)
+      .map((h) => ({
+        status: h.toStatus,
+        at: h.createdAt.toISOString(),
+      })),
     cancelRequest: wholeCancel
       ? {
           status: wholeCancel.status,

@@ -42,12 +42,11 @@ const orderServiceEnvSchema = baseEnvSchema.extend({
   // W9: an order still unpaid this long after checkout is cancelled automatically - its held stock
   // and any reserved wallet money are released. 0 disables the sweep.
   UNPAID_ORDER_TTL_MINUTES: z.coerce.number().int().min(0).default(30),
-  // v1.18 policy: a placed order (Cash on Delivery or paid) can't be cancelled by the customer -
-  // only returned after delivery. "true" brings customer cancellation back. Unpaid orders can
-  // always be dropped (leaving the payment screen).
+  // Customers may cancel until the order is PACKED (Cash on Delivery: at once; paid: a request
+  // an admin approves). "false" switches self-service cancelling off again.
   CUSTOMER_CANCELLATION_ENABLED: z
     .enum(['true', 'false'])
-    .default('false')
+    .default('true')
     .transform((v) => v === 'true'),
 });
 

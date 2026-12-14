@@ -42,6 +42,10 @@ export interface CancelOrderResult {
 const PAST_DISPATCH: OrderItemStatusValue[] = ['SHIPPED', 'DELIVERED', 'RETURNED'];
 /** Items an approved cancellation stops (and restocks). */
 const CANCELLABLE_ITEM: OrderItemStatusValue[] = ['PENDING', 'CONFIRMED', 'PACKED'];
+/** What a CUSTOMER may cancel themselves (app / website): not yet packed. */
+const CUSTOMER_CANCELLABLE: OrderItemStatusValue[] = ['PENDING', 'CONFIRMED', 'CANCELLED'];
+const PACKED_MESSAGE =
+  'This order is already packed and can no longer be cancelled - you can return it after delivery';
 
 type CancelRequestRow = Prisma.OrderCancelRequestGetPayload<object>;
 
@@ -157,6 +161,14 @@ export async function cancelOrderAsCustomer(
     return { outcome: 'CANCELLED', order: await getOrder(userId, orderId), cancelRequest: null };
   }
 
+  // Self-service (app / website): only before packing. A WhatsApp question that offers
+  // "Cancel order" is allowed up to dispatch (checked just below).
+  if (
+    !opts.offeredOnWhatsapp &&
+    order.items.some((item) => !CUSTOMER_CANCELLABLE.includes(item.sellerStatus))
+  ) {
+    throw new AppError('CONFLICT', 409, PACKED_MESSAGE);
+  }
   if (order.items.some((item) => PAST_DISPATCH.includes(item.sellerStatus))) {
     throw new AppError(
       'CONFLICT',
@@ -267,6 +279,7 @@ export async function cancelOrderItemAsCustomer(
       'This order is not paid yet - complete the payment or cancel the whole order',
     );
   }
+  if (item.sellerStatus === 'PACKED') throw new AppError('CONFLICT', 409, PACKED_MESSAGE);
   if (!CANCELLABLE_ITEM.includes(item.sellerStatus)) {
     throw new AppError(
       'CONFLICT',

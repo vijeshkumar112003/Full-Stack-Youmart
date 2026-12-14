@@ -326,6 +326,8 @@ export function addressLines(
 /** What the status helpers need: the payment status and each line's fulfilment status. */
 export interface OrderProgressSource {
   status: OrderView['status'];
+  /** Cash on Delivery orders say "Order confirmed" instead of "Payment received". */
+  paymentMethod?: 'ONLINE' | 'COD' | null;
   items: readonly { sellerStatus: SellerItemStatus }[];
 }
 
@@ -394,22 +396,27 @@ export function orderListStatusLabel(order: {
 }
 
 /** Mirrors order-service's cancel rule: unpaid, or paid and nothing has shipped yet. */
-/** v1.18 policy: no cancelling a placed order (only returns after delivery). The cancel buttons
- * stay in the code for later - flip this (and order-service's CUSTOMER_CANCELLATION_ENABLED). */
-export const CUSTOMER_CANCELLATION_ENABLED = false;
+/** Customers may cancel an order (or one line of it) until it is PACKED; after that only a
+ * return after delivery. Must match order-service's CUSTOMER_CANCELLATION_ENABLED. */
+export const CUSTOMER_CANCELLATION_ENABLED = true;
 
 export function canCancelOrder(order: OrderProgressSource): boolean {
   if (order.status === 'CANCELLED') return false;
   // The website has no unpaid-order cancel either: an unpaid order lapses after 30 minutes.
   if (!CUSTOMER_CANCELLATION_ENABLED) return false;
-  return order.items.every((item) => STEP_OF[item.sellerStatus] < 2);
+  // Only before packing (PENDING / CONFIRMED; cancelled lines don't count).
+  return order.items.every((item) => STEP_OF[item.sellerStatus] < 1);
 }
 
 /** Label for a timeline row (order-service's order-level status history). */
-export function orderEventLabel(status: OrderView['status']): string {
+export function orderEventLabel(
+  status: OrderView['status'],
+  paymentMethod?: 'ONLINE' | 'COD' | null,
+): string {
   return {
     PENDING_PAYMENT: 'Order placed',
-    CONFIRMED: 'Payment received',
+    // Cash on Delivery: nothing is paid yet - the order is just confirmed.
+    CONFIRMED: paymentMethod === 'COD' ? 'Order confirmed · Cash on Delivery' : 'Payment received',
     CANCELLED: 'Order cancelled',
   }[status];
 }

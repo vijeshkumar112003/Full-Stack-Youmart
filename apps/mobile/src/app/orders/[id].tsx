@@ -58,7 +58,8 @@ const RETURN_LABEL: Record<ReturnStatus, string> = {
 };
 
 /** Lines that have left the warehouse - the order can no longer be cancelled. */
-const DISPATCHED = ['SHIPPED', 'DELIVERED', 'RETURNED'];
+/** Packed or further: too late to cancel (only a return after delivery). */
+const DISPATCHED = ['PACKED', 'SHIPPED', 'DELIVERED', 'RETURNED'];
 
 type Card = { image: string | null; slug: string };
 
@@ -187,7 +188,7 @@ export default function OrderDetailScreen() {
   const confirmed = order.status === 'CONFIRMED';
   const dispatched = order.items.some((i) => DISPATCHED.includes(i.sellerStatus));
   const cancelRequested = order.cancelRequest?.status === 'REQUESTED';
-  // v1.18 policy: a placed order can't be cancelled (only returned) - see CUSTOMER_CANCELLATION_ENABLED.
+  // Cancel until packed (DISPATCHED includes PACKED) - see CUSTOMER_CANCELLATION_ENABLED.
   const canCancel =
     pending || (CUSTOMER_CANCELLATION_ENABLED && confirmed && !dispatched && !cancelRequested);
   const cod = order.paymentMethod === 'COD';

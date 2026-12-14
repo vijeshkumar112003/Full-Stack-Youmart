@@ -38,7 +38,8 @@ export function OrderProgress({ order, timeline, events }: OrderProgressProps) {
   const { step, cancelled } = trackingProgress(order);
   const updates = [
     ...events.map((e) => ({ label: e.status, location: e.location, at: e.occurredAt })),
-    ...timeline.map((t) => ({ label: orderEventLabel(t.status), location: null, at: t.at })),
+    ...timeline.map((t) => ({ label: orderEventLabel(t.status, order.paymentMethod),
+      location: null, at: t.at })),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   return (

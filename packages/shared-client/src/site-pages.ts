@@ -406,7 +406,7 @@ export const REFUND_POLICY: PolicyPage = {
       heading: '6. Cancellation Policy',
       blocks: [
         p(
-          '**Orders cannot be cancelled once they are placed** - whether you chose Cash on Delivery or paid online. If you no longer want an item, you can return it after delivery as per our Return Policy, and the refund is credited to your YouMart Wallet.',
+          '**You can cancel an order until it is packed** - open the order in My Orders and tap Cancel (you can also cancel just one item). A Cash on Delivery order is cancelled at once with nothing to pay; a paid order is cancelled after a quick check and the amount is credited to your YouMart Wallet. **Once an order is packed it can no longer be cancelled** - you can return it after delivery as per our Return Policy.',
         ),
         p(
           'An order whose online payment was not completed is not placed: you can leave the payment and go back to your cart, and an unpaid order is cancelled automatically after 30 minutes, releasing any wallet balance reserved for it.',
@@ -733,7 +733,7 @@ export const FAQ_PAGE: { title: string; subtitle: string; heading: string; items
     {
       question: 'Is Cash on Delivery (COD) available?',
       answer: [
-        'Yes. Choose Cash on Delivery at checkout for orders up to ₹50,000 and pay in cash or UPI when your order arrives. Like every order, a COD order cannot be cancelled once placed. If you return a delivered COD order, the refund is credited to your YouMart Wallet.',
+        'Yes. Choose Cash on Delivery at checkout for orders up to ₹50,000 and pay in cash or UPI when your order arrives. You can cancel a COD order until it is packed, with nothing to pay. If you return a delivered COD order, the refund is credited to your YouMart Wallet.',
       ],
     },
     {
@@ -751,7 +751,7 @@ export const FAQ_PAGE: { title: string; subtitle: string; heading: string; items
     {
       question: 'Can I cancel my order?',
       answer: [
-        'No. Orders cannot be cancelled once they are placed (Cash on Delivery or paid online). If you no longer need an item, you can return it after delivery - see our [Return Policy](/refund-policy). The refund is credited to your YouMart Wallet.',
+        'Yes, until your order is packed. Open it in My Orders and tap Cancel, then choose a reason. Cash on Delivery orders are cancelled at once with nothing to pay; paid orders are cancelled after a quick check and refunded to your YouMart Wallet. Once an order is packed it can no longer be cancelled - you can return it after delivery instead - see our [Return Policy](/refund-policy).',
       ],
     },
     {

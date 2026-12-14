@@ -48,7 +48,7 @@ export default function OrderCancelPage({
         </Link>
       </InfoCard>
 
-      {/* v1.18 policy: placed orders can't be cancelled - the form returns with the switch. */}
+      {/* Customers can cancel until the order is packed (CUSTOMER_CANCELLATION_ENABLED). */}
       {CUSTOMER_CANCELLATION_ENABLED ? (
         <SignedInOnly fallback={<SignInCard href={loginHref(ROUTES.cancelOrder)} text="Log in to cancel one of your orders." />}>
           <InfoCard title="Cancel your order" icon={XCircle}>
