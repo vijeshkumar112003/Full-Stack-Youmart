@@ -2,20 +2,29 @@
 // holds the name, the slanted back post, the handle bar at the top right, the bottom frame bar and
 // two wheels), drawn as a vector so it stays crisp at any size. It is the brand's cart symbol:
 // Add to Cart buttons, the header / bottom-bar cart, the cart page and the footer.
-// Same drawing as the app's components/Trolley.tsx - keep the two in step.
+// The app's components/Trolley.tsx still has the earlier basket trolley until this one is approved.
 import type { ComponentPropsWithoutRef } from 'react';
 
-/** The trolley's shapes in a 48 x 40 box. The two slats echo the "YOU MART" lines in the logo. */
-export const TROLLEY_VIEWBOX = '0 0 48 40';
-const BASKET =
-  'M5 5.5h31.6c1.6 0 2.7 1.5 2.3 3l-3.2 12c-.3 1.2-1.4 2-2.6 2H6.2c-1.3 0-2.4-1-2.6-2.3L2.4 8.6C2.2 7 3.4 5.5 5 5.5Z';
-const SLATS = 'M9 10.7a1.3 1.3 0 0 0 0 2.6h23.4a1.3 1.3 0 0 0 0-2.6H9Zm1 5.4a1.3 1.3 0 0 0 0 2.6h20.8a1.3 1.3 0 0 0 0-2.6H10Z';
-const FRAME = 'M38.2 6.4 33.6 28.6H14.5M38.6 5.6H45.8';
+/**
+ * The trolley's shapes (the owner's drawing, Dec 2026): a long base bar, the slanted post up to the
+ * handle bar at the top right, and two wheels under the left part - one solid colour, no basket.
+ */
+export const TROLLEY_VIEWBOX = '3 5 154 80';
+const FRAME = 'M8 60H101L120 10H152';
+const STROKE = 8.4;
+const WHEELS: readonly [number, number][] = [
+  [37, 76.5],
+  [69, 76.5],
+];
+const WHEEL_R = 7.7;
+/** Small icons (buttons, tabs): bolder lines and wheels so the wide shape still reads at 16-24px. */
+const ICON_STROKE = 12;
+const ICON_WHEEL_R = 9.5;
 
 /**
  * One-colour trolley (takes the text colour): use it wherever an icon goes - white on the blue
  * Add button, dark on the yellow one, grey / blue in menus. Size it with className (width; the
- * height follows the 6:5 shape) or pass both.
+ * height follows the trolley's wide shape) or pass both.
  */
 export function TrolleyIcon({
   className = 'size-[20px]',
@@ -35,21 +44,20 @@ export function TrolleyIcon({
       aria-hidden={title ? undefined : true}
       aria-label={title}
       {...rest}
-      className={className}
+      // The trolley is wide; in a square icon box it would shrink to a thin line - let it use
+      // 35% more room (layout unchanged).
+      className={`${className} scale-[1.35] overflow-visible`}
       fill="currentColor"
     >
-      <path fillRule="evenodd" d={`${BASKET}${SLATS}`} />
-      <path d={FRAME} fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={18.5} cy={34.6} r={3.4} />
-      <circle cx={29.5} cy={34.6} r={3.4} />
+      <path d={FRAME} fill="none" stroke="currentColor" strokeWidth={ICON_STROKE} strokeLinecap="round" strokeLinejoin="round" />
+      {WHEELS.map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r={ICON_WHEEL_R} />
+      ))}
     </svg>
   );
 }
 
-/**
- * The brand mark in colour: a blue trolley with yellow slats (the logo's blue and its yellow "MART")
- * on light backgrounds, or a white trolley with yellow slats on the dark-blue footer.
- */
+/** The brand mark: the blue trolley on light backgrounds, a white one on the dark-blue footer. */
 export function TrolleyMark({
   tone = 'light',
   className = 'h-[40px] w-[48px]',
@@ -63,11 +71,41 @@ export function TrolleyMark({
   const body = tone === 'dark' ? '#ffffff' : '#0142aa';
   return (
     <svg viewBox={TROLLEY_VIEWBOX} className={className} role="img" aria-label={title}>
-      <path d={BASKET} fill={body} />
-      <path d={SLATS} fill="#ffd23f" />
-      <path d={FRAME} fill="none" stroke={body} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={18.5} cy={34.6} r={3.4} fill={body} />
-      <circle cx={29.5} cy={34.6} r={3.4} fill={body} />
+      <path d={FRAME} fill="none" stroke={body} strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
+      {WHEELS.map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r={WHEEL_R} fill={body} />
+      ))}
     </svg>
+  );
+}
+
+/**
+ * The brand lockup for dark backgrounds (the footers): the blue trolley on a white rounded tile -
+ * like the tab icon - with the YouMart name beside it. Size the tile with `tile` (Tailwind size).
+ */
+export function TrolleyBadge({
+  tile = 'size-[56px]',
+  name = true,
+  className = '',
+}: {
+  tile?: string;
+  /** Show "YouMart" next to the tile. */
+  name?: boolean;
+  className?: string;
+}) {
+  return (
+    <span className={`inline-flex items-center gap-[12px] ${className}`}>
+      <span
+        className={`flex shrink-0 items-center justify-center rounded-[16px] bg-white p-[10px] shadow-[0_8px_20px_rgba(0,0,0,0.25)] ${tile}`}
+      >
+        {/* The bold version, filling the tile (it is drawn 35% larger than its box). */}
+        <TrolleyIcon className="size-full text-[#0142aa]" title="YouMart" />
+      </span>
+      {name ? (
+        <span className="font-ui text-[22px] font-extrabold tracking-tight text-white">
+          You<span className="text-[#ffd23f]">Mart</span>
+        </span>
+      ) : null}
+    </span>
   );
 }

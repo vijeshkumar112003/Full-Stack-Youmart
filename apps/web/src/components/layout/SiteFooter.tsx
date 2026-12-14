@@ -3,7 +3,7 @@ import { ArrowRight, Mail, MapPin, MessageCircle, Phone, Smartphone } from 'luci
 import { BUSINESS, FOOTER } from '@youmart/shared-client';
 import { FaFacebook, FaInstagram, FaShareAlt, FaYoutube } from '@/components/ui/FaIcons';
 import { PROMISES, QUICK_LINKS } from '@/components/mhome/footer-data';
-import { TrolleyMark } from '@/components/ui/Trolley';
+import { TrolleyBadge } from '@/components/ui/Trolley';
 
 // DESKTOP (>= 1025px) footer: the app's navy footer (apps/mobile/src/components/Footer.tsx, the
 // phone site's AppFooter) laid out in columns - brand + promises, quick links, policies, contact,
@@ -33,7 +33,7 @@ export function SiteFooter() {
       <div className="relative mx-auto max-w-[1440px] px-[32px] pt-[48px]">
         <div className="grid grid-cols-[1.4fr_1fr_1fr_1.3fr_1fr] gap-[40px]">
           <div>
-            <TrolleyMark tone="dark" className="h-[60px] w-[72px]" />
+            <TrolleyBadge tile="h-[80px] w-[160px] !p-[16px]" name={false} />
             <p className="mt-[12px] max-w-[320px] text-[14px] leading-[21px] text-white/80">
               Shop easy, live better - everything you need, delivered to your door.
             </p>
