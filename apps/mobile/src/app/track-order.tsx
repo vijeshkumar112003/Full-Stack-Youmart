@@ -63,7 +63,7 @@ export default function TrackOrderScreen() {
         <TextInput
           value={orderNumber}
           onChangeText={setOrderNumber}
-          placeholder="e.g. YM-MUO212NA-4EAB or AWB number"
+          placeholder="e.g. YM-261214-1000 or AWB number"
           placeholderTextColor={colors.text.placeholder}
           autoCapitalize="characters"
           style={styles.input}

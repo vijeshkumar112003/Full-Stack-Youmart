@@ -94,7 +94,7 @@ export function TrackOrderForm({ initialOrderNumber, aside }: { initialOrderNumb
             autoComplete="off"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
-            placeholder="e.g. YM-MUO212NA-4EAB or AWB number"
+            placeholder="e.g. YM-261214-1000 or AWB number"
             className={FORM_INPUT}
             {...field('orderNumber')}
           />

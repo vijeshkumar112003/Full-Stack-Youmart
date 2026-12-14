@@ -207,6 +207,8 @@ export async function resyncDeliveredItems(days = 7, batchSize = 500): Promise<n
  */
 /** v1.20 how long after delivery the "rate your product" WhatsApp goes out. */
 const REVIEW_REQUEST_DELAY_MS = 3 * 86_400_000;
+/** ...and the "how was your experience?" question. */
+const ORDER_FEEDBACK_DELAY_MS = 2 * 3_600_000;
 
 async function enqueueOrderDeliveredNotification(orderItemId: string): Promise<void> {
   try {
@@ -239,6 +241,22 @@ async function enqueueOrderDeliveredNotification(orderItemId: string): Promise<v
           userId: orderView.userId,
         },
         { delayMs: REVIEW_REQUEST_DELAY_MS },
+      );
+      // "How was your experience?" with Loved it / Had a problem buttons, a couple of hours
+      // after delivery (sent once per order - notification-service skips repeats).
+      await enqueueNotification(
+        {
+          channel: 'WHATSAPP',
+          to: orderView.shippingAddress.phone,
+          templateKey: 'ORDER_FEEDBACK',
+          data: {
+            customerName: customerName.split(' ')[0] ?? 'there',
+            orderNumber: orderView.orderNumber,
+            orderId: item.orderId,
+          },
+          userId: orderView.userId,
+        },
+        { delayMs: ORDER_FEEDBACK_DELAY_MS },
       );
     }
     const contact = await authClient.getUserContact(orderView.userId);

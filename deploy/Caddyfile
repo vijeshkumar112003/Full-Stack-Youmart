@@ -22,6 +22,9 @@
 	# API (also the Razorpay webhook and the app's API) -> gateway.
 	handle /api/* {
 		reverse_proxy gateway:4000 {
+			# While a deploy restarts it, wait (up to 60s) instead of failing the visitor.
+			lb_try_duration 60s
+			lb_try_interval 500ms
 			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
 			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
 		}
@@ -30,6 +33,9 @@
 	# Everything else -> the Next.js website.
 	handle {
 		reverse_proxy web:3000 {
+			# While a deploy restarts it, wait (up to 60s) instead of failing the visitor.
+			lb_try_duration 60s
+			lb_try_interval 500ms
 			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
 			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
 		}

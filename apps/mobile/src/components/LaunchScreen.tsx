@@ -73,10 +73,10 @@ const ICON_GAP = 8;
 const SIDE_MS = 2700;
 
 /** The intro runs at least this long, then fades as soon as the app is ready underneath. */
-const MIN_MS = 4500;
+const MIN_MS = 1500;
 /** ...but never longer than this, even if the app is still starting (e.g. a slow sign-in check):
  * the app shows its own loading states underneath. */
-const MAX_MS = 7000;
+const MAX_MS = 3000;
 const FADE_MS = 450;
 
 /** Deterministic pseudo-random, so the layout is stable across re-renders. */

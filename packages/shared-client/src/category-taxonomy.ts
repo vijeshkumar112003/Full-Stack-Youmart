@@ -185,3 +185,29 @@ export function taxonomyPages<T>(mains: readonly T[], size = EXPLORE_CATEGORIES_
   for (let i = 0; i < mains.length; i += size) pages.push(mains.slice(i, i + size));
   return pages;
 }
+
+/**
+ * Catalogue category slugs that hold ACCESSORIES: every category under a menu node named
+ * "... Accessories" (a main like Auto Accessories, a sub like Mobile Accessories, or an item).
+ * Their PRODUCTS are left out of the home page's product sections; the categories themselves still
+ * show everywhere, and the products are found by opening the category or searching.
+ */
+export function accessoryCategorySlugs(taxonomy: readonly TaxonomyMain[]): Set<string> {
+  const ACC = /accessor/i;
+  const out = new Set<string>();
+  const add = (n: TaxonomyNode) => {
+    out.add(n.slug);
+    const last = n.href.split('/').filter(Boolean).pop();
+    if (last) out.add(last);
+  };
+  for (const main of taxonomy) {
+    const mainAcc = ACC.test(main.name);
+    if (mainAcc) add(main);
+    for (const sub of main.subcategories) {
+      const subAcc = mainAcc || ACC.test(sub.name);
+      if (subAcc) add(sub);
+      for (const child of sub.children) if (subAcc || ACC.test(child.name)) add(child);
+    }
+  }
+  return out;
+}

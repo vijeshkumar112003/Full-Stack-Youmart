@@ -24,8 +24,10 @@ import {
   type SearchQuery,
   type StoreCategory,
   type StoreSubcategory,
+  accessoryCategorySlugs,
 } from '@youmart/shared-client';
 import { API_URL } from './api';
+import { categoryTaxonomy } from './category-taxonomy';
 import { storeCategories } from './categories';
 
 // Catalog data changes with every import/price update, so Next must never cache it.
@@ -204,10 +206,13 @@ export interface HomeProducts {
  * desktop 'left-off' / 'recommended' sliders, which fall back to these catalog products.
  */
 export async function getHomeProducts(personal?: PersonalRailFeed): Promise<HomeProducts> {
+  // No accessories PRODUCTS on the home page (they're found in their categories and in search):
+  // fetch extra, drop accessories, keep 12.
+  const accessories = accessoryCategorySlugs(categoryTaxonomy);
   const fetchSorted = (sort: CatalogSort) =>
     catalogApi.catalog
-      .listProducts({ sort, limit: 12 })
-      .then((page) => page.items)
+      .listProducts({ sort, limit: 36 })
+      .then((page) => page.items.filter((item) => !accessories.has(item.category.slug)).slice(0, 12))
       .catch(() => [] as ProductListItem[]);
   const [newestItems, topRatedItems, dealItems] = await Promise.all([
     fetchSorted('newest'),

@@ -37,7 +37,7 @@ import { Footer } from '@/components/Footer';
 import { SwipeTabs, HScrollZone } from '@/components/SwipeTabs';
 import { DraggableCategoryGrid } from '@/components/DraggableCategoryGrid';
 import { getHome, type HomeData } from '@/lib/catalog';
-import { mainCategories, catalogSlugOf, showOnHome, type CatNode } from '@/lib/home-categories';
+import { mainCategories, catalogSlugOf, type CatNode } from '@/lib/home-categories';
 import { useCategoryOrder } from '@/stores/category-order';
 import { colors, font, radii, space } from '@/theme';
 
@@ -196,8 +196,8 @@ export default function HomeScreen() {
 
 function CategoryPager() {
   const router = useRouter();
-  // No "Accessories" categories on the home page.
-  const cats = useMemo(() => mainCategories().filter((c) => showOnHome(c.name)), []);
+  // Every category (accessories too) - only accessories PRODUCTS stay off the home page.
+  const cats = useMemo(() => mainCategories(), []);
   const { ordered, move, reset, custom } = useCategoryOrder(cats);
 
   // Always the category screen (sub-categories + brands). A category the catalog doesn't hold yet

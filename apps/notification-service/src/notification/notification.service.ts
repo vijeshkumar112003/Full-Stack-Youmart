@@ -6,9 +6,10 @@ import { config } from '../config';
 import { renderTemplate, TemplateUnavailableError } from '../templates/template.registry';
 import { resolveProvider } from '../providers/registry';
 import { redactJobDataForLog } from './log-redaction.util';
-import { authClient, catalogClient } from '../serviceClients';
+import { authClient, catalogClient, orderClient } from '../serviceClients';
 import { addInboxMessage } from '../inbox/inbox.service';
 import { jpegPhoto, orderPlaced } from '../nudges/cart-nudge.service';
+import { alreadyAsked, isQuestion, recordQuestion } from '../whatsapp/whatsapp-questions.service';
 
 /** W9: which customer setting governs each template. Unlisted templates (login OTP, support
  * inbox) are always sent - they are security / internal messages, not preferences. */
@@ -31,6 +32,12 @@ const SETTING_FOR_TEMPLATE: Record<string, 'orderUpdates' | 'offers'> = {
   RETURN_UPDATE: 'orderUpdates',
   INVOICE_READY: 'orderUpdates',
   REVIEW_REQUEST: 'orderUpdates',
+  COD_CONFIRM: 'orderUpdates',
+  READY_TO_SHIP: 'orderUpdates',
+  DELIVERY_FAILED: 'orderUpdates',
+  ORDER_FEEDBACK: 'orderUpdates',
+  OUT_FOR_DELIVERY: 'orderUpdates',
+  PAYMENT_PENDING: 'orderUpdates',
 };
 
 /**
@@ -40,6 +47,11 @@ const SETTING_FOR_TEMPLATE: Record<string, 'orderUpdates' | 'offers'> = {
  */
 async function fillIn(payload: NotificationJob): Promise<Record<string, unknown> | null> {
   const data = { ...payload.data };
+  // The payment reminder is queued for later: only send it if the order is still unpaid.
+  if (payload.templateKey === 'PAYMENT_PENDING' && typeof data.orderId === 'string') {
+    const order = await orderClient.getInternalOrder(data.orderId).catch(() => null);
+    if (!order || order.status !== 'PENDING_PAYMENT') return null;
+  }
   if (payload.templateKey === 'REVIEW_REQUEST' && typeof data.skuId === 'string') {
     const sku = await catalogClient.getSku(data.skuId).catch(() => null);
     if (!sku || !sku.active) return null; // gone from the shop - nothing to rate
@@ -126,10 +138,22 @@ export async function processNotificationJob(
   const redactedData = redactJobDataForLog(payload.templateKey, payload.data);
 
   // v1.18 an order went through: no "still in your cart" nudge for this customer.
-  if (payload.templateKey === 'ORDER_PLACED' && payload.userId) {
+  if (
+    (payload.templateKey === 'ORDER_PLACED' || payload.templateKey === 'COD_CONFIRM') &&
+    payload.userId
+  ) {
     await orderPlaced(payload.userId).catch((err: unknown) =>
       logger.warn({ err }, 'cart nudge: could not record the order'),
     );
+  }
+
+  // A WhatsApp question goes out once per order (several items packed / delivered = one ask).
+  if (payload.channel === 'WHATSAPP' && (await alreadyAsked(payload))) {
+    logger.info(
+      { templateKey: payload.templateKey },
+      'question already asked for this order - skipped',
+    );
+    return;
   }
 
   const logRow = await prisma.notificationLog.create({
@@ -179,6 +203,9 @@ export async function processNotificationJob(
       { id: logRow.id, channel: payload.channel, templateKey: payload.templateKey },
       'notification simulated (NOTIFICATIONS_ENABLED=false) - no real provider call made',
     );
+    if (payload.channel === 'WHATSAPP' && isQuestion(payload.templateKey)) {
+      await recordQuestion(payload);
+    }
     return;
   }
 
@@ -188,8 +215,19 @@ export async function processNotificationJob(
     return;
   }
   let rendered;
+  // The question this message asks (none when a fallback template is sent instead).
+  let asks = isQuestion(payload.templateKey);
   try {
-    rendered = renderTemplate(payload.templateKey, payload.channel, data);
+    try {
+      rendered = renderTemplate(payload.templateKey, payload.channel, data);
+    } catch (err) {
+      // e.g. the "confirm your COD order" template isn't set up yet: send the plain one.
+      if (!(err instanceof TemplateUnavailableError) || typeof data.fallbackTemplate !== 'string') {
+        throw err;
+      }
+      rendered = renderTemplate(data.fallbackTemplate, payload.channel, data);
+      asks = false;
+    }
   } catch (err) {
     if (err instanceof TemplateUnavailableError) {
       await prisma.notificationLog.update({
@@ -240,6 +278,12 @@ export async function processNotificationJob(
       }),
     },
   });
+
+  if (result.status === 'SENT' && asks && payload.channel === 'WHATSAPP') {
+    await recordQuestion(payload).catch((err: unknown) =>
+      logger.error({ err }, 'could not record the WhatsApp question'),
+    );
+  }
 
   if (result.status === 'FAILED') {
     logger.warn(

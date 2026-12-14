@@ -43,12 +43,14 @@ export async function orderPlaced(userId: string): Promise<void> {
 }
 
 /**
- * WhatsApp image headers take only JPEG / PNG, and our product photos are WebP: those go through
- * wsrv.nl (a free public image CDN) as an 800px JPEG. The photos are public already.
+ * WhatsApp image headers take only JPEG / PNG, and our product photos are WebP: they go through
+ * the website's own JPEG maker (https://youmart.in/share-img/<base64url path>.jpg, apps/web).
+ * (wsrv.nl used to do this, but img.youmart.in's bot protection blocks it.)
  */
 export function jpegPhoto(url: string): string {
-  if (!/\.webp(\?|$)/i.test(url)) return url;
-  return `https://wsrv.nl/?url=${encodeURIComponent(url)}&output=jpg&w=800&q=85`;
+  const m = /^https:\/\/img\.youmart\.in\/([A-Za-z0-9/_.-]+)$/.exec(url.split('?')[0] ?? '');
+  if (!m?.[1]) return url;
+  return `https://youmart.in/share-img/${Buffer.from(m[1]).toString('base64url')}.jpg`;
 }
 
 /** "499.00" -> "499", "499.50" -> "499.50". */

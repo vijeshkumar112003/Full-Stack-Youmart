@@ -16,6 +16,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { colors, font } from '@/theme';
+import { useCardPeek } from '@/stores/peek';
 
 // v1.17 Product image gallery: swipe between edge-to-edge images (v1.18: the frame takes the first
 // photo's shape - tall for clothing, square for packs - so there's no white box around them), a "2 / 5" counter, dots that
@@ -296,6 +297,11 @@ export function ProductGallery({
  * lifts it glides back into place. It never takes touches, so the lift still reaches the gallery.
  * Mount it once over the whole screen.
  */
+/** A product card's held photo (any grid / rail), full screen over the whole app - mount once. */
+export function GlobalImagePeek() {
+  return <ImagePeek target={useCardPeek()} />;
+}
+
 export function ImagePeek({ target, zoom }: { target: PeekTarget | null; zoom?: PeekZoom }) {
   const root = useRef<ViewHandle>(null);
   // Where this overlay sits in the window (to place the photo's start), and its size.

@@ -8,7 +8,7 @@ export const INTRO_SEEN_KEY = 'ym_intro_seen';
 export const INTRO_SKIP_SCRIPT = `try{if(sessionStorage.getItem('${INTRO_SEEN_KEY}'))document.documentElement.classList.add('ym-intro-seen')}catch(e){}`;
 
 /** Same timing as the app's LaunchScreen (apps/mobile/src/components/LaunchScreen.tsx). */
-const MIN_MS = 4500;
+const MIN_MS = 1500;
 const FADE_MS = 450;
 const ICON_SIZE = 36;
 const ICON_GAP = 8;
@@ -96,6 +96,8 @@ export function IntroSplash() {
     const timer = window.setTimeout(finish, MIN_MS);
     const onKey = () => finish();
     window.addEventListener('keydown', onKey);
+    // A tap anywhere skips it too.
+    window.addEventListener('pointerdown', onKey);
 
     // The flow (same maths as the app): steady speed, icons ICON_GAP apart, the line already full
     // on both sides of the logo at the start.
@@ -138,6 +140,7 @@ export function IntroSplash() {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onKey);
       document.documentElement.classList.remove('ym-intro-playing');
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once on load

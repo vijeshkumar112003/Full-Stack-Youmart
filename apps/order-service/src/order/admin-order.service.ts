@@ -132,6 +132,10 @@ export async function listAdminOrders(
 export interface AdminOrderView extends OrderView {
   userId: string;
   customer: { phone: string | null; email: string | null } | null;
+  /** When the customer confirmed the order on WhatsApp (null = not confirmed there). */
+  customerConfirmedAt: string | null;
+  /** WhatsApp answers and asks about this order, oldest first. */
+  whatsappNotes: Array<{ note: string; at: string }>;
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -148,10 +152,17 @@ export async function getAdminOrder(idOrNumber: string): Promise<AdminOrderView>
     throw new AppError('NOT_FOUND', 404, 'Order not found');
   }
   const contact = await authClient.getUserContact(order.userId).catch(() => null);
+  const notes = await prisma.orderStatusHistory.findMany({
+    where: { orderId: order.id, deletedAt: null, note: { contains: 'WhatsApp' } },
+    orderBy: { createdAt: 'asc' },
+    select: { note: true, createdAt: true },
+  });
   return {
     ...toOrderView(order),
     userId: order.userId,
     customer: contact ? { phone: contact.phone ?? null, email: contact.email ?? null } : null,
+    customerConfirmedAt: order.customerConfirmedAt?.toISOString() ?? null,
+    whatsappNotes: notes.map((n) => ({ note: n.note ?? '', at: n.createdAt.toISOString() })),
   };
 }
 

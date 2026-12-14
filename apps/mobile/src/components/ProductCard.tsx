@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { memo, useRef, type ComponentRef } from 'react';
+import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from '@/lib/router';
 import type { ProductCardData } from '@youmart/shared-client';
@@ -8,6 +9,7 @@ import { BuyNowButton } from './BuyNowButton';
 import { CartStepper } from './CartStepper';
 import { SaveButton } from './SaveButton';
 import { Price, ProductImage, Stars } from './ui';
+import { setCardPeek } from '@/stores/peek';
 
 interface Props {
   product: ProductCardData;
@@ -30,6 +32,24 @@ function ProductCardBase({ product, width, accent, compact, stacked }: Props) {
 
   const open = () => {
     if (slug) router.push(`/product/${slug}`);
+  };
+
+  // Press and hold: the photo grows full screen (like holding it on the product page) and goes
+  // back when the finger lifts. A long press never opens the product.
+  const photo = useRef<ComponentRef<typeof View>>(null);
+  const holding = useRef(false);
+  const peek = () => {
+    if (!product.image) return;
+    holding.current = true;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    photo.current?.measureInWindow((x, y, w, h) => {
+      if (holding.current) setCardPeek({ src: product.image!, x, y, w, h });
+    });
+  };
+  const release = () => {
+    if (!holding.current) return;
+    holding.current = false;
+    setCardPeek(null);
   };
 
   const cartProduct =
@@ -59,6 +79,9 @@ function ProductCardBase({ product, width, accent, compact, stacked }: Props) {
   return (
     <Pressable
       onPress={open}
+      onLongPress={peek}
+      delayLongPress={280}
+      onPressOut={release}
       style={({ pressed }) => [
         styles.card,
         // Fixed width: still grow to the row's height (maxWidth keeps a lone card from widening).
@@ -76,7 +99,7 @@ function ProductCardBase({ product, width, accent, compact, stacked }: Props) {
         pressed && styles.pressed,
       ]}
     >
-      <View>
+      <View ref={photo} collapsable={false}>
         <ProductImage src={product.image} style={styles.image} />
         {accent ? <View style={[styles.accentStrip, { backgroundColor: accent }]} /> : null}
         {product.skuId ? (

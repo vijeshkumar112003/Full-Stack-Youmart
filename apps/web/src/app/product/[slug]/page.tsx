@@ -7,6 +7,7 @@ import {
   SAFE_CHECKOUT_LABEL,
   SAFE_CHECKOUT_METHODS,
   discountPercent,
+  sharePictureUrl,
   formatMoney,
   parseListingQuery,
 } from '@youmart/shared-client';
@@ -35,11 +36,10 @@ const CARD_ICONS: Record<(typeof SAFE_CHECKOUT_METHODS)[number], string> = {
   Discover: '/placeholders/card-discover.svg',
 };
 
-/** Link previews want JPEG / PNG; our photos are WebP, so previews use wsrv.nl's JPEG of them. */
+/** Link previews want JPEG / PNG; our photos are WebP, so previews use our own JPEG of them
+ * (/share-img - wsrv.nl is blocked by img.youmart.in's bot protection). */
 function previewImage(url: string): string {
-  return /\.webp(\?|$)/i.test(url)
-    ? `https://wsrv.nl/?url=${encodeURIComponent(url)}&output=jpg&w=1200&h=1200&fit=contain&bg=white`
-    : url;
+  return sharePictureUrl('https://youmart.in', url);
 }
 
 // v1.18 a shared product link shows a rich card (photo, name, price) in WhatsApp, Facebook, X...

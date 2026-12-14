@@ -57,11 +57,6 @@ export interface ExploreMain extends Omit<TaxonomyMain, 'subcategories'> {
   subcategories: ExploreSub[];
 }
 
-/** Categories kept OFF the home page (any "... Accessories"). They stay in the menu, search and
- * their own pages - only the home sections leave them out. */
-const NOT_ON_HOME = /accessor/i;
-export const showOnHome = (name: string): boolean => !NOT_ON_HOME.test(name);
-
 export function exploreCategories(): ExploreMain[] {
   return categoryTaxonomy.map(({ subcategories, ...main }) => ({
     ...main,

@@ -121,7 +121,24 @@ export interface AssistantOrderView {
   }>;
 }
 
+/** What the customer tapped on a WhatsApp question about their order. */
+export type WhatsappOrderAction = 'CONFIRM' | 'CANCEL' | 'RETRY_DELIVERY';
+
+export interface WhatsappOrderAnswerResult {
+  /** CONFIRMED / CANCELLED (done now) / CANCEL_REQUESTED (an admin decides) / NOTED / TOO_LATE */
+  outcome: 'CONFIRMED' | 'CANCELLED' | 'CANCEL_REQUESTED' | 'NOTED' | 'TOO_LATE';
+  orderNumber: string;
+}
+
 export interface OrderClient {
+  /** `POST /orders/internal/:orderId/whatsapp-answer` - acts on the customer's reply-button tap
+   * (confirm / cancel / try delivery again) and notes it on the order for the admins. */
+  whatsappAnswer(
+    orderId: string,
+    action: WhatsappOrderAction,
+    /** CANCEL: why (picked from the list or typed by the customer). */
+    reason?: string,
+  ): Promise<WhatsappOrderAnswerResult>;
   /** Backed by `GET /orders/internal/:orderId` (Ch4.6) - no ownership
    * filter server-side; the caller must check `.userId` itself. */
   getInternalOrder(orderId: string): Promise<InternalOrderView>;
@@ -178,6 +195,16 @@ export function createOrderClient({
   }
 
   return {
+    whatsappAnswer(orderId, action, reason) {
+      return request<WhatsappOrderAnswerResult>({
+        baseUrl,
+        path: `/orders/internal/${orderId}/whatsapp-answer`,
+        method: 'POST',
+        body: { action, ...(reason ? { reason } : {}) },
+        authToken: authToken(),
+        timeoutMs,
+      });
+    },
     getAssistantOrders(userId) {
       return request<{ items: AssistantOrderView[] }>({
         baseUrl,

@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import type { Prisma } from '@youmart/db';
 import type { Money } from '@youmart/shared-types';
 import { add, deliveryFee, multiplyByQuantity, subtract, sum } from '@youmart/shared-utils';
@@ -7,6 +6,7 @@ import { enqueueNotification, notifyInbox } from '@youmart/notifications-client'
 import { rewardReferrerForDelivery, reverseReferralReward } from './referral-rewards.service';
 import { enqueueInvoiceGeneration } from '@youmart/invoice-client';
 import { prisma } from '../db';
+import { remindUnpaidOrder } from './whatsapp-questions';
 import {
   allocateDiscount,
   attachOrder,
@@ -268,12 +268,27 @@ async function loadOrderView(orderId: string, userId: string): Promise<OrderView
   return toOrderView(order);
 }
 
-// "YM-<millis base36>-<4 random hex chars>" - short, readable, roughly
-// time-ordered (sorts close to creation order), not sequential/guessable.
-function generateOrderNumber(): string {
-  const timePart = Date.now().toString(36).toUpperCase();
-  const randomPart = randomBytes(2).toString('hex').toUpperCase();
-  return `YM-${timePart}-${randomPart}`;
+// Meaningful order numbers: "YM-<YYMMDD>-<running number>", e.g. YM-261214-1000 = YouMart, ordered
+// on 14 Dec 2026, order no. 1000. The date is India time; the running number comes from the
+// orders.order_number_seq counter (starts at 1000, +1 per order, never repeats).
+const IST_DATE = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  year: '2-digit',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+async function generateOrderNumber(): Promise<string> {
+  const parts = Object.fromEntries(
+    IST_DATE.formatToParts(new Date()).map((p) => [p.type, p.value]),
+  );
+  const rows = await prisma.$queryRaw<
+    { n: bigint }[]
+  >`SELECT nextval('orders.order_number_seq') AS n`;
+  const n = rows[0]?.n;
+  if (n === undefined)
+    throw new AppError('INTERNAL_ERROR', 500, 'Could not get the next order number');
+  return `YM-${parts.year}${parts.month}${parts.day}-${n.toString()}`;
 }
 
 // order_number uniqueness is a hand-added PARTIAL unique index (WHERE
@@ -281,7 +296,7 @@ function generateOrderNumber(): string {
 // upsert (same pattern as catalog/cart slug generation).
 async function generateUniqueOrderNumber(): Promise<string> {
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const candidate = generateOrderNumber();
+    const candidate = await generateOrderNumber();
     const clash = await prisma.order.findFirst({
       where: { orderNumber: candidate, deletedAt: null },
     });
@@ -662,6 +677,10 @@ export async function checkout(
     throw err;
   }
 
+  // "Your payment didn't go through - pay now" on WhatsApp, 30 minutes on, only if the order is
+  // still unpaid then (notification-service checks; paid / Cash on Delivery orders are skipped).
+  await remindUnpaidOrder(orderId);
+
   // v1.17: the cart is NOT touched here - abandoning the payment must leave it as it was. The
   // ordered lines leave it when the order is confirmed (confirmOrder).
   return loadOrderView(orderId, userId);
@@ -820,11 +839,19 @@ export async function confirmOrder(
       moreItems: Math.max(0, lines.length - 1),
     });
     if (order.shipPhone) {
+      // Cash on Delivery: "Please confirm your order" with Confirm / Cancel buttons instead of
+      // the plain "order placed" (which notification-service sends if that template isn't set up).
+      const cod = paymentMethod === 'COD';
       await enqueueNotification({
         channel: 'WHATSAPP',
         to: order.shipPhone,
-        templateKey: 'ORDER_PLACED',
-        data: { customerName, orderNumber: order.orderNumber, amount },
+        templateKey: cod ? 'COD_CONFIRM' : 'ORDER_PLACED',
+        data: {
+          customerName,
+          orderNumber: order.orderNumber,
+          amount,
+          ...(cod ? { orderId, fallbackTemplate: 'ORDER_PLACED' } : {}),
+        },
         userId: order.userId,
       });
     }

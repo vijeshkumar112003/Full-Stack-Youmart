@@ -17,7 +17,13 @@ export type TemplateKey =
   | 'RETURN_UPDATE'
   | 'REVIEW_REQUEST'
   | 'CART_NUDGE_2'
-  | 'WELCOME';
+  | 'WELCOME'
+  | 'COD_CONFIRM'
+  | 'READY_TO_SHIP'
+  | 'DELIVERY_FAILED'
+  | 'ORDER_FEEDBACK'
+  | 'OUT_FOR_DELIVERY'
+  | 'PAYMENT_PENDING';
 
 /** W9: the template exists, but this channel can't be sent right now (e.g. its MSG91 template
  * isn't approved/configured yet) - the job is logged SKIPPED, not FAILED or retried. */
@@ -510,6 +516,135 @@ const templates: Record<TemplateKey, Partial<Record<RenderableChannel, ChannelRe
         },
       };
     },
+  },
+
+  // "youmart_cod_confirm" (UTILITY, quick-reply buttons "Confirm order" / "Cancel order"): "Hi {{1}}, thank you for your YouMart order {{2}} of Rs {{3}} (Cash on Delivery). Please confirm it so we can pack and send it to you."
+  // The tap comes back through the inbound webhook (whatsapp/whatsapp-questions.service.ts).
+  COD_CONFIRM: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappCodConfirmTemplate) {
+        throw new TemplateUnavailableError('no COD_CONFIRM WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappCodConfirmTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+            String(data.amount),
+          ],
+        },
+      };
+    },
+  },
+
+  // "youmart_ready_to_ship" (UTILITY, quick-reply buttons "Deliver this order" / "Cancel order"): "Hi {{1}}, your YouMart order {{2}} is packed and ready to ship. Please confirm you would like it delivered."
+  // The tap comes back through the inbound webhook (whatsapp/whatsapp-questions.service.ts).
+  READY_TO_SHIP: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappReadyToShipTemplate) {
+        throw new TemplateUnavailableError('no READY_TO_SHIP WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappReadyToShipTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+          ],
+        },
+      };
+    },
+  },
+
+  // "youmart_delivery_missed" (UTILITY, quick-reply buttons "Deliver tomorrow" / "Cancel order"): "Hi {{1}}, we tried to deliver your YouMart order {{2}} but could not reach you. What would you like us to do?"
+  // The tap comes back through the inbound webhook (whatsapp/whatsapp-questions.service.ts).
+  DELIVERY_FAILED: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappDeliveryFailedTemplate) {
+        throw new TemplateUnavailableError('no DELIVERY_FAILED WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappDeliveryFailedTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+          ],
+        },
+      };
+    },
+  },
+
+  // "youmart_order_feedback" (UTILITY, quick-reply buttons "Loved it" / "Had a problem"): "Hi {{1}}, your YouMart order {{2}} was delivered. How was your experience with us?"
+  // The tap comes back through the inbound webhook (whatsapp/whatsapp-questions.service.ts).
+  ORDER_FEEDBACK: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappOrderFeedbackTemplate) {
+        throw new TemplateUnavailableError('no ORDER_FEEDBACK WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappOrderFeedbackTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+          ],
+        },
+      };
+    },
+  },
+
+  // "youmart_out_for_delivery" (UTILITY, "Track order" URL button https://youmart.in/{{1}}):
+  // "Hi {{1}}, your YouMart order {{2}} is out for delivery today. {{3}} Please keep your phone
+  // reachable." - {{3}} = what to pay at the door.
+  OUT_FOR_DELIVERY: {
+    WHATSAPP: (data) => ({
+      channel: 'WHATSAPP',
+      templateName: config.msg91WhatsappOutForDeliveryTemplate,
+      namespace: config.msg91WhatsappNamespace,
+      category: 'UTILITY',
+      components: {
+        bodyParams: [
+          singleLine(data.customerName ?? 'there', 40) || 'there',
+          singleLine(data.orderNumber, 40),
+          singleLine(data.paymentLine, 120),
+        ],
+        urlButtonSuffix: `account/orders/${encodeURIComponent(String(data.orderNumber))}`,
+      },
+    }),
+  },
+
+  // "youmart_payment_pending" (UTILITY, "Pay now" URL button): "Hi {{1}}, the payment for your
+  // YouMart order {{2}} of Rs {{3}} did not go through. Complete the payment soon to keep your
+  // items reserved." Sent 30 minutes after an online order, only if it's still unpaid.
+  PAYMENT_PENDING: {
+    WHATSAPP: (data) => ({
+      channel: 'WHATSAPP',
+      templateName: config.msg91WhatsappPaymentPendingTemplate,
+      namespace: config.msg91WhatsappNamespace,
+      category: 'UTILITY',
+      components: {
+        bodyParams: [
+          singleLine(data.customerName ?? 'there', 40) || 'there',
+          singleLine(data.orderNumber, 40),
+          String(data.amount),
+        ],
+        urlButtonSuffix: `account/orders/${encodeURIComponent(String(data.orderNumber))}`,
+      },
+    }),
   },
 
   // W1: public contact-form message forwarded to the store's support inbox (EMAIL only). Every

@@ -826,44 +826,46 @@ enum OrderItemStatus {
 /// populates every one of them for every new order; a shipping address is
 /// mandatory going forward.
 model Order {
-  id                String             @id @default(uuid(7))
-  userId            String             @map("user_id")
-  orderNumber       String             @map("order_number")
-  status            OrderStatus        @default(PENDING_PAYMENT)
-  subtotal          Decimal            @db.Decimal(12, 2)
-  shippingTotal     Decimal            @default(0.00) @map("shipping_total") @db.Decimal(12, 2)
-  grandTotal        Decimal            @map("grand_total") @db.Decimal(12, 2)
-  shippingAddressId String?            @map("shipping_address_id")
-  shipFullName      String?            @map("ship_full_name")
-  shipPhone         String?            @map("ship_phone")
-  shipLine1         String?            @map("ship_line1")
-  shipLine2         String?            @map("ship_line2")
-  shipLandmark      String?            @map("ship_landmark")
-  shipCity          String?            @map("ship_city")
-  shipState         String?            @map("ship_state")
-  shipPincode       String?            @map("ship_pincode")
-  shipCountry       String?            @map("ship_country")
+  id                  String             @id @default(uuid(7))
+  userId              String             @map("user_id")
+  orderNumber         String             @map("order_number")
+  status              OrderStatus        @default(PENDING_PAYMENT)
+  subtotal            Decimal            @db.Decimal(12, 2)
+  shippingTotal       Decimal            @default(0.00) @map("shipping_total") @db.Decimal(12, 2)
+  grandTotal          Decimal            @map("grand_total") @db.Decimal(12, 2)
+  shippingAddressId   String?            @map("shipping_address_id")
+  shipFullName        String?            @map("ship_full_name")
+  shipPhone           String?            @map("ship_phone")
+  /// When the customer confirmed on WhatsApp ("Confirm order" / "Deliver this order").
+  customerConfirmedAt DateTime?          @map("customer_confirmed_at")
+  shipLine1           String?            @map("ship_line1")
+  shipLine2           String?            @map("ship_line2")
+  shipLandmark        String?            @map("ship_landmark")
+  shipCity            String?            @map("ship_city")
+  shipState           String?            @map("ship_state")
+  shipPincode         String?            @map("ship_pincode")
+  shipCountry         String?            @map("ship_country")
   /// v1.17 the billing address (Amazon / Flipkart style), snapshotted like ship_*: the invoice's
   /// "Bill To". All null = billed to the delivery address (and every order before v1.17).
-  billingAddressId  String?            @map("billing_address_id")
-  billFullName      String?            @map("bill_full_name")
-  billPhone         String?            @map("bill_phone")
-  billLine1         String?            @map("bill_line1")
-  billLine2         String?            @map("bill_line2")
-  billLandmark      String?            @map("bill_landmark")
-  billCity          String?            @map("bill_city")
-  billState         String?            @map("bill_state")
-  billPincode       String?            @map("bill_pincode")
-  billCountry       String?            @map("bill_country")
+  billingAddressId    String?            @map("billing_address_id")
+  billFullName        String?            @map("bill_full_name")
+  billPhone           String?            @map("bill_phone")
+  billLine1           String?            @map("bill_line1")
+  billLine2           String?            @map("bill_line2")
+  billLandmark        String?            @map("bill_landmark")
+  billCity            String?            @map("bill_city")
+  billState           String?            @map("bill_state")
+  billPincode         String?            @map("bill_pincode")
+  billCountry         String?            @map("bill_country")
   /// How the customer pays: ONLINE (Razorpay and/or wallet, paid before confirming) or COD (cash
   /// collected at delivery; the order is confirmed without payment). Set when it is confirmed.
-  paymentMethod     OrderPaymentMethod @default(ONLINE) @map("payment_method")
+  paymentMethod       OrderPaymentMethod @default(ONLINE) @map("payment_method")
   /// v1.13: coupon discount (already taken off grandTotal); spread over the lines' `discount`.
-  discountTotal     Decimal            @default(0.00) @map("discount_total") @db.Decimal(12, 2)
-  couponCode        String?            @map("coupon_code")
-  createdAt         DateTime           @default(now()) @map("created_at")
-  updatedAt         DateTime           @updatedAt @map("updated_at")
-  deletedAt         DateTime?          @map("deleted_at")
+  discountTotal       Decimal            @default(0.00) @map("discount_total") @db.Decimal(12, 2)
+  couponCode          String?            @map("coupon_code")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+  deletedAt           DateTime?          @map("deleted_at")
 
   items             OrderItem[]
   statusHistory     OrderStatusHistory[]
@@ -1502,6 +1504,30 @@ model PushDevice {
   @@schema("notifications")
 }
 
+/// A question sent on WhatsApp with reply buttons (confirm a Cash on Delivery order, deliver the
+/// packed order?, missed delivery, how was it?). The customer's tap comes back through MSG91's
+/// inbound webhook and is matched to the newest OPEN question for that phone number.
+model WhatsappQuestion {
+  id          String    @id @default(uuid(7))
+  /// Digits with the country code, e.g. 919876543210.
+  phone       String
+  /// COD_CONFIRM | READY_TO_SHIP | DELIVERY_FAILED | ORDER_FEEDBACK
+  kind        String
+  userId      String?   @map("user_id")
+  orderId     String?   @map("order_id")
+  orderNumber String?   @map("order_number")
+  /// OPEN | ANSWERED
+  status      String    @default("OPEN")
+  answer      String?
+  answeredAt  DateTime? @map("answered_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([phone, status, createdAt])
+  @@index([orderId])
+  @@map("whatsapp_question")
+  @@schema("notifications")
+}
+
 model NotificationLog {
   id        String              @id @default(uuid(7))
   userId    String?             @map("user_id")
@@ -1697,21 +1723,21 @@ model BuyReminder {
 /// hour later - if items are still in the cart and nothing was ordered since - one WhatsApp (product
 /// photo, name, price, Shop now) + Alert + email; at most one a day per customer.
 model CheckoutNudge {
-  userId     String    @id @map("user_id")
+  userId       String    @id @map("user_id")
   /// The last time they opened checkout.
-  startedAt  DateTime  @map("started_at")
+  startedAt    DateTime  @map("started_at")
   /// What they were checking out: their cart ("CART") or one product via Buy Now ("BUY_NOW" -
   /// it leaves the cart again when they back out, so the nudge is about that product).
-  source     String    @default("CART")
+  source       String    @default("CART")
   /// The SKUs at checkout (Buy Now: the product to nudge about).
-  skuIds     String[]  @default([]) @map("sku_ids")
+  skuIds       String[]  @default([]) @map("sku_ids")
   /// Set when an order is placed after `startedAt` (nothing to nudge about).
-  orderedAt  DateTime? @map("ordered_at")
+  orderedAt    DateTime? @map("ordered_at")
   /// The last nudge sent (one a day at most).
-  lastSentAt DateTime? @map("last_sent_at")
+  lastSentAt   DateTime? @map("last_sent_at")
   /// v1.20 the second reminder (about a day later) for this checkout, when it was sent.
   secondSentAt DateTime? @map("second_sent_at")
-  updatedAt  DateTime  @updatedAt @map("updated_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
   @@index([startedAt])
   @@map("checkout_nudge")

@@ -161,7 +161,10 @@ export interface AdminOrderListItem {
 
 export interface AdminOrder extends OrderView {
   userId: string;
-  customer: { phone: string | null; email: string | null } | null;
+  customer: { phone: string | null; email: string | null } | null;  /** When the customer confirmed the order on WhatsApp (null = not there). */
+  customerConfirmedAt: string | null;
+  /** WhatsApp answers and asks about this order, oldest first. */
+  whatsappNotes: Array<{ note: string; at: string }>;
 }
 
 export interface Shipment {

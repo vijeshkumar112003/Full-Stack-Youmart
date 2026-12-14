@@ -26,20 +26,16 @@ import {
   ReferBanner,
   type MainCat,
 } from '@/components/mhome/HomeSections';
-import { categoryTaxonomy, exploreCategories, showOnHome, taxonomyBestSlides } from '@/lib/category-taxonomy';
+import { categoryTaxonomy, exploreCategories, taxonomyBestSlides } from '@/lib/category-taxonomy';
 
 export default async function HomePage() {
-  // No "Accessories" categories anywhere on the home page (main or sub).
-  const bestSlides = taxonomyBestSlides()
-    .filter((s) => showOnHome(s.name))
-    .map((s) => ({ ...s, items: s.items.filter((it) => showOnHome(it.name)) }))
-    .filter((s) => s.items.length > 0);
-  const explore = exploreCategories()
-    .filter((m) => showOnHome(m.name))
-    .map((m) => ({ ...m, subcategories: m.subcategories.filter((sub) => showOnHome(sub.name)) }));
+  // Every category shows (accessories too); only accessories PRODUCTS stay off the home page's
+  // product sections (getHomeProducts).
+  const bestSlides = taxonomyBestSlides();
+  const explore = exploreCategories();
   const { sliders, showcase } = await getHomeProducts();
 
-  const mains: MainCat[] = categoryTaxonomy.filter((m) => showOnHome(m.name)).map((m) => ({
+  const mains: MainCat[] = categoryTaxonomy.map((m) => ({
     slug: m.slug,
     name: m.name,
     href: m.href,

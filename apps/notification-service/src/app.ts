@@ -13,6 +13,7 @@ import { inboxRouter } from './routes/inbox.routes';
 import { reminderRouter } from './routes/reminder.routes';
 import { nudgeRouter } from './routes/nudge.routes';
 import { finderRouter } from './routes/finder.routes';
+import { whatsappWebhookRouter } from './routes/whatsapp-webhook.routes';
 
 /**
  * Builds the Express app without listening - mirrors the template every
@@ -58,6 +59,7 @@ export function createApp(): Express {
       });
   });
 
+  app.use('/support/whatsapp-webhook', whatsappWebhookRouter);
   app.use('/support/finder', finderRouter);
   app.use('/support', supportRouter);
   app.use('/notifications/reminders', reminderRouter);

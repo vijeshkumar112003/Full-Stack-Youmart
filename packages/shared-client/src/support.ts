@@ -9,7 +9,7 @@ import type { AssistantTurn, HelpTopic, SupportMessageBody } from './types';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Order numbers look like YM-MUO212NA-4EAB; the server matches case-insensitively. */
+/** Order numbers look like YM-261214-1000 (older ones YM-MUO212NA-4EAB); the server matches case-insensitively. */
 export const ORDER_NUMBER_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 
 export type FormErrors<K extends string> = Partial<Record<K, string>>;

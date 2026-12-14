@@ -150,6 +150,8 @@ export function createApiClient(options: ApiClientOptions) {
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
   const doFetch = options.fetchImpl ?? fetch;
 
+  const GET_TIMEOUT_MS = 20_000;
+
   async function send(method: Method, path: string, opts: RequestOptions = {}): Promise<Response> {
     const attempt = (token: string | null | undefined) => {
       const headers: Record<string, string> = { Accept: 'application/json', ...opts.headers };
@@ -159,12 +161,20 @@ export function createApiClient(options: ApiClientOptions) {
       if (token) {
         headers.Authorization = `Bearer ${token}`;
       }
+      // A read that hangs (bad mobile network) gives up after GET_TIMEOUT_MS, so screens show
+      // their error / retry state instead of spinning forever. Writes are never cut off.
+      const controller =
+        method === 'GET' && typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), GET_TIMEOUT_MS) : null;
       // `include` so the httpOnly `ym_rt` refresh cookie travels with auth calls.
       return doFetch(`${baseUrl}${path}${buildQuery(opts.query)}`, {
         method,
         headers,
         body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
         credentials: 'include',
+        ...(controller ? { signal: controller.signal } : {}),
+      }).finally(() => {
+        if (timer) clearTimeout(timer);
       });
     };
 

@@ -80,6 +80,16 @@ const notificationServiceEnvSchema = baseEnvSchema.extend({
   MSG91_WHATSAPP_REVIEW_REQUEST_TEMPLATE: z.string().optional(),
   MSG91_WHATSAPP_CART_REMINDER_2_TEMPLATE: z.string().optional(),
   MSG91_WHATSAPP_WELCOME_TEMPLATE: z.string().optional(),
+  // WhatsApp questions with reply buttons (each optional: unset = that question isn't sent).
+  MSG91_WHATSAPP_COD_CONFIRM_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_READY_TO_SHIP_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_DELIVERY_FAILED_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_ORDER_FEEDBACK_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_OUT_FOR_DELIVERY_TEMPLATE: z.string().optional(),
+  MSG91_WHATSAPP_PAYMENT_PENDING_TEMPLATE: z.string().optional(),
+  /** The secret in MSG91's inbound webhook URL (/api/support/whatsapp-webhook?key=...). Unset =
+   * the webhook is off. */
+  WHATSAPP_WEBHOOK_KEY: z.string().min(16).optional(),
   // The welcome message's header picture (a public JPEG/PNG banner URL).
   WELCOME_IMAGE_URL: z.string().url().optional().or(z.literal('')),
   /** v1.18 how long after leaving checkout the nudge goes, and at most one per this many hours. */
@@ -170,6 +180,13 @@ export interface NotificationServiceConfig {
   msg91WhatsappReviewRequestTemplate: string | undefined;
   msg91WhatsappCartReminder2Template: string | undefined;
   msg91WhatsappWelcomeTemplate: string | undefined;
+  msg91WhatsappCodConfirmTemplate: string | undefined;
+  msg91WhatsappReadyToShipTemplate: string | undefined;
+  msg91WhatsappDeliveryFailedTemplate: string | undefined;
+  msg91WhatsappOrderFeedbackTemplate: string | undefined;
+  msg91WhatsappOutForDeliveryTemplate: string;
+  msg91WhatsappPaymentPendingTemplate: string;
+  whatsappWebhookKey: string | undefined;
   welcomeImageUrl: string | undefined;
   cartNudgeDelayMinutes: number;
   cartNudgeCooldownHours: number;
@@ -229,7 +246,21 @@ export const config: Readonly<NotificationServiceConfig> = Object.freeze({
   msg91WhatsappReviewRequestTemplate: parsed.MSG91_WHATSAPP_REVIEW_REQUEST_TEMPLATE || undefined,
   msg91WhatsappCartReminder2Template: parsed.MSG91_WHATSAPP_CART_REMINDER_2_TEMPLATE || undefined,
   msg91WhatsappWelcomeTemplate: parsed.MSG91_WHATSAPP_WELCOME_TEMPLATE || undefined,
-  welcomeImageUrl: parsed.WELCOME_IMAGE_URL || undefined,
+  msg91WhatsappCodConfirmTemplate: parsed.MSG91_WHATSAPP_COD_CONFIRM_TEMPLATE || undefined,
+  msg91WhatsappReadyToShipTemplate: parsed.MSG91_WHATSAPP_READY_TO_SHIP_TEMPLATE || undefined,
+  msg91WhatsappDeliveryFailedTemplate: parsed.MSG91_WHATSAPP_DELIVERY_FAILED_TEMPLATE || undefined,
+  msg91WhatsappOrderFeedbackTemplate: parsed.MSG91_WHATSAPP_ORDER_FEEDBACK_TEMPLATE || undefined,
+  // Approved in MSG91 already, so they default to their names (no server setting needed).
+  msg91WhatsappOutForDeliveryTemplate:
+    parsed.MSG91_WHATSAPP_OUT_FOR_DELIVERY_TEMPLATE || 'youmart_out_for_delivery',
+  msg91WhatsappPaymentPendingTemplate:
+    parsed.MSG91_WHATSAPP_PAYMENT_PENDING_TEMPLATE || 'youmart_payment_pending',
+  whatsappWebhookKey: parsed.WHATSAPP_WEBHOOK_KEY || undefined,
+  // The welcome photo (JPEG). The old wsrv.nl address is blocked now, so it's replaced too.
+  welcomeImageUrl:
+    parsed.WELCOME_IMAGE_URL && !parsed.WELCOME_IMAGE_URL.includes('wsrv.nl')
+      ? parsed.WELCOME_IMAGE_URL
+      : 'https://youmart.in/banners/youmart-500000-products.jpg',
   cartNudgeDelayMinutes: parsed.CART_NUDGE_DELAY_MINUTES,
   cartNudgeCooldownHours: parsed.CART_NUDGE_COOLDOWN_HOURS,
   cartServiceUrl: parsed.CART_SERVICE_URL,

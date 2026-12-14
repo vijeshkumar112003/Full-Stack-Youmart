@@ -26,6 +26,7 @@ import {
   type ProductRailSlider,
   type StoreSubcategory,
 } from '@youmart/shared-client';
+import { accessorySlugs } from '@/lib/home-categories';
 import { api } from '@/lib/api';
 import { clearGuestViews, loadGuestViews } from '@/stores/recently-viewed';
 import { getSession } from '@/stores/session';
@@ -78,10 +79,15 @@ export interface HomeData {
  * fallback), plus the showcase grid and the best-categories carousel (same logic as web). */
 export async function getHome(): Promise<HomeData> {
   // 21 = "Shop our picks" fills 7 rows of 3 (components/ProductShowcase.tsx); rails take 4.
+  // No accessories PRODUCTS on the home page (they're found in their categories and in search):
+  // fetch extra, drop accessories, keep 21.
+  const accessories = accessorySlugs();
   const fetchSorted = (sort: CatalogSort) =>
     api.catalog
-      .listProducts({ sort, limit: 21 })
-      .then((page) => page.items)
+      .listProducts({ sort, limit: 48 })
+      .then((page) =>
+        page.items.filter((item) => !accessories.has(item.category.slug)).slice(0, 21),
+      )
       .catch(() => [] as ProductListItem[]);
   const [categories, newestItems, topRatedItems, dealItems] = await Promise.all([
     api.catalog

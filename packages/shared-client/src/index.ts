@@ -3,6 +3,7 @@ export * from './money';
 export * from './api-client';
 export * from './categories';
 export * from './category-taxonomy';
+export * from './share-image';
 export * from './content';
 export * from './theme';
 export * from './storefront';

@@ -113,6 +113,9 @@ export async function cancelOrderAsCustomer(
   userId: string,
   orderId: string,
   input: CancelOrderBody,
+  /** The customer tapped "Cancel order" on a WhatsApp question that offered it - allowed even
+   * while self-service cancelling is switched off (still only before dispatch). */
+  opts: { offeredOnWhatsapp?: boolean } = {},
 ): Promise<CancelOrderResult> {
   const order = await prisma.order.findFirst({
     where: { id: orderId, userId, deletedAt: null },
@@ -128,7 +131,7 @@ export async function cancelOrderAsCustomer(
     await releaseCouponForOrder(orderId);
     return { outcome: 'CANCELLED', order: await getOrder(userId, orderId), cancelRequest: null };
   }
-  if (order.status !== 'PENDING_PAYMENT') assertCancellationOpen();
+  if (order.status !== 'PENDING_PAYMENT' && !opts.offeredOnWhatsapp) assertCancellationOpen();
 
   if (order.status === 'PENDING_PAYMENT') {
     const note = `Cancelled by customer: ${input.reason}`;

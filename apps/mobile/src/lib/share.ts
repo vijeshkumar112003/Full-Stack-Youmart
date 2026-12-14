@@ -1,6 +1,6 @@
 import { Platform, Share } from 'react-native';
 import { File, Paths } from 'expo-file-system';
-import { discountPercent, formatMoney, type Money } from '@youmart/shared-client';
+import { discountPercent, formatMoney, sharePictureUrl, type Money } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { getSession } from '@/stores/session';
 
@@ -31,14 +31,12 @@ const rupees = (m: Money) => formatMoney(m).replace(/\.00$/, '');
 
 /**
  * The product photo as a JPEG in the app's cache, for sharing (WebP doesn't open everywhere -
- * WhatsApp, Instagram - so it goes through wsrv.nl, the public image CDN, as a JPEG). Null when it
+ * WhatsApp, Instagram - so it comes from the website's /share-img JPEG). Null when it
  * can't be fetched: the share then goes out as text.
  */
 async function sharePhoto(url: string, slug: string): Promise<string | null> {
   try {
-    const jpeg = /\.webp(\?|$)/i.test(url)
-      ? `https://wsrv.nl/?url=${encodeURIComponent(url)}&output=jpg&w=1080&q=88`
-      : url;
+    const jpeg = sharePictureUrl(SITE, url);
     const target = new File(Paths.cache, `share-${slug.slice(0, 60)}.jpg`);
     const file = await File.downloadFileAsync(jpeg, target, { idempotent: true });
     return file.uri;

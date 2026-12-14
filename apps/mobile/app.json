@@ -35,6 +35,88 @@
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "youmart.in",
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "youmart.in",
+              "pathPrefix": "/product"
+            },
+            {
+              "scheme": "https",
+              "host": "youmart.in",
+              "pathPrefix": "/cart"
+            },
+            {
+              "scheme": "https",
+              "host": "youmart.in",
+              "pathPrefix": "/category"
+            },
+            {
+              "scheme": "https",
+              "host": "youmart.in",
+              "pathPrefix": "/account"
+            },
+            {
+              "scheme": "https",
+              "host": "youmart.in",
+              "pathPrefix": "/search"
+            },
+            {
+              "scheme": "https",
+              "host": "youmart.in",
+              "pathPrefix": "/track-order"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youmart.in",
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youmart.in",
+              "pathPrefix": "/product"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youmart.in",
+              "pathPrefix": "/cart"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youmart.in",
+              "pathPrefix": "/category"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youmart.in",
+              "pathPrefix": "/account"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youmart.in",
+              "pathPrefix": "/search"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youmart.in",
+              "pathPrefix": "/track-order"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
       "blockedPermissions": [
         "com.google.android.gms.permission.AD_ID",
         "android.permission.FOREGROUND_SERVICE",

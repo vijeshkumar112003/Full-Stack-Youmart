@@ -3,6 +3,7 @@ import type { Money } from '@youmart/shared-types';
 import { AppError } from '@youmart/errors';
 import { prisma } from '../db';
 import { notifyInbox } from '@youmart/notifications-client';
+import { askReadyToShip } from './whatsapp-questions';
 
 function decimalToMoney(value: Prisma.Decimal): Money {
   return value.toFixed(2) as Money;
@@ -147,7 +148,8 @@ export async function updateSellerItemStatus(
       orderId: updated.orderId,
       orderNumber: updated.order.orderNumber,
       itemTitle: updated.titleSnapshot,
-    });
+    }); // "Packed and ready to ship - deliver it?" on WhatsApp (once per order).
+    await askReadyToShip(updated.orderId);
   }
 
   return toSellerItemView(updated);
@@ -199,7 +201,8 @@ export async function adminUpdateSellerItemStatus(
       orderId: updated.orderId,
       orderNumber: updated.order.orderNumber,
       itemTitle: updated.titleSnapshot,
-    });
+    }); // "Packed and ready to ship - deliver it?" on WhatsApp (once per order).
+    await askReadyToShip(updated.orderId);
   }
 
   return toSellerItemView(updated);

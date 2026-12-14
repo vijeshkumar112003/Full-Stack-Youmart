@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { GlobalImagePeek } from '@/components/ProductGallery';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -289,6 +290,8 @@ export default function RootLayout() {
                   <CartNoticeToast />
                   {/* v1.18 "Pick your username" after sign-in while the account has none. */}
                   <UsernamePrompt />
+                  {/* Press and hold a product card: its photo full screen (like the product page). */}
+                  <GlobalImagePeek />
                   <Intro />
                 </WishlistProvider>
               </CartProvider>

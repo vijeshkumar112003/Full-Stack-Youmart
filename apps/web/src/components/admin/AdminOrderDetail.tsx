@@ -9,6 +9,7 @@ import {
   CreditCard,
   Mail,
   MapPin,
+  MessageCircle,
   PackageCheck,
   Phone,
   Truck,
@@ -163,6 +164,21 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
         : 'Tracking updated',
     );
 
+  // The courier couldn't deliver: ask the customer on WhatsApp (Deliver tomorrow / Cancel).
+  const askAfterFailedDelivery = () =>
+    run(
+      'missed',
+      () => adminFetch(`/orders/admin/orders/${o.orderId}/delivery-failed`, { method: 'POST' }),
+      'Asked the customer on WhatsApp',
+    );
+
+  const tellOutForDelivery = () =>
+    run(
+      'ofd',
+      () => adminFetch(`/orders/admin/orders/${o.orderId}/out-for-delivery`, { method: 'POST' }),
+      'Customer told on WhatsApp: out for delivery',
+    );
+
   const address = o.shippingAddress;
 
   return (
@@ -182,9 +198,34 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
           <p className="mt-[3px] text-[14px] text-[#5d6b85]">
             Placed {fmtDateTime(o.createdAt)} ·{' '}
             {o.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Paid online'}
+            {o.customerConfirmedAt ? (
+              <span className="ml-[8px] font-semibold text-[#15803d]">
+                ✓ Confirmed on WhatsApp
+              </span>
+            ) : null}
           </p>
+          {o.whatsappNotes.length > 0 && (
+            <ul className="mt-[6px] space-y-[2px] text-[13px] text-[#5d6b85]">
+              {o.whatsappNotes.map((n) => (
+                <li key={n.at + n.note}>
+                  <MessageCircle aria-hidden="true" className="mr-[5px] inline size-[13px] text-[#15803d]" />
+                  {n.note} · {fmtDateTime(n.at)}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="flex flex-wrap gap-[8px]">
+          {canShip && o.status === 'CONFIRMED' && byStatus('SHIPPED').length > 0 && (
+            <Button icon={Truck} busy={busy === 'ofd'} onClick={() => void tellOutForDelivery()}>
+              Out for delivery · tell customer
+            </Button>
+          )}
+          {canShip && o.status !== 'CANCELLED' && byStatus('SHIPPED').length > 0 && (
+            <Button icon={MessageCircle} busy={busy === 'missed'} onClick={() => void askAfterFailedDelivery()}>
+              Delivery failed · ask customer
+            </Button>
+          )}
           {canPack && byStatus('CONFIRMED').length > 1 && (
             <Button variant="primary" icon={PackageCheck} busy={busy?.startsWith('pack:')} onClick={() => void pack(byStatus('CONFIRMED'))}>
               Pack all ({byStatus('CONFIRMED').length})

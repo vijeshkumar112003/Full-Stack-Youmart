@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { answerOnWhatsapp } from '../order/whatsapp-answer.service';
+import { askAfterFailedDelivery, tellOutForDelivery } from '../order/whatsapp-questions';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { PaginationQuery } from '@youmart/shared-types';
 import { AppError, buildApiError } from '@youmart/errors';
@@ -216,6 +218,19 @@ orderRouter.post('/internal/:orderId/confirm', requireServiceAuth, async (req, r
   res.status(200).json({ confirmed: true });
 });
 
+// The customer's tap on a WhatsApp question (notification-service's inbound webhook).
+orderRouter.post('/internal/:orderId/whatsapp-answer', requireServiceAuth, async (req, res) => {
+  const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
+  const action = (req.body as { action?: unknown } | undefined)?.action;
+  if (action !== 'CONFIRM' && action !== 'CANCEL' && action !== 'RETRY_DELIVERY') {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Unknown action' } });
+    return;
+  }
+  const rawReason = (req.body as { reason?: unknown } | undefined)?.reason;
+  const reason = typeof rawReason === 'string' ? rawReason.trim().slice(0, 150) : undefined;
+  res.status(200).json(await answerOnWhatsapp(orderId, action, reason));
+});
+
 orderRouter.post('/internal/:orderId/cancel', requireServiceAuth, async (req, res) => {
   const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
   await cancelOrderForPaymentFailure(orderId);
@@ -250,6 +265,32 @@ orderRouter.get(
     const query = ListSellerItemsQuery.parse(req.query);
     const result = await listSellerItems(sellerId, query);
     res.status(200).json(result);
+  },
+);
+
+// The courier couldn't deliver: ask the customer on WhatsApp (Deliver tomorrow / Cancel).
+orderRouter.post(
+  '/admin/orders/:orderId/delivery-failed',
+  requireAdmin('orders.manage'),
+  async (req, res) => {
+    const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
+    const asked = await askAfterFailedDelivery(orderId);
+    if (!asked)
+      throw new AppError('CONFLICT', 409, 'This order has no phone number or is cancelled');
+    res.status(200).json({ asked: true });
+  },
+);
+
+// "Out for delivery today" on WhatsApp (an admin presses the button on the order).
+orderRouter.post(
+  '/admin/orders/:orderId/out-for-delivery',
+  requireAdmin('orders.manage'),
+  async (req, res) => {
+    const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
+    const told = await tellOutForDelivery(orderId);
+    if (!told)
+      throw new AppError('CONFLICT', 409, 'This order has no phone number or is not active');
+    res.status(200).json({ told: true });
   },
 );
 
