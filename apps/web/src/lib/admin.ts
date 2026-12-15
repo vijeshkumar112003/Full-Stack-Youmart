@@ -264,7 +264,8 @@ export interface AdminProductFull {
   category: { id: string; name: string; slug: string };
   skus: Array<{ id: string; skuCode: string; mrp: Money; sellingPrice: Money; attributes: Record<string, unknown> }>;
   images: Array<{ id: string; url: string; position: number }>;
-  specifications: Array<{ key: string; label: string; value: string; unit: string | null }>;
+  /** Not sent by every server version - treat as optional. */
+  specifications?: Array<{ key: string; label: string; value: string; unit: string | null }>;
 }
 
 export interface StockLevel {

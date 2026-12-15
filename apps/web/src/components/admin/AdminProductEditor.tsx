@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, ImageOff, Minus, Plus, Radio, Trash2 } from 'lucide-react';
 import { formatMoney, type Money } from '@youmart/shared-client';
+import { api } from '@/lib/api';
 import { adminFetch, type AdminProduct, type AdminProductFull, type Tone } from '@/lib/admin';
 import { Badge, Button, Drawer, ErrorNote, Loading, inputClass } from './ui';
 
@@ -72,8 +73,14 @@ export function AdminProductEditor({
   useEffect(() => {
     let live = true;
     adminFetch<AdminProductFull>(`/catalog/admin/products/${product.id}`)
-      .then((p) => {
+      .then(async (p) => {
         if (!live) return;
+        // The admin view has no specifications; a live product's store page does.
+        if (!p.specifications && p.status === 'ACTIVE') {
+          const page = await api.catalog.getProduct(p.slug).catch(() => null);
+          if (!live) return;
+          p = { ...p, specifications: page?.specifications ?? [] };
+        }
         setFull(p);
         setTitle(p.title);
         setDescription(p.description ?? '');
@@ -450,13 +457,13 @@ export function AdminProductEditor({
             </button>
           )}
 
-          {full.specifications.length > 0 && (
+          {(full.specifications ?? []).length > 0 && (
             <details className="rounded-[12px] border border-[#e4e9f2] px-[14px] py-[10px]">
               <summary className="cursor-pointer text-[13px] font-semibold text-[#24324d]">
-                Specifications ({full.specifications.length})
+                Specifications ({full.specifications?.length})
               </summary>
               <dl className="mt-[8px] grid grid-cols-[minmax(0,40%)_1fr] gap-x-[12px] gap-y-[5px] text-[12.5px]">
-                {full.specifications.map((sp) => (
+                {(full.specifications ?? []).map((sp) => (
                   <div key={sp.key} className="contents">
                     <dt className="text-[#6b7891]">{sp.label}</dt>
                     <dd className="text-[#0b1b3f]">
