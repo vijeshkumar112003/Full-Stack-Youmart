@@ -1,0 +1,7 @@
+{
+  "name": "whatsapp-otp",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "WhatsApp zero-tap / one-tap OTP autofill (Android) for the YouMart app"
+}

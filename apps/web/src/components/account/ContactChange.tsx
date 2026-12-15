@@ -4,6 +4,7 @@ import { useId, useState, type KeyboardEvent } from 'react';
 import { ApiError, type AuthUser } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { applyUserUpdate } from '@/lib/session';
+import { PasteCodeButton } from './PasteCodeButton';
 import { FIELD_ERROR, FIELD_HINT, FORM_BUTTON, FORM_INPUT, TEXT_LINK } from './formStyles';
 
 /**
@@ -81,6 +82,13 @@ export function ContactChange({
             className={FORM_INPUT}
             onKeyDown={onKey}
             autoFocus
+          />
+          <PasteCodeButton
+            source={value.includes('@') ? 'the email' : 'WhatsApp'}
+            onCode={(otp) => {
+              setCode(otp);
+              setError(null);
+            }}
           />
           <span className={FIELD_HINT}>
             {phone

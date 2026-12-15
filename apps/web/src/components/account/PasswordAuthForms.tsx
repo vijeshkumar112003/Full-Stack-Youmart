@@ -16,6 +16,7 @@ import { api } from '@/lib/api';
 import { loginWithPassword, registerWithUsername } from '@/lib/session';
 import { cleanUsername, passwordOk, passwordRules, useUsernameCheck } from '@/lib/username';
 import { Notice } from './Notice';
+import { PasteCodeButton } from './PasteCodeButton';
 import { FIELD_HINT, FORM_BUTTON, FORM_INPUT, FORM_LABEL, FORM_REQUIRED, FORM_ROW, TEXT_LINK } from './formStyles';
 
 const CARD = 'my-[32px] rounded-[10px] border border-catalog-rule bg-white p-[20px] shadow-rail-card';
@@ -292,6 +293,7 @@ export function UsernameRegisterForm({ returnTo }: { returnTo?: string }) {
               placeholder={'•'.repeat(OTP_LENGTH)}
               className={`${FORM_INPUT} font-semibold tabular-nums tracking-[0.45em] placeholder:tracking-[0.45em] lg:text-[18px]`}
             />
+            <PasteCodeButton onCode={setCode} />
           </p>
         </>
       )}

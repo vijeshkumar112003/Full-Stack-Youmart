@@ -16,6 +16,7 @@ import {
 import { api } from '@/lib/api';
 import { loginWithOtp } from '@/lib/session';
 import { Notice } from './Notice';
+import { PasteCodeButton } from './PasteCodeButton';
 import {
   FIELD_HINT,
   FORM_BUTTON,
@@ -98,11 +99,17 @@ export function OtpLoginForm({ mode, returnTo, bare = false }: OtpLoginFormProps
       setError(`Please enter the ${OTP_LENGTH}-digit code.`);
       return;
     }
+    verify(code);
+  };
+
+  // A full code (typed, pasted or filled in) logs in straight away, as in the app.
+  const verify = (otp: string) => {
+    if (!sentTo || pending) return;
     setError(null);
     startTransition(() => {
       void (async () => {
         try {
-          await loginWithOtp(sentTo.value, code);
+          await loginWithOtp(sentTo.value, otp);
           router.replace(safeReturnTo(returnTo));
         } catch (err) {
           setError(otpErrorMessage(err, 'verify'));
@@ -177,11 +184,23 @@ export function OtpLoginForm({ mode, returnTo, bare = false }: OtpLoginFormProps
               autoFocus
               maxLength={OTP_LENGTH}
               value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+              onChange={(event) => {
+                const digits = event.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH);
+                setCode(digits);
+                if (digits.length === OTP_LENGTH) verify(digits);
+              }}
               aria-invalid={Boolean(error)}
               // POLISH (W4, flagged): larger, evenly spaced digits read as a code at a glance.
               placeholder={'\u2022'.repeat(OTP_LENGTH)}
               className={`${FORM_INPUT} font-semibold tabular-nums tracking-[0.45em] placeholder:tracking-[0.45em] lg:text-[18px]`}
+            />
+            <PasteCodeButton
+              source={channel === 'email' ? 'the email' : 'WhatsApp'}
+              active={!pending}
+              onCode={(otp) => {
+                setCode(otp);
+                verify(otp);
+              }}
             />
           </p>
         </>

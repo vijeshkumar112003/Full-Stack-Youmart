@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Clock, Search, Tag, TrendingUp, X } from 'lucide-react';
 import { formatMoney, type SearchSuggestions } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { SwipeToDelete } from '@/components/ui/SwipeToDelete';
 
 const RECENT_KEY = 'ym:recent-searches';
 const RECENT_MAX = 8;
@@ -27,6 +28,15 @@ export function rememberSearch(q: string) {
   } catch {
     // Storage blocked: recent searches just aren't kept.
   }
+}
+
+function clearRecent(): string[] {
+  try {
+    localStorage.removeItem(RECENT_KEY);
+  } catch {
+    // Storage blocked: nothing was kept anyway.
+  }
+  return [];
 }
 
 function forgetRecent(term: string): string[] {
@@ -127,9 +137,19 @@ export function SearchSuggestPanel({
     >
       {showRecent ? (
         <div className="p-[8px]">
-          <p className="px-[10px] pb-[4px] pt-[6px] text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Recent searches</p>
+          <div className="flex items-center justify-between px-[10px] pb-[4px] pt-[6px]">
+            <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Recent searches</p>
+            <button
+              type="button"
+              onClick={() => onRecentChange(clearRecent())}
+              className="rounded-[6px] px-[6px] py-[2px] text-[12.5px] font-semibold text-brand hover:bg-[#eef3fc]"
+            >
+              Clear all
+            </button>
+          </div>
           {recent.map((term, i) => (
-            <div key={term} className={`group flex items-center rounded-[8px] ${active === i ? 'bg-[#eef3fc]' : 'hover:bg-[#f6f8fb]'}`}>
+            <SwipeToDelete key={term} radius="rounded-[8px]" onDelete={() => onRecentChange(forgetRecent(term))}>
+            <div className={`group flex items-center rounded-[8px] bg-white ${active === i ? '!bg-[#eef3fc]' : 'hover:bg-[#f6f8fb]'}`}>
               <button type="button" role="option" aria-selected={active === i} onClick={() => onPick(term)} className="flex flex-1 items-center gap-[10px] px-[10px] py-[8px] text-left text-[14.5px] text-ink-body">
                 <Clock aria-hidden="true" className="size-[15px] text-ink-muted" /> {term}
               </button>
@@ -137,11 +157,12 @@ export function SearchSuggestPanel({
                 type="button"
                 aria-label={`Remove ${term} from recent searches`}
                 onClick={() => onRecentChange(forgetRecent(term))}
-                className="mr-[6px] flex size-[26px] items-center justify-center rounded-full text-ink-muted opacity-0 hover:bg-white hover:text-heading group-hover:opacity-100"
+                className="mr-[6px] flex size-[30px] items-center justify-center rounded-full text-ink-muted hover:bg-white hover:text-heading lg:size-[26px]"
               >
                 <X aria-hidden="true" className="size-[14px]" />
               </button>
             </div>
+            </SwipeToDelete>
           ))}
         </div>
       ) : data ? (

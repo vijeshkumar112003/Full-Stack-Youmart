@@ -61,6 +61,7 @@ import { openRazorpayCheckout } from '@/lib/razorpay';
 import { forgetPendingOrder, pendingOrderId, rememberPendingOrder } from '@/lib/pending-order';
 import { useSession } from '@/lib/session';
 import { AddressPicker } from './AddressPicker';
+import { BillingChoice } from './BillingChoice';
 import { CouponBox } from './CouponBox';
 import { PLACING_STEP_MS, PlacingOrderModal, atLeast } from './PlacingOrderModal';
 import { OrderReceived } from './OrderReceived';
@@ -134,6 +135,9 @@ export function CheckoutView() {
   const partial = Boolean(buyIds && fullCart && cart && fullCart.items.length > cart.items.length);
   const { addresses, reload: reloadAddresses } = useAddresses();
   const [chosenId, setChosenId] = useState<string | null>(null);
+  // v1.17 billing address (as in the app): the delivery address unless unticked.
+  const [billSame, setBillSame] = useState(true);
+  const [billingId, setBillingId] = useState<string | null>(null);
   const [payment, setPayment] = useState<PaymentMethodId>('razorpay');
   const [coupon, setCoupon] = useState<CouponQuote | null>(null);
   const [couponNote, setCouponNote] = useState<string | null>(null);
@@ -317,6 +321,12 @@ export function CheckoutView() {
   const placeOrder = async () => {
     if (!cart) return;
     const blocker = checkoutBlocker({ loggedIn, addressId, cart });
+    const billingAddressId =
+      !billSame && billingId && addresses?.some((a) => a.id === billingId) ? billingId : undefined;
+    if (!billSame && !billingAddressId) {
+      setMessage({ tone: 'error', text: 'Please choose a billing address.' });
+      return;
+    }
     if (blocker || !addressId || !userId) {
       setMessage({ tone: 'error', text: CHECKOUT_BLOCKER_MESSAGE[blocker ?? 'address'] });
       return;
@@ -337,6 +347,7 @@ export function CheckoutView() {
           addressId,
           buyIds ? cart.items.map((line) => line.cartItemId) : undefined,
           coupon?.coupon.code,
+          billingAddressId,
         ),
         (placingSteps.length - (useCod ? 1 : 0)) * PLACING_STEP_MS + 150,
       );
@@ -618,19 +629,29 @@ export function CheckoutView() {
                   ))}
                 </address>
               ) : loggedIn && addresses ? (
-                <AddressPicker
-                  addresses={addresses}
-                  selectedId={addressId}
-                  onSelect={(id) => {
-                    setChosenId(id);
-                    setMessage(null);
-                  }}
-                  onAdded={async (address) => {
-                    await reloadAddresses();
-                    setChosenId(address.id);
-                    setMessage(null);
-                  }}
-                />
+                <>
+                  <AddressPicker
+                    addresses={addresses}
+                    selectedId={addressId}
+                    onSelect={(id) => {
+                      setChosenId(id);
+                      setMessage(null);
+                    }}
+                    onAdded={async (address) => {
+                      await reloadAddresses();
+                      setChosenId(address.id);
+                      setMessage(null);
+                    }}
+                  />
+                  <BillingChoice
+                    addresses={addresses}
+                    deliveryId={addressId}
+                    same={billSame}
+                    billingId={billingId}
+                    onSame={setBillSame}
+                    onBilling={setBillingId}
+                  />
+                </>
               ) : loggedIn ? (
                 <div
                   aria-busy="true"
@@ -885,19 +906,29 @@ export function CheckoutView() {
                 ))}
               </address>
             ) : loggedIn && addresses ? (
-              <AddressPicker
-                addresses={addresses}
-                selectedId={addressId}
-                onSelect={(id) => {
-                  setChosenId(id);
-                  setMessage(null);
-                }}
-                onAdded={async (address) => {
-                  await reloadAddresses();
-                  setChosenId(address.id);
-                  setMessage(null);
-                }}
-              />
+              <>
+                <AddressPicker
+                  addresses={addresses}
+                  selectedId={addressId}
+                  onSelect={(id) => {
+                    setChosenId(id);
+                    setMessage(null);
+                  }}
+                  onAdded={async (address) => {
+                    await reloadAddresses();
+                    setChosenId(address.id);
+                    setMessage(null);
+                  }}
+                />
+                <BillingChoice
+                  addresses={addresses}
+                  deliveryId={addressId}
+                  same={billSame}
+                  billingId={billingId}
+                  onSame={setBillSame}
+                  onBilling={setBillingId}
+                />
+              </>
             ) : loggedIn ? (
               <div aria-busy="true" aria-label="Loading your addresses" className="min-h-[90px]" />
             ) : (

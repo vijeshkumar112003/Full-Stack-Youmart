@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Camera, Mic, Search } from 'lucide-react';
+import { Camera, Mic, Search, X } from 'lucide-react';
 import { SEARCH_PLACEHOLDER } from '@youmart/shared-client';
 import { SearchSuggestPanel, rememberSearch, useSearchSuggest } from './SearchSuggest';
 
@@ -144,12 +144,31 @@ export function SearchBar({ id, className = '', size = 'desktop' }: SearchBarPro
         placeholder={SEARCH_PLACEHOLDER}
         className={
           app
-            ? 'h-[42px] w-full rounded-[10px] border-2 border-brand-accent bg-white py-[7px] pl-[42px] pr-[84px] font-sans text-[16px] text-ink-input transition-shadow placeholder:text-[15px] placeholder:text-ink-placeholder focus:shadow-search-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden'
-            : `h-[36px] w-full rounded-[12px] border-2 border-brand-accent bg-white py-[7px] pl-[15px] font-sans text-[16px] text-ink-input transition-shadow placeholder:text-ink-placeholder focus:shadow-search-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden ${mobile ? 'pr-[45px]' : 'pr-[75px]'}`
+            ? `h-[42px] w-full rounded-[10px] border-2 border-brand-accent bg-white py-[7px] pl-[42px] ${value ? 'pr-[116px]' : 'pr-[84px]'} font-sans text-[16px] text-ink-input transition-shadow placeholder:text-[15px] placeholder:text-ink-placeholder focus:shadow-search-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden`
+            : `h-[36px] w-full rounded-[12px] border-2 border-brand-accent bg-white py-[7px] pl-[15px] font-sans text-[16px] text-ink-input transition-shadow placeholder:text-ink-placeholder focus:shadow-search-focus focus:outline-none [&::-webkit-search-cancel-button]:hidden ${mobile ? (value ? 'pr-[76px]' : 'pr-[45px]') : value ? 'pr-[104px]' : 'pr-[75px]'}`
         }
       />
       {app ? (
         <Search aria-hidden="true" className="pointer-events-none absolute left-[15px] top-[12px] size-[18px] text-ink-placeholder" />
+      ) : null}
+      {/* Clear the box (after a search the term stays in it). */}
+      {value ? (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setValue('');
+            setActive(-1);
+            setOpen(true);
+            inputRef.current?.focus();
+          }}
+          className={`absolute flex items-center justify-center rounded-full text-ink-muted hover:bg-[#eef1f6] hover:text-heading ${
+            app ? 'right-[78px] top-[7px] size-[28px]' : `top-[4px] size-[28px] ${mobile ? 'right-[42px]' : 'right-[70px]'}`
+          }`}
+        >
+          <X aria-hidden="true" className="size-[18px]" strokeWidth={2.2} />
+        </button>
       ) : null}
       {/* YouMart Lens: search with a photo. */}
       <Link

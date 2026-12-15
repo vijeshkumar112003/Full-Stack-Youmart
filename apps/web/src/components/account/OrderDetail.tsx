@@ -14,6 +14,7 @@ import {
   Loader2,
   MapPin,
   Package,
+  Receipt,
   RotateCcw,
   Star,
   Truck,
@@ -575,6 +576,24 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
                   </span>
                 ))}
               </span>
+            </address>
+          </Panel>
+
+          {/* v1.17 billing address (as in the app): its own card when the invoice goes elsewhere. */}
+          <Panel title="Billing address">
+            <address className="flex gap-[8px] text-[13px] not-italic leading-[1.45] text-ink-body lg:gap-[10px] lg:text-[14px] lg:leading-[1.55]">
+              <Receipt aria-hidden="true" className="mt-[3px] size-[16px] shrink-0 text-brand" />
+              {order.billingAddress && order.billingSameAsShipping === false ? (
+                <span>
+                  {addressLines(order.billingAddress).map((l, i) => (
+                    <span key={l} className={`block ${i === 0 ? 'font-semibold text-heading' : ''}`}>
+                      {l}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span>Same as delivery address</span>
+              )}
             </address>
           </Panel>
 

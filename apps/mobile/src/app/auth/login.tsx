@@ -19,6 +19,7 @@ import {
   otpErrorMessage,
 } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { startWhatsappHandshake } from '../../../modules/whatsapp-otp';
 import { loginWithPassword } from '@/stores/session';
 import { colors, font, radii, space } from '@/theme';
 
@@ -58,6 +59,8 @@ export default function LoginScreen() {
     }
     setBusy(true);
     try {
+      // Android: let WhatsApp hand the code straight to the app (zero-tap autofill).
+      if (identifier.type === 'PHONE') startWhatsappHandshake();
       await api.auth.requestOtp(identifier.value);
       router.push({
         pathname: '/auth/otp',

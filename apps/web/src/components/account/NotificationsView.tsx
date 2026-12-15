@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { ROUTES, orderHref, type InboxKind, type InboxMessage } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { SwipeToDelete } from '@/components/ui/SwipeToDelete';
 import { useSession } from '@/lib/session';
 import { refreshUnread, setUnread } from '@/lib/inbox';
 import { Notice } from './Notice';
@@ -243,6 +244,7 @@ export function NotificationsView() {
                 {first ? (
                   <p className="mt-[6px] hidden text-[12.5px] font-bold uppercase tracking-[1px] text-ink-muted first:mt-0 lg:block">{group}</p>
                 ) : null}
+              <SwipeToDelete onDelete={() => remove(m)} radius="rounded-[14px] lg:rounded-[18px]">
               <div
                 className={`group relative flex gap-[14px] rounded-[14px] border p-[14px] transition lg:rounded-[18px] lg:p-[16px] lg:hover:shadow-product-card ${
                   m.read
@@ -291,12 +293,13 @@ export function NotificationsView() {
                     type="button"
                     onClick={() => remove(m)}
                     aria-label="Delete notification"
-                    className="flex size-[30px] items-center justify-center rounded-full text-ink-muted opacity-0 transition hover:bg-white hover:text-woo-error focus:opacity-100 group-hover:opacity-100"
+                    className="flex size-[30px] items-center justify-center rounded-full text-ink-muted transition hover:bg-white hover:text-woo-error"
                   >
                     <Trash2 aria-hidden="true" className="size-[15px]" />
                   </button>
                 </div>
               </div>
+              </SwipeToDelete>
               </li>
             );
           })}

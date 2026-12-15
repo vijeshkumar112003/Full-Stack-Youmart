@@ -100,10 +100,14 @@ const templates: Record<TemplateKey, Partial<Record<RenderableChannel, ChannelRe
     }),
     EMAIL: (data) => ({
       channel: 'EMAIL',
-      subject: 'Your YouMart login code',
-      html: `<p>Your YouMart OTP is <strong>${String(data.code)}</strong>. Valid for ${String(
+      // The code leads the subject, so it shows in the phone's notification and iPhone / Mac
+      // offer it above the keyboard ("From Mail") - same as an SMS code.
+      subject: `${String(data.code)} is your YouMart login code`,
+      html: `<p>Your YouMart login code is</p><p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:8px 0">${String(
+        data.code,
+      )}</p><p>Valid for ${String(
         data.minutes,
-      )} minutes.</p><p>If you didn't request this, you can ignore this email.</p>`,
+      )} minutes. Never share this code with anyone.</p><p>If you didn't request this, you can ignore this email.</p>`,
     }),
   },
 

@@ -23,6 +23,11 @@ import { api } from '@/lib/api';
 import { loginWithOtp } from '@/stores/session';
 import { referralAfterSignIn } from '@/lib/referral-signup';
 import { otpFromClipboard, useOtpClipboardAutofill } from '@/lib/otp-autofill';
+import {
+  onWhatsappCode,
+  startWhatsappHandshake,
+  whatsappSignatureHashes,
+} from '../../../modules/whatsapp-otp';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, font, radii, space } from '@/theme';
 
@@ -33,6 +38,7 @@ export default function OtpScreen() {
   const id = String(identifier ?? '');
   const detected = detectIdentifier(id);
   const label = detected ? identifierLabel(detected) : id;
+  const source = detected?.type === 'EMAIL' ? 'the email' : 'WhatsApp';
 
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -90,15 +96,21 @@ export default function OtpScreen() {
 
   // v1.18 Android: the code copied from WhatsApp ("Copy code") fills in by itself.
   useOtpClipboardAutofill((c) => onChange(c), !busy);
+  // Android app builds with the WhatsApp OTP module: WhatsApp hands the code over by itself
+  // (zero-tap) or on "Autofill" (one-tap) - it fills in and logs in.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  useEffect(() => onWhatsappCode((c) => onChangeRef.current(c)), []);
   const paste = async () => {
     const c = await otpFromClipboard();
     if (c) onChange(c);
-    else setError(`Copy the ${OTP_LENGTH}-digit code from WhatsApp first, then tap Paste.`);
+    else setError(`Copy the ${OTP_LENGTH}-digit code from ${source} first, then tap Paste.`);
   };
 
   const resend = async () => {
     if (seconds > 0 || !detected) return;
     try {
+      if (detected.type === 'PHONE') startWhatsappHandshake();
       await api.auth.requestOtp(detected.value);
       setSeconds(OTP_RESEND_SECONDS);
     } catch (err) {
@@ -108,7 +120,16 @@ export default function OtpScreen() {
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.title}>Enter the code</Text>
+      {/* Long-press: this build's app hash, needed once for the WhatsApp zero-tap template. */}
+      <Text
+        style={styles.title}
+        onLongPress={() => {
+          const hashes = whatsappSignatureHashes();
+          if (hashes.length) Alert.alert('App hash', hashes.join('\n'));
+        }}
+      >
+        Enter the code
+      </Text>
       <Text style={styles.subtitle}>
         We sent a {OTP_LENGTH}-digit code to{'\n'}
         <Text style={styles.strong}>{label}</Text>
@@ -145,7 +166,7 @@ export default function OtpScreen() {
       </Pressable>
       {Platform.OS === 'android' ? (
         <Text style={styles.tip}>
-          Tip: tap “Copy code” in WhatsApp and come back - we&apos;ll fill it in.
+          Tip: tap “Copy code” in {source} (or copy it) and come back - we&apos;ll fill it in.
         </Text>
       ) : null}
 
