@@ -184,6 +184,11 @@ function toAdminProductDetail(product: ProductWithDetailRelations): AdminProduct
   };
 }
 
+/** Admin product editor: one product (any status) with every photo, variant and spec. */
+export function getAdminProduct(id: string): Promise<AdminProductDetail> {
+  return loadAdminProductDetailById(id);
+}
+
 async function loadAdminProductDetailById(id: string): Promise<AdminProductDetail> {
   const product = await prisma.product.findFirst({
     where: { id, deletedAt: null },

@@ -26,7 +26,7 @@ import {
   listProductsForIndex,
 } from '../catalog/catalog.service';
 import { getCategoryFilters, listProducts } from '../catalog/browse.service';
-import { listAdminProducts } from '../catalog/catalog.service';
+import { getAdminProduct, listAdminProducts } from '../catalog/catalog.service';
 import { z } from 'zod';
 import {
   SubmitReviewBody,
@@ -188,6 +188,11 @@ const AdminProductsQuery = z.object({
 });
 catalogRouter.get('/admin/products', requireAdmin('catalog.manage'), async (req, res) => {
   res.status(200).json(await listAdminProducts(AdminProductsQuery.parse(req.query)));
+});
+
+catalogRouter.get('/admin/products/:id', requireAdmin('catalog.manage'), async (req, res) => {
+  const id = z.string().uuid().parse(req.params.id);
+  res.status(200).json(await getAdminProduct(id));
 });
 
 // --- write endpoints (Ch4.2) ---

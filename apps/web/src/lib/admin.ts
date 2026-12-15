@@ -252,6 +252,21 @@ export interface AdminProduct {
   updatedAt: string;
 }
 
+/** One product in full, for the admin editor (GET /catalog/admin/products/:id). */
+export interface AdminProductFull {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+  hsnCode: string | null;
+  gstRatePercent: string | null;
+  category: { id: string; name: string; slug: string };
+  skus: Array<{ id: string; skuCode: string; mrp: Money; sellingPrice: Money; attributes: Record<string, unknown> }>;
+  images: Array<{ id: string; url: string; position: number }>;
+  specifications: Array<{ key: string; label: string; value: string; unit: string | null }>;
+}
+
 export interface StockLevel {
   skuId: string;
   available: number;

@@ -270,12 +270,15 @@ export function Drawer({
   onClose,
   children,
   footer,
+  wide,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** A wider panel (editors with side-by-side fields). */
+  wide?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -296,7 +299,7 @@ export function Drawer({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="ym-admin-drawer relative flex h-full w-full max-w-[520px] flex-col bg-white shadow-[-12px_0_40px_rgba(11,27,63,0.18)]"
+        className={`ym-admin-drawer relative flex h-full w-full ${wide ? 'max-w-[720px]' : 'max-w-[520px]'} flex-col bg-white shadow-[-12px_0_40px_rgba(11,27,63,0.18)]`}
       >
         <header className="flex items-center justify-between border-b border-[#eef1f6] px-[22px] py-[16px]">
           <h2 className="text-[17px] font-semibold text-[#0b1b3f]">{title}</h2>
