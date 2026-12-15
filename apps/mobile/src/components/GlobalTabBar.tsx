@@ -166,7 +166,7 @@ export function GlobalTabBar() {
                   {i === 0 ? (
                     <Ionicons name="home" size={24} color={color} />
                   ) : i === 1 ? (
-                    <Ionicons name="reload-circle" size={25} color={color} />
+                    <Ionicons name="repeat" size={26} color={color} />
                   ) : i === 2 ? (
                     <TrolleyIcon size={22} color={color} />
                   ) : hasAvatar ? (

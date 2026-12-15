@@ -72,10 +72,10 @@ export default function TabsLayout() {
         name="buy-again"
         options={{
           title: t('Buy Again'),
-          // Products ordered before (BuyAgainList): a solid re-order circle, grey / blue like the
+          // Products ordered before (BuyAgainList): the repeat arrows, grey / blue like the
           // other tab icons. Favourites stays on the Me page (/wishlist).
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="reload-circle" size={size + 1} color={color as string} />
+            <Ionicons name="repeat" size={size + 2} color={color as string} />
           ),
         }}
       />

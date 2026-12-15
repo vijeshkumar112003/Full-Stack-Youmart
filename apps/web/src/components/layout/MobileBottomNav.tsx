@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BUSINESS, ROUTES, authUserLabel } from '@youmart/shared-client';
 import { Download } from 'lucide-react';
 import { CartCountBadge, cartLinkLabel } from '@/components/cart/CartCountBadge';
@@ -13,7 +13,7 @@ import { MeAvatar } from './MeAvatar';
 import { TrolleyIcon } from '@/components/ui/Trolley';
 
 // The app's bottom bar (apps/mobile/src/app/(tabs)/_layout.tsx + AiNavButton.tsx): Home,
-// Favourites, the "Ask" orb in the middle, My Cart and Me (the shopper's photo once they have one). Same solid icons as the app
+// Download App, Ask, My Cart and Me (the shopper's photo once they have one). Same solid icons as the app
 // (Ionicons home / bookmark / cart / person / chatbubbles, MIT), 24px, grey #989898 or brand
 // blue, 11px labels, 52px bar. Phone + tablet only.
 
@@ -111,16 +111,60 @@ function TabLink({
   );
 }
 
+const TEXT_INPUT = /^(text|search|email|tel|url|number|password)$/;
+
+function isTypingField(el: EventTarget | null): el is HTMLElement {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el instanceof HTMLTextAreaElement) return true;
+  if (el instanceof HTMLInputElement) return TEXT_INPUT.test(el.type);
+  return el.isContentEditable;
+}
+
+/** True while a text box has focus. On a phone the keyboard is up then, and the bar would float
+ *  over the box being typed in - so it steps aside, and the box is scrolled into view. */
+function useTyping(): boolean {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onIn = (e: FocusEvent) => {
+      if (!isTypingField(e.target)) return;
+      setTyping(true);
+      const el = e.target;
+      clearTimeout(timer);
+      // Wait for the keyboard to finish opening, then bring the box into the visible part.
+      timer = setTimeout(() => {
+        if (window.innerWidth < 1024 && document.activeElement === el && !el.closest('[data-no-autoscroll]')) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 350);
+    };
+    const onOut = () => {
+      clearTimeout(timer);
+      // Focus moving straight to another box keeps the bar hidden.
+      setTimeout(() => setTyping(isTypingField(document.activeElement)), 0);
+    };
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+    };
+  }, []);
+  return typing;
+}
+
 export function MobileBottomNav() {
   const pathname = usePathname() ?? '/';
   const cartCount = useCartCount();
   const session = useSession();
   const signedIn = session.status === 'authenticated' ? session.user : null;
   const avatar = useAvatar(signedIn?.id);
+  const typing = useTyping();
   const me = signedIn ? { avatar, name: signedIn.name?.trim() || authUserLabel(signedIn) } : null;
   // Product pages have the app's Add to Cart / Buy Now bar here instead of the tabs.
   // Checkout has the app's pay bar there instead.
-  if (pathname.startsWith('/product/') || pathname === '/checkout') return null;
+  if (pathname.startsWith('/product/') || pathname === '/checkout' || typing) return null;
+  // Same as the app: every tab grey, only the page you're on is blue (Ask included).
+  const askActive = pathname === '/ask' || pathname.startsWith('/ask/') || pathname === '/ai';
 
   return (
     <nav
@@ -139,21 +183,19 @@ export function MobileBottomNav() {
             aria-label="Download the YouMart app on Google Play"
             className={ITEM}
           >
-            <span className="grid size-[24px] place-items-center rounded-[7px] bg-brand text-white">
-              <Download aria-hidden="true" className="size-[15px]" strokeWidth={2.4} />
-            </span>
-            <span className="whitespace-nowrap font-semibold text-brand">Download App</span>
+            <Download aria-hidden="true" className="size-[24px] text-[#989898]" strokeWidth={2.2} />
+            <span className="whitespace-nowrap font-medium text-[#818799]">Download App</span>
           </a>
         </li>
         <li>
-          <Link href="/ask" aria-label="Ask - Yumo and YouFind Bot" className={ITEM}>
-            <span className="relative grid h-[24px] w-[34px] place-items-center">
-              <span className="absolute size-[34px] animate-pulse rounded-full bg-[#14b8a6]/70" aria-hidden="true" />
-              <span className="relative grid size-[28px] place-items-center rounded-full bg-[linear-gradient(135deg,#38bdf8_0%,#0142aa_50%,#0d9488_100%)]">
-                <AppNavIcon name="chatbubbles" className="size-[15px] text-white" />
-              </span>
-            </span>
-            <span className="font-bold text-brand">Ask</span>
+          <Link
+            href="/ask"
+            aria-label="Ask - Yumo and YouFind Bot"
+            aria-current={askActive ? 'page' : undefined}
+            className={ITEM}
+          >
+            <AppNavIcon name="chatbubbles" className={`size-[24px] ${askActive ? 'text-brand' : 'text-[#989898]'}`} />
+            <span className={`font-medium ${askActive ? 'text-brand' : 'text-[#818799]'}`}>Ask</span>
           </Link>
         </li>
         {RIGHT.map((t) => (

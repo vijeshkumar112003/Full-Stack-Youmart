@@ -139,7 +139,7 @@ export function YouFindRoom() {
 
   return (
     <div className="grid items-start gap-[20px] font-ui lg:grid-cols-[1fr_320px]">
-      <section className="flex h-[calc(100vh-220px)] min-h-[560px] flex-col overflow-hidden rounded-[18px] border border-catalog-rule bg-white shadow-rail-card">
+      <section className="flex h-[calc(100dvh-220px)] min-h-[420px] lg:min-h-[560px] flex-col overflow-hidden rounded-[18px] border border-catalog-rule bg-white shadow-rail-card">
         <header className="flex items-center gap-[12px] border-b border-catalog-rule bg-[linear-gradient(135deg,#064e3b,#059669_60%,#10b981)] px-[20px] py-[14px] text-white">
           <span className="flex size-[42px] items-center justify-center rounded-full bg-white/15">
             <Search aria-hidden="true" className="size-[20px]" />

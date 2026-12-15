@@ -323,10 +323,7 @@ export default function NewAd() {
   const previewW = width - space.lg * 2 - 28;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={styles.back}>
           <Ionicons name="arrow-back" size={20} color={colors.text.strong} />

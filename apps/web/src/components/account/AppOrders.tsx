@@ -17,6 +17,7 @@ import {
   Loader2,
   Package,
   RefreshCw,
+  Repeat,
   Search,
   ShoppingBag,
   Star,
@@ -261,7 +262,7 @@ export function AppOrders() {
         </label>
         <div className="-mx-[16px] mt-[8px] flex gap-[6px] overflow-x-auto px-[16px] [scrollbar-width:none]">
           <Link href={ROUTES.buyAgain} className="flex shrink-0 items-center gap-[5px] rounded-[10px] bg-brand-popup-bg px-[12px] py-[7px] text-[13px] font-bold text-brand">
-            <RefreshCw aria-hidden="true" className="size-[13px]" /> Buy it again
+            <Repeat aria-hidden="true" className="size-[13px]" /> Buy it again
           </Link>
           {FILTERS.map((f) => {
             const on = filter === f.key;
@@ -388,7 +389,7 @@ export function OrderCard({ order, cards }: { order: OrderListItem; cards: Recor
                     <span className="ml-[3px] font-ui text-[12px] font-semibold text-heading">Rate</span>
                   </Link>
                   <Link href={`/product/${card.slug}`} className="flex items-center gap-[4px] rounded-[8px] border border-brand/30 px-[9px] py-[3px] font-ui text-[12px] font-semibold text-brand">
-                    <RefreshCw aria-hidden="true" className="size-[12px]" /> Buy again
+                    <Repeat aria-hidden="true" className="size-[12px]" /> Buy again
                   </Link>
                 </div>
               ) : null}

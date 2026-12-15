@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { History, PackageX, RefreshCw, Repeat2, Search, ShoppingBag } from 'lucide-react';
+import { History, PackageX, Repeat, Repeat2, Search, ShoppingBag } from 'lucide-react';
 import { ROUTES, toCardData, type OrderListItem, type ProductCardData } from '@youmart/shared-client';
 import { MiniProductCard } from '@/components/mhome/MiniProductCard';
 import { api } from '@/lib/api';
@@ -102,7 +102,7 @@ export function BuyAgainView() {
   const header = (
     <PageHeader
       title="Buy it again"
-      icon={RefreshCw}
+      icon={Repeat}
       subtitle="Everything you've ordered before, at today's prices - add it to your cart in one tap."
     />
   );
@@ -186,7 +186,7 @@ export function BuyAgainView() {
           {shown.map((b) => (
             <li key={b.productId} className="flex flex-col">
               <p className="mb-[6px] flex items-center gap-[5px] rounded-[8px] bg-brand-popup-bg px-[9px] py-[3px] font-ui text-[11px] font-bold text-brand lg:text-[12px]">
-                <RefreshCw aria-hidden="true" className="size-[11px] shrink-0" />
+                <Repeat aria-hidden="true" className="size-[11px] shrink-0" />
                 <span className="truncate">
                   {b.times > 1 ? `Bought ${b.times}× · ` : 'Bought '}
                   {b.times > 1 ? 'last ' : ''}

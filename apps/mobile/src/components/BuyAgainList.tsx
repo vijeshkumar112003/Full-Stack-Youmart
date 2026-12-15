@@ -195,7 +195,7 @@ export function BuyAgainList() {
   if (state.items.length === 0) {
     return (
       <Empty
-        icon="reload-circle-outline"
+        icon="repeat"
         title="Nothing to buy again yet"
         sub="Products from your orders will appear here so you can re-order them in one tap."
         action="Start shopping"
@@ -225,7 +225,7 @@ export function BuyAgainList() {
       ListHeaderComponent={
         <View style={styles.header}>
           <View style={styles.headerIcon}>
-            <Ionicons name="reload" size={13} color={colors.white} />
+            <Ionicons name="repeat" size={13} color={colors.white} />
           </View>
           <Text style={styles.headerText}>
             {count} product{count === 1 ? '' : 's'} you've bought
@@ -302,7 +302,7 @@ export function BuyAgainList() {
                     <ActivityIndicator size="small" color={BUY_INK} />
                   ) : (
                     <>
-                      <Ionicons name="reload" size={12} color={BUY_INK} />
+                      <Ionicons name="repeat" size={12} color={BUY_INK} />
                       <Text style={styles.buyText}>Buy again</Text>
                     </>
                   )}

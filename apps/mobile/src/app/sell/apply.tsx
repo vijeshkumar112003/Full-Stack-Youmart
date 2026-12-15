@@ -235,10 +235,7 @@ export default function SellApplyScreen() {
   if (done) return <Success app={done} onDone={() => router.back()} />;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={styles.back}>

@@ -456,7 +456,7 @@ function OrderCard({ order, cards }: { order: OrderListItem; cards: Record<strin
                     style={styles.again}
                     hitSlop={4}
                   >
-                    <Ionicons name="refresh" size={13} color={BRAND} />
+                    <Ionicons name="repeat" size={14} color={BRAND} />
                     <Text style={styles.againText}>Buy again</Text>
                   </Pressable>
                 </View>

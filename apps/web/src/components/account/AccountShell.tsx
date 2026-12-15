@@ -13,6 +13,7 @@ import {
   MapPin,
   MonitorSmartphone,
   RefreshCw,
+  Repeat,
   RotateCcw,
   ShieldCheck,
   ShoppingBasket,
@@ -29,7 +30,7 @@ import { TrolleyIcon } from '@/components/ui/Trolley';
 const ICONS: Record<AccountSection, typeof House> = {
   dashboard: House,
   orders: ShoppingBasket,
-  buyagain: RefreshCw,
+  buyagain: Repeat,
   returns: RotateCcw,
   track: Truck,
   addresses: MapPin,
