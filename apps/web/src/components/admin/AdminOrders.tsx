@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { PackageSearch } from 'lucide-react';
+import { ImageOff, PackageSearch } from 'lucide-react';
 import { formatMoney } from '@youmart/shared-client';
 import {
   adminFetch,
@@ -13,6 +13,7 @@ import {
   type OrderStage,
   type Page,
 } from '@/lib/admin';
+import { api } from '@/lib/api';
 import {
   Badge,
   Button,
@@ -65,6 +66,17 @@ export function AdminOrders() {
   };
 
   const items = [...(list.data?.items ?? []), ...(more?.items ?? [])];
+  // The products' photos (one request for the whole page).
+  const productIds = [...new Set(items.flatMap((o) => o.productIds ?? []))].join();
+  const photos = useAdminData(async () => {
+    const ids = productIds ? productIds.split(',') : [];
+    const found: Record<string, string | null> = {};
+    for (let i = 0; i < ids.length; i += 50) {
+      const { items: cards } = await api.catalog.productCards(ids.slice(i, i + 50)).catch(() => ({ items: [] }));
+      for (const c of cards) found[c.id] = c.imageUrl;
+    }
+    return found;
+  }, [productIds]);
   const cursor = more ? more.cursor : (list.data?.nextCursor ?? null);
 
   const loadMore = async () => {
@@ -106,7 +118,7 @@ export function AdminOrders() {
           <Empty icon={PackageSearch} title="No orders here" text={query ? 'Try a different search.' : 'Orders in this stage will show up here.'} />
         ) : (
           <>
-            <Table head={['Order', 'Placed', 'Customer', 'Items', 'Amount', 'Payment', 'Status']}>
+            <Table head={['', 'Order', 'Placed', 'Customer', 'Items', 'Amount', 'Payment', 'Status']}>
               {items.map((o) => {
                 const s = orderStage(o);
                 return (
@@ -115,6 +127,9 @@ export function AdminOrders() {
                     onClick={() => router.push(`/admin/orders/${o.orderNumber}`)}
                     className="cursor-pointer hover:bg-[#fafbfe]"
                   >
+                    <td className={`${td} w-[1%] pr-0`}>
+                      <OrderPhotos ids={o.productIds ?? []} photos={photos.data ?? {}} />
+                    </td>
                     <td className={td}>
                       <Link
                         href={`/admin/orders/${o.orderNumber}`}
@@ -163,5 +178,31 @@ export function AdminOrders() {
         )}
       </Card>
     </>
+  );
+}
+
+/** Up to 3 small product photos of an order (+N when there are more). */
+function OrderPhotos({ ids, photos }: { ids: string[]; photos: Record<string, string | null> }) {
+  const shown = ids.slice(0, 3);
+  return (
+    <div className="flex items-center">
+      {shown.length === 0 && <span className="size-[44px]" />}
+      {shown.map((id, i) => (
+        <span
+          key={id}
+          className={`flex size-[44px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#eef1f6] bg-white p-[2px] ${
+            i > 0 ? '-ml-[16px] shadow-[-2px_0_4px_rgba(11,27,63,0.08)]' : ''
+          }`}
+        >
+          {photos[id] ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photos[id]!} alt="" loading="lazy" className="size-full object-contain" />
+          ) : (
+            <ImageOff aria-hidden="true" className="size-[16px] text-[#cbd5e1]" />
+          )}
+        </span>
+      ))}
+      {ids.length > 3 && <span className="ml-[4px] text-[11.5px] font-semibold text-[#7a86a0]">+{ids.length - 3}</span>}
+    </div>
   );
 }

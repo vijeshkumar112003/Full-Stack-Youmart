@@ -45,6 +45,8 @@ export interface AdminOrderListItem {
   city: string | null;
   itemCount: number;
   itemStatuses: OrderItemStatusValue[];
+  /** The products in the order (no repeats, first 4) - the admin list shows their photos. */
+  productIds: string[];
   grandTotal: Money;
   paymentMethod: 'ONLINE' | 'COD';
   couponCode: string | null;
@@ -104,7 +106,7 @@ export async function listAdminOrders(
     take: query.limit + 1,
     ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
     include: {
-      items: { where: { deletedAt: null }, select: { sellerStatus: true, quantity: true } },
+      items: { where: { deletedAt: null }, select: { sellerStatus: true, quantity: true, productId: true } },
     },
   });
   const hasMore = rows.length > query.limit;
@@ -120,6 +122,7 @@ export async function listAdminOrders(
       city: order.shipCity,
       itemCount: order.items.reduce((n, item) => n + item.quantity, 0),
       itemStatuses: order.items.map((item) => item.sellerStatus),
+      productIds: [...new Set(order.items.map((item) => item.productId))].slice(0, 4),
       grandTotal: decimalToMoney(order.grandTotal),
       paymentMethod: order.paymentMethod,
       couponCode: order.couponCode,

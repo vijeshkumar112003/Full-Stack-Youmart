@@ -7,6 +7,7 @@ import {
   Banknote,
   CheckCircle2,
   CreditCard,
+  ImageOff,
   Mail,
   MapPin,
   MessageCircle,
@@ -26,7 +27,9 @@ import {
   type Shipment,
   type Tone,
 } from '@/lib/admin';
+import { api } from '@/lib/api';
 import { useAdmin } from './AdminShell';
+import { ShareProductButton } from './ShareProductButton';
 import {
   Badge,
   Button,
@@ -98,6 +101,14 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
     );
     return Object.fromEntries(found.flatMap((s) => (s ? [[s.orderItemId, s] as const] : [])));
   }, [shippedIds, order.data]);
+
+  // Each product's photo + page (slug), for the item rows and Share.
+  const productIds = [...new Set((order.data?.items ?? []).map((i) => i.productId))].slice(0, 50).join();
+  const cards = useAdminData(async () => {
+    if (!productIds) return {};
+    const { items } = await api.catalog.productCards(productIds.split(','));
+    return Object.fromEntries(items.map((c) => [c.id, { image: c.imageUrl, slug: c.slug }]));
+  }, [productIds]);
 
   const o = order.data;
   if (order.error && !o) return <ErrorNote message={order.error} />;
@@ -261,6 +272,23 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
             <ul className="divide-y divide-[#eef1f6]">
               {o.items.map((item) => (
                 <li key={item.orderItemId} className="flex flex-wrap items-center gap-[14px] px-[20px] py-[16px]">
+                  {(() => {
+                    const card = cards.data?.[item.productId];
+                    const photo = card?.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={card.image} alt="" loading="lazy" className="size-full object-contain" />
+                    ) : (
+                      <ImageOff aria-hidden="true" className="size-[22px] text-[#cbd5e1]" />
+                    );
+                    const box = 'flex size-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[#eef1f6] bg-white p-[4px]';
+                    return card?.slug ? (
+                      <a href={`/product/${card.slug}`} target="_blank" rel="noreferrer" className={box} title="Open product page">
+                        {photo}
+                      </a>
+                    ) : (
+                      <span className={box}>{photo}</span>
+                    );
+                  })()}
                   <div className="min-w-0 flex-1">
                     <p className="text-[14.5px] font-medium text-[#0b1b3f]">{item.title}</p>
                     <p className="mt-[2px] text-[13px] text-[#6b7891]">
@@ -278,6 +306,13 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
                   </p>
                   <div className="flex w-full items-center justify-end gap-[10px] md:w-auto md:min-w-[230px]">
                     <Badge tone={ITEM_TONE[item.sellerStatus]}>{ITEM_STATUS_LABEL[item.sellerStatus]}</Badge>
+                    <ShareProductButton
+                      slug={cards.data?.[item.productId]?.slug ?? null}
+                      title={item.title}
+                      skuId={item.skuId}
+                      imageUrl={cards.data?.[item.productId]?.image ?? null}
+                      quantity={item.quantity}
+                    />
                     {item.sellerStatus === 'CONFIRMED' && canPack && (
                       <Button variant="primary" icon={PackageCheck} busy={busy === `pack:${item.orderItemId}`} onClick={() => void pack([item])}>
                         Pack

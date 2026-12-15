@@ -153,6 +153,8 @@ export interface AdminOrderListItem {
   city: string | null;
   itemCount: number;
   itemStatuses: ItemStatus[];
+  /** The products in the order (first 4) - for the photos on the list. */
+  productIds?: string[];
   grandTotal: Money;
   paymentMethod: 'ONLINE' | 'COD';
   couponCode: string | null;
