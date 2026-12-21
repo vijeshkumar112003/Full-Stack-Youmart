@@ -355,38 +355,23 @@ export default function SearchScreen() {
       <View style={styles.resultsHead}>
         <Text style={styles.count}>
           {results ? `${results.total} result${results.total === 1 ? '' : 's'}` : 'Searching'} for “
-          {results?.corrected ?? submitted.term}”
+          {submitted.term}”
         </Text>
       </View>
-      {/* Spelling corrected, like Amazon: what was searched, and a way back to what was typed. */}
-      {results?.corrected ? (
-        <Text style={styles.corrected}>
-          Showing results for <Text style={styles.correctedWord}>{results.corrected}</Text>. Search
-          instead for{' '}
-          <Text
-            style={styles.correctedLink}
-            onPress={() => {
-              setResults(null);
-              setSubmitted({ ...submitted, exact: true });
-            }}
-            accessibilityRole="link"
-          >
-            {submitted.term}
-          </Text>
-        </Text>
-      ) : results?.didYouMean ? (
+      {/* A spelling fix ("speakr" -> "speaker"), whether or not the results already used it. */}
+      {results?.corrected || results?.didYouMean ? (
         <Text style={styles.corrected}>
           Did you mean{' '}
           <Text
             style={styles.correctedLink}
             onPress={() => {
-              const fix = results.didYouMean;
+              const fix = results.corrected ?? results.didYouMean;
               if (!fix) return;
               submit(fix);
             }}
             accessibilityRole="link"
           >
-            {results.didYouMean}
+            {results.corrected ?? results.didYouMean}
           </Text>
           ?
         </Text>
@@ -699,7 +684,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.text.body,
   },
-  correctedWord: { fontFamily: font.uiBold, fontStyle: 'italic', color: colors.brand.DEFAULT },
   correctedLink: {
     fontFamily: font.uiSemibold,
     color: colors.brand.DEFAULT,

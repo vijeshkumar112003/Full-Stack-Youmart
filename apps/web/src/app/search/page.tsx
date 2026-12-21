@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PackageSearch, Search, SlidersHorizontal } from 'lucide-react';
+import { PackageSearch, SlidersHorizontal } from 'lucide-react';
 import { CategoryBar } from '@/components/category/CategoryBar';
 import { InfiniteProductGrid } from '@/components/listing/InfiniteProductGrid';
 import { PhoneFilterSheet } from '@/components/search/PhoneFilterSheet';
@@ -61,8 +61,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const filters = filtersOf(searchParams);
   const { products, total, filters: groups, price, correctedQuery, didYouMean } = await searchProductsFiltered(q, 1, filters);
   const filtered = Object.keys(filters).some((k) => k !== 'sort' && k !== 'exact');
-  // Spelling corrected ("samsng" -> "samsung"): headings show what was searched.
-  const shown = correctedQuery ?? q;
+  // A spelling fix ("speakr" -> "speaker") is offered as "Did you mean ...?" - whether the results
+  // already used it or not. Headings show what the shopper typed.
+  const suggestion = correctedQuery ?? didYouMean;
+  const shown = q;
 
   async function loadMore(page: number) {
     'use server';
@@ -73,50 +75,39 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <>
       <CategoryBar mains={categoryBarMains()} />
-      <div className="mx-auto max-w-[1440px] px-[10px] py-[20px] lg:mb-[64px] lg:mt-[28px] lg:px-[20px]">
-        <div className="mb-[14px] flex items-center gap-[14px] lg:mb-[18px] lg:rounded-[24px] lg:border lg:border-brand-popup-border lg:bg-[linear-gradient(115deg,#ffffff_45%,#eaf1ff_100%)] lg:px-[24px] lg:py-[18px] lg:shadow-rail-card">
-          <span className="hidden size-[52px] shrink-0 items-center justify-center rounded-[16px] bg-[linear-gradient(140deg,#0142aa,#3b82f6)] text-white shadow-[0_10px_20px_rgba(1,66,170,0.28)] lg:flex">
-            <Search aria-hidden="true" className="size-[24px]" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="font-ui text-[20px] font-bold leading-[1.3] text-heading lg:text-[24px]">
-              {q ? <>Results for &ldquo;{shown}&rdquo;</> : 'Search'}
-            </h1>
-            {correctedQuery ? (
-              <p className="font-ui text-[13.5px] text-ink-body lg:text-[14.5px]">
-                Showing results for <b className="font-bold italic text-brand">{correctedQuery}</b>. Search instead for{' '}
-                <Link href={`/search?${new URLSearchParams({ q, exact: '1' }).toString()}`} className="font-semibold text-brand underline underline-offset-2">
-                  {q}
-                </Link>
-              </p>
-            ) : didYouMean ? (
-              <p className="font-ui text-[14px] text-ink-body lg:text-[15px]">
-                Did you mean{' '}
-                <Link
-                  href={`/search?${new URLSearchParams({ q: didYouMean }).toString()}`}
-                  className="font-bold italic text-brand underline underline-offset-2"
-                >
-                  {didYouMean}
-                </Link>
-                ?
-              </p>
-            ) : null}
+      <div className="mx-auto max-w-[1440px] px-[10px] pb-[20px] pt-[12px] lg:mb-[48px] lg:px-[20px] lg:pt-[16px]">
+        {/* One slim line: what was searched, how many, and any spelling help - no big banner. */}
+        <div className="mb-[10px] font-ui lg:mb-[12px]">
+          <h1 className="flex flex-wrap items-baseline gap-x-[10px] text-[17px] font-bold leading-[1.35] text-heading lg:text-[20px]">
+            {q ? <>Results for &ldquo;{shown}&rdquo;</> : 'Search'}
             {q && products.length > 0 ? (
-              <p className="font-ui text-[13.5px] text-ink-muted lg:text-[14.5px]">
-                {total.toLocaleString('en-IN')} product{total === 1 ? '' : 's'} found
-              </p>
+              <span className="text-[13px] font-medium text-ink-muted lg:text-[14px]">
+                {total.toLocaleString('en-IN')} product{total === 1 ? '' : 's'}
+              </span>
             ) : null}
-          </div>
+          </h1>
+          {suggestion ? (
+            <p className="text-[13.5px] text-ink-body lg:text-[14.5px]">
+              Did you mean{' '}
+              <Link
+                href={`/search?${new URLSearchParams({ q: suggestion }).toString()}`}
+                className="font-bold italic text-brand underline underline-offset-2"
+              >
+                {suggestion}
+              </Link>
+              ?
+            </p>
+          ) : null}
         </div>
         {q && (products.length > 0 || filtered) ? (
-          <div className="lg:grid lg:grid-cols-[270px_1fr] lg:items-start lg:gap-[22px]">
+          <div className="relative lg:grid lg:grid-cols-[270px_1fr] lg:items-start lg:gap-[22px]">
             <div className="lg:sticky lg:top-[90px] lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto">
               <PhoneFilterSheet activeCount={Object.keys(filters).filter((k) => k !== 'sort' && k !== 'exact').length}>
                 <SearchFilters key={q} groups={groups} price={price} />
               </PhoneFilterSheet>
             </div>
             <div className="min-w-0">
-              <SearchToolbar total={total} q={shown} />
+              <SearchToolbar />
               {products.length > 0 ? (
                 <InfiniteProductGrid
                   key={`${q}|${JSON.stringify(filters)}`}
@@ -124,6 +115,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   total={total}
                   loadMore={loadMore}
                   card="responsive"
+                  showToggle={false}
                   gridClassName="grid grid-cols-2 gap-[8px] md:grid-cols-3 lg:grid-cols-4 lg:gap-[16px]"
                   priorityCount={4}
                 />

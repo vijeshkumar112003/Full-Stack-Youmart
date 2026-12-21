@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Check, ChevronDown, SlidersHorizontal, Star, X } from 'lucide-react';
 import type { SearchFilterGroup } from '@youmart/shared-client';
+import { GridToggle } from '@/components/listing/GridToggle';
 
 const RATINGS = [4, 3, 2];
 const DISCOUNTS = [10, 25, 40, 50, 60];
@@ -33,18 +34,16 @@ function useFilterUrl() {
   return { params, set };
 }
 
-/** Sort dropdown + result count over the grid. */
-export function SearchToolbar({ total, q }: { total: number; q: string }) {
+/** Sort dropdown over the grid (the count is in the heading above). */
+export function SearchToolbar() {
   const { params, set } = useFilterUrl();
   const sort = params.get('sort') ?? 'relevance';
   return (
-    <div className="mb-[16px] flex flex-wrap items-center justify-between gap-[12px] rounded-[12px] border border-catalog-rule bg-white px-[16px] py-[10px] font-ui shadow-rail-card">
-      <p className="text-[14px] text-ink-muted">
-        <strong className="text-heading">{total.toLocaleString('en-IN')}</strong> result{total === 1 ? '' : 's'} for{' '}
-        <strong className="text-heading">&ldquo;{q}&rdquo;</strong>
-      </p>
+    // Phones / tablets: sits on the same row as the Filters button (absolute, top-right).
+    <div className="mb-[10px] flex items-center justify-end gap-[8px] font-ui max-lg:absolute max-lg:right-0 max-lg:top-0">
+      <GridToggle />
       <label className="flex items-center gap-[8px] text-[14px] text-ink-muted">
-        Sort by
+        <span className="max-lg:sr-only">Sort by</span>
         <span className="relative">
           <select
             value={sort}
