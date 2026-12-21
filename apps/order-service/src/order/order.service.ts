@@ -89,6 +89,8 @@ export interface OrderView {
   /** v1.17 the invoice's "Bill To" (the delivery address unless another was chosen). */
   billingAddress: ShippingAddressView | null;
   billingSameAsShipping: boolean;
+  /** The delivery day YouMart fixed for this order, "YYYY-MM-DD" (null = not fixed yet). */
+  deliveryDate: string | null;
   /** W6 (v1.6) */
   createdAt: string;
   /** W6 (v1.6): the order's status history, oldest first (same data guest tracking shows). */
@@ -236,6 +238,7 @@ export function toOrderView(order: OrderWithItems): OrderView {
     paymentMethod: order.paymentMethod,
     shippingAddress: toShippingAddressView(order),
     ...billingOf(order),
+    deliveryDate: order.deliveryDate ? order.deliveryDate.toISOString().slice(0, 10) : null,
     createdAt: order.createdAt.toISOString(),
     // Real status changes only - notes that keep the status (WhatsApp answers, delivery asks)
     // are for the admins, not the customer's timeline.
@@ -842,23 +845,8 @@ export async function confirmOrder(
       itemTitle: lines[0]?.titleSnapshot ?? null,
       moreItems: Math.max(0, lines.length - 1),
     });
-    if (order.shipPhone) {
-      // Cash on Delivery: "Please confirm your order" with Confirm / Cancel buttons instead of
-      // the plain "order placed" (which notification-service sends if that template isn't set up).
-      const cod = paymentMethod === 'COD';
-      await enqueueNotification({
-        channel: 'WHATSAPP',
-        to: order.shipPhone,
-        templateKey: cod ? 'COD_CONFIRM' : 'ORDER_PLACED',
-        data: {
-          customerName,
-          orderNumber: order.orderNumber,
-          amount,
-          ...(cod ? { orderId, fallbackTemplate: 'ORDER_PLACED' } : {}),
-        },
-        userId: order.userId,
-      });
-    }
+    // No WhatsApp now: an admin fixes the delivery date and sends the "confirm your order"
+    // message (with Confirm / Change date / Cancel buttons) from the order's admin page.
     const contact = await authClient.getUserContact(order.userId);
     if (contact.email) {
       await enqueueNotification({

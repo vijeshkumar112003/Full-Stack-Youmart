@@ -10,6 +10,7 @@ import { orderClient } from '../serviceClients';
 import { razorpay } from '../razorpayClient';
 import { logger } from '../logger';
 import { moneyToPaise } from './money-paise';
+import { findAdPayment, handleAdCaptured } from './ad-payment.service';
 import { RazorpayWebhookPayload, CreateRefundBody, type VerifyPaymentBody } from './payment.schema';
 import {
   captureHold,
@@ -692,6 +693,17 @@ export async function handleWebhook(input: HandleWebhookInput): Promise<void> {
     return;
   }
 
+  // Advertisements are paid by card / UPI with their own Razorpay orders.
+  if (await findAdPayment(paymentEntity.order_id)) {
+    if (payload.event === 'payment.captured') {
+      await handleAdCaptured(paymentEntity.order_id, paymentEntity.id, paymentEntity.amount);
+    } else {
+      logger.info({ razorpayOrderId: paymentEntity.order_id }, 'ad payment attempt failed');
+    }
+    await markProcessed();
+    return;
+  }
+
   const payment = await prisma.payment.findFirst({
     where: { razorpayOrderId: paymentEntity.order_id, deletedAt: null },
   });
@@ -736,7 +748,7 @@ export async function handleWebhook(input: HandleWebhookInput): Promise<void> {
 }
 
 export interface VerifyPaymentResult {
-  kind: 'ORDER' | 'TOPUP';
+  kind: 'ORDER' | 'TOPUP' | 'AD';
   /** PAID = applied now (order confirmed / wallet credited); PENDING = Razorpay hasn't captured
    * it yet - the webhook will apply it when it does. */
   status: 'PAID' | 'PENDING';
@@ -771,6 +783,23 @@ export async function verifyClientPayment(
   const topup = await prisma.walletTopup.findFirst({
     where: { razorpayOrderId: input.razorpayOrderId, deletedAt: null },
   });
+
+  // An advertisement paid by card / UPI.
+  const ad = topup ? null : await findAdPayment(input.razorpayOrderId);
+  if (ad) {
+    if (ad.userId !== userId) throw new AppError('NOT_FOUND', 404, 'Payment not found');
+    let adRp = await razorpay.payments.fetch(input.razorpayPaymentId);
+    if (adRp.order_id !== input.razorpayOrderId) {
+      throw new AppError('VALIDATION_ERROR', 400, 'Payment does not belong to this order');
+    }
+    if (adRp.status === 'authorized') {
+      adRp = await razorpay.payments.capture(adRp.id, adRp.amount, adRp.currency);
+    }
+    if (adRp.status !== 'captured') return { kind: 'AD', status: 'PENDING' };
+    await handleAdCaptured(input.razorpayOrderId, adRp.id, adRp.amount);
+    return { kind: 'AD', status: 'PAID' };
+  }
+
   const payment = topup
     ? null
     : await prisma.payment.findFirst({

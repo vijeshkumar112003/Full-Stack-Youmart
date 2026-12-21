@@ -301,7 +301,7 @@ export function AdminProductEditor({
                 {s.variant || 'Price'}
                 <span className="font-normal text-[#8a95ab]"> · {s.skuCode}</span>
               </p>
-              <div className={`grid gap-[8px] ${canStock ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+              <div className={`grid gap-[8px] ${canStock ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-3'}`}>
                 <label className="flex flex-col gap-[3px]">
                   <span className="text-[11.5px] font-semibold text-[#6b7891]">MRP ₹</span>
                   <input inputMode="decimal" value={s.mrp} onChange={(e) => setSku(i, { mrp: e.target.value })} className={inputClass} />
@@ -428,7 +428,7 @@ export function AdminProductEditor({
           {photos.length === 0 ? (
             <p className="mb-[22px] text-[13px] text-[#8a95ab]">No photos.</p>
           ) : (
-            <div className="mb-[22px] grid grid-cols-4 gap-[8px] sm:grid-cols-6">
+            <div className="mb-[22px] grid grid-cols-4 gap-[8px] md:grid-cols-6">
               {photos.map((img, i) => (
                 <div key={img.id} className="group relative aspect-square overflow-hidden rounded-[10px] border border-[#eef1f6] bg-white p-[3px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -442,7 +442,7 @@ export function AdminProductEditor({
                       onClick={() => setRemoved((r) => [...r, img.id])}
                       aria-label="Remove photo"
                       title="Remove photo"
-                      className="absolute right-[4px] top-[4px] flex size-[24px] items-center justify-center rounded-full bg-white/95 text-[#b42318] shadow sm:opacity-0 sm:group-hover:opacity-100"
+                      className="absolute right-[4px] top-[4px] flex size-[24px] items-center justify-center rounded-full bg-white/95 text-[#b42318] shadow md:opacity-0 md:group-hover:opacity-100"
                     >
                       <Trash2 aria-hidden="true" className="size-[13px]" />
                     </button>

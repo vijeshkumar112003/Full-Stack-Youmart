@@ -155,6 +155,10 @@ export interface AdminOrderListItem {
   itemStatuses: ItemStatus[];
   /** The products in the order (first 4) - for the photos on the list. */
   productIds?: string[];
+  /** The delivery day fixed by an admin ("YYYY-MM-DD"; null = not yet) and whether the customer
+   * confirmed on WhatsApp. */
+  deliveryDate?: string | null;
+  customerConfirmed?: boolean;
   grandTotal: Money;
   paymentMethod: 'ONLINE' | 'COD';
   couponCode: string | null;
@@ -167,6 +171,62 @@ export interface AdminOrder extends OrderView {
   customerConfirmedAt: string | null;
   /** WhatsApp answers and asks about this order, oldest first. */
   whatsappNotes: Array<{ note: string; at: string }>;
+  /** When the WhatsApp "confirm your order" with the delivery date was last sent. */
+  deliveryConfirmSentAt?: string | null;
+}
+
+/** The admins' shipping sheet for one order (GET/PUT /orders/admin/orders/:id/shipping-sheet). */
+export interface ShippingSheetFields {
+  amountReceivedDate: string | null;
+  bankName: string | null;
+  supplierName: string | null;
+  supplierPhone: string | null;
+  amazonOrder: string | null;
+  amazonDeliveryDate: string | null;
+  amazonPrice: Money | null;
+  pickupAddress: string | null;
+  shippingService: string | null;
+  shippingDate: string | null;
+  courierAmount: Money | null;
+  total: Money | null;
+  notes: string | null;
+}
+export interface ShippingSheetView {
+  auto: {
+    orderId: string;
+    orderNumber: string;
+    date: string;
+    status: string;
+    customerName: string | null;
+    mobile: string | null;
+    products: Array<{ title: string; quantity: number; unitPrice: Money; lineTotal: Money }>;
+    sellingPrice: Money;
+    orderValue: Money;
+    paymentMethod: 'ONLINE' | 'COD';
+    deliveryAddress: string | null;
+    deliveryDate: string | null;
+  };
+  sheet: ShippingSheetFields;
+  updatedBy: string | null;
+  updatedAt: string | null;
+}
+export interface ShippingSheetSuggestions {
+  suppliers: Array<{ name: string; phone: string | null; pickupAddress: string | null }>;
+  banks: string[];
+  shippingServices: string[];
+}
+
+/** "YYYY-MM-DD" -> "Wed, 24 Dec 2026". */
+export function fmtDay(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()];
+  const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()];
+  return `${week}, ${d.getUTCDate()} ${month} ${d.getUTCFullYear()}`;
+}
+
+/** Today in India as "YYYY-MM-DD", plus `days`. */
+export function indiaDay(days = 0): string {
+  return new Date(Date.now() + 330 * 60_000 + days * 86_400_000).toISOString().slice(0, 10);
 }
 
 export interface Shipment {

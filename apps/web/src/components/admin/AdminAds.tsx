@@ -32,7 +32,7 @@ const shapeOf = (ad: AdminAd, i: number) =>
   ad.layouts?.[i] ?? (ad.kind === 'VIDEO' ? 'PORTRAIT' : 'LANDSCAPE');
 
 // v1.19 Admin -> Advertisements: review ads people booked in the app (photos carousel or one
-// video). Approve -> the advertiser pays from their wallet -> it runs in its slot. One ad per
+// video). Approve -> the advertiser pays by UPI / card (Razorpay) -> it runs in its slot. One ad per
 // format at a time, so approving checks the slot is still free.
 
 type State = AdminAd['state'];
@@ -111,7 +111,7 @@ export function AdminAds() {
     <>
       <PageHeader
         title="Advertisements"
-        subtitle="Ads people booked in the app. Approve or reject each one - the advertiser pays from their YouMart Wallet only after approval, then it runs in its slot (one photo ad and one video ad at a time)."
+        subtitle="Ads people booked in the app. Approve or reject each one - the advertiser pays by UPI, card or net banking only after approval, then it runs in its slot (one photo ad and one video ad at a time)."
       />
       <div className="mb-[14px]">
         <Tabs

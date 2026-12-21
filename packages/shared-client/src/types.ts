@@ -268,6 +268,8 @@ export interface SearchResponse {
   price?: { min: number; max: number } | null;
   /** Set when the spelling was corrected: what was searched instead ("Showing results for ..."). */
   correctedQuery?: string;
+  /** A likely spelling fix that was not searched: shown as "Did you mean ...?". */
+  didYouMean?: string;
 }
 
 /** v1.10 YouMart Lens: photo search. */
@@ -400,6 +402,8 @@ export interface OrderView {
   /** v1.17 the invoice's "Bill To": the delivery address unless another one was chosen. */
   billingAddress?: ShippingAddressSnapshot | null;
   billingSameAsShipping?: boolean;
+  /** The delivery day YouMart fixed for this order, "YYYY-MM-DD" (null / missing = not yet). */
+  deliveryDate?: string | null;
   /** v1.6 */
   createdAt: IsoDateTime;
   /** v1.6: order status history, oldest first. */

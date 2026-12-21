@@ -488,6 +488,17 @@ export function createApiClient(options: ApiClientOptions) {
         json<AdAvailability>('GET', '/sellers/ads/availability', { query: { kind } }),
       mine: () => json<{ items: AdView[] }>('GET', '/sellers/ads/mine'),
       create: (body: AdCreateBody) => json<{ ad: AdView }>('POST', '/sellers/ads', { body }),
+      /** Ads are paid by card / UPI: a Razorpay order to open Razorpay Checkout with. */
+      checkout: (adId: string) =>
+        json<{
+          razorpayOrderId: string;
+          razorpayKeyId: string;
+          amountPaise: number;
+          currency: string;
+          description: string;
+          ad: AdView;
+        }>('POST', `/sellers/ads/${adId}/checkout`),
+      /** After Razorpay Checkout: confirms the payment went through and the ad is booked. */
       pay: (adId: string) => json<{ ad: AdView }>('POST', `/sellers/ads/${adId}/pay`),
       cancel: (adId: string) => json<{ ad: AdView }>('POST', `/sellers/ads/${adId}/cancel`),
     },
@@ -542,7 +553,7 @@ export function createApiClient(options: ApiClientOptions) {
         razorpayPaymentId: string;
         razorpaySignature: string;
       }) =>
-        json<{ kind: 'ORDER' | 'TOPUP'; status: 'PAID' | 'PENDING' }>('POST', '/payments/verify', {
+        json<{ kind: 'ORDER' | 'TOPUP' | 'AD'; status: 'PAID' | 'PENDING' }>('POST', '/payments/verify', {
           body,
         }),
       /** W9: how an order was paid (wallet / online) and what was refunded. */

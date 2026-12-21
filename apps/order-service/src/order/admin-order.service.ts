@@ -47,6 +47,9 @@ export interface AdminOrderListItem {
   itemStatuses: OrderItemStatusValue[];
   /** The products in the order (no repeats, first 4) - the admin list shows their photos. */
   productIds: string[];
+  /** The delivery day fixed by an admin ("YYYY-MM-DD"), and whether the customer confirmed. */
+  deliveryDate: string | null;
+  customerConfirmed: boolean;
   grandTotal: Money;
   paymentMethod: 'ONLINE' | 'COD';
   couponCode: string | null;
@@ -106,7 +109,10 @@ export async function listAdminOrders(
     take: query.limit + 1,
     ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
     include: {
-      items: { where: { deletedAt: null }, select: { sellerStatus: true, quantity: true, productId: true } },
+      items: {
+        where: { deletedAt: null },
+        select: { sellerStatus: true, quantity: true, productId: true },
+      },
     },
   });
   const hasMore = rows.length > query.limit;
@@ -123,6 +129,8 @@ export async function listAdminOrders(
       itemCount: order.items.reduce((n, item) => n + item.quantity, 0),
       itemStatuses: order.items.map((item) => item.sellerStatus),
       productIds: [...new Set(order.items.map((item) => item.productId))].slice(0, 4),
+      deliveryDate: order.deliveryDate ? order.deliveryDate.toISOString().slice(0, 10) : null,
+      customerConfirmed: order.customerConfirmedAt !== null,
       grandTotal: decimalToMoney(order.grandTotal),
       paymentMethod: order.paymentMethod,
       couponCode: order.couponCode,
@@ -139,6 +147,8 @@ export interface AdminOrderView extends OrderView {
   customerConfirmedAt: string | null;
   /** WhatsApp answers and asks about this order, oldest first. */
   whatsappNotes: Array<{ note: string; at: string }>;
+  /** When the WhatsApp "confirm your order" with the delivery date was last sent (null = not yet). */
+  deliveryConfirmSentAt: string | null;
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -166,6 +176,7 @@ export async function getAdminOrder(idOrNumber: string): Promise<AdminOrderView>
     customer: contact ? { phone: contact.phone ?? null, email: contact.email ?? null } : null,
     customerConfirmedAt: order.customerConfirmedAt?.toISOString() ?? null,
     whatsappNotes: notes.map((n) => ({ note: n.note ?? '', at: n.createdAt.toISOString() })),
+    deliveryConfirmSentAt: order.deliveryConfirmSentAt?.toISOString() ?? null,
   };
 }
 

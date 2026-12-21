@@ -122,12 +122,29 @@ export interface AssistantOrderView {
 }
 
 /** What the customer tapped on a WhatsApp question about their order. */
-export type WhatsappOrderAction = 'CONFIRM' | 'CANCEL' | 'RETRY_DELIVERY';
+/** DATE_OPTIONS only reads the order's delivery date (to list later days); CHANGE_DATE moves the
+ * delivery to the given later day and confirms the order. */
+export type WhatsappOrderAction =
+  | 'CONFIRM'
+  | 'CANCEL'
+  | 'RETRY_DELIVERY'
+  | 'DATE_OPTIONS'
+  | 'CHANGE_DATE';
 
 export interface WhatsappOrderAnswerResult {
-  /** CONFIRMED / CANCELLED (done now) / CANCEL_REQUESTED (an admin decides) / NOTED / TOO_LATE */
-  outcome: 'CONFIRMED' | 'CANCELLED' | 'CANCEL_REQUESTED' | 'NOTED' | 'TOO_LATE';
+  /** CONFIRMED / CANCELLED (done now) / CANCEL_REQUESTED (an admin decides) / NOTED / TOO_LATE /
+   * DATE_CHANGED / DATES (DATE_OPTIONS: nothing changed) */
+  outcome:
+    | 'CONFIRMED'
+    | 'CANCELLED'
+    | 'CANCEL_REQUESTED'
+    | 'NOTED'
+    | 'TOO_LATE'
+    | 'DATE_CHANGED'
+    | 'DATES';
   orderNumber: string;
+  /** The order's delivery date now, "YYYY-MM-DD" (null = not fixed). */
+  deliveryDate?: string | null;
 }
 
 export interface OrderClient {
@@ -138,6 +155,8 @@ export interface OrderClient {
     action: WhatsappOrderAction,
     /** CANCEL: why (picked from the list or typed by the customer). */
     reason?: string,
+    /** CHANGE_DATE: the new delivery day, "YYYY-MM-DD". */
+    date?: string,
   ): Promise<WhatsappOrderAnswerResult>;
   /** Backed by `GET /orders/internal/:orderId` (Ch4.6) - no ownership
    * filter server-side; the caller must check `.userId` itself. */
@@ -195,12 +214,12 @@ export function createOrderClient({
   }
 
   return {
-    whatsappAnswer(orderId, action, reason) {
+    whatsappAnswer(orderId, action, reason, date) {
       return request<WhatsappOrderAnswerResult>({
         baseUrl,
         path: `/orders/internal/${orderId}/whatsapp-answer`,
         method: 'POST',
-        body: { action, ...(reason ? { reason } : {}) },
+        body: { action, ...(reason ? { reason } : {}), ...(date ? { date } : {}) },
         authToken: authToken(),
         timeoutMs,
       });

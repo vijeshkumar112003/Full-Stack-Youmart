@@ -33,6 +33,7 @@ const SETTING_FOR_TEMPLATE: Record<string, 'orderUpdates' | 'offers'> = {
   INVOICE_READY: 'orderUpdates',
   REVIEW_REQUEST: 'orderUpdates',
   COD_CONFIRM: 'orderUpdates',
+  ORDER_CONFIRM_DATE: 'orderUpdates',
   READY_TO_SHIP: 'orderUpdates',
   DELIVERY_FAILED: 'orderUpdates',
   ORDER_FEEDBACK: 'orderUpdates',

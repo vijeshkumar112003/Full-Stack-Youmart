@@ -63,6 +63,8 @@ type Results = {
   page: number;
   /** Set when the spelling was corrected ("samsng" -> "samsung"). */
   corrected?: string;
+  /** A likely spelling fix that wasn't searched: "Did you mean ...?". */
+  didYouMean?: string;
 };
 type Submitted = {
   term: string;
@@ -137,6 +139,7 @@ export default function SearchScreen() {
           total: res.total,
           page: 1,
           ...(res.correctedQuery ? { corrected: res.correctedQuery } : {}),
+          ...(res.didYouMean ? { didYouMean: res.didYouMean } : {}),
         });
         setOffered({ groups: res.filters, price: res.price });
       })
@@ -370,6 +373,22 @@ export default function SearchScreen() {
           >
             {submitted.term}
           </Text>
+        </Text>
+      ) : results?.didYouMean ? (
+        <Text style={styles.corrected}>
+          Did you mean{' '}
+          <Text
+            style={styles.correctedLink}
+            onPress={() => {
+              const fix = results.didYouMean;
+              if (!fix) return;
+              submit(fix);
+            }}
+            accessibilityRole="link"
+          >
+            {results.didYouMean}
+          </Text>
+          ?
         </Text>
       ) : null}
       <ScrollView

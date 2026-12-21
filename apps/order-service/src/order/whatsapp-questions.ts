@@ -1,5 +1,7 @@
 import { enqueueNotification } from '@youmart/notifications-client';
+import { AppError } from '@youmart/errors';
 import { prisma } from '../db';
+import { dayToDate, prettyDay, todayInIndia } from './delivery-date';
 
 // Sends the WhatsApp questions with reply buttons that are about an order. notification-service
 // sends each question at most once per order (and skips it if its template isn't set up), and
@@ -23,6 +25,67 @@ async function orderContact(orderId: string) {
 }
 
 const firstName = (full: string | null) => full?.trim().split(/\s+/)[0] || 'there';
+
+/**
+ * An admin fixes the delivery date and sends the WhatsApp "confirm your order" with it (Confirm
+ * order / Change date / Cancel order). Nothing goes to the customer on WhatsApp when they order;
+ * this is their first message. Sending again (a new date) replaces the earlier question.
+ */
+export async function sendDeliveryConfirmation(
+  orderId: string,
+  deliveryDate: string,
+): Promise<{ deliveryDate: string; sentAt: string }> {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(deliveryDate) ||
+    Number.isNaN(dayToDate(deliveryDate).getTime())
+  ) {
+    throw new AppError('VALIDATION_ERROR', 400, 'Pick a delivery date');
+  }
+  if (deliveryDate < todayInIndia()) {
+    throw new AppError('VALIDATION_ERROR', 400, 'The delivery date cannot be in the past');
+  }
+  const order = await orderContact(orderId);
+  if (!order) throw new AppError('NOT_FOUND', 404, 'Order not found');
+  if (order.status !== 'CONFIRMED') {
+    throw new AppError(
+      'CONFLICT',
+      409,
+      order.status === 'CANCELLED' ? 'This order is cancelled' : 'This order is not paid yet',
+    );
+  }
+  if (!order.shipPhone) throw new AppError('CONFLICT', 409, 'This order has no phone number');
+
+  const sentAt = new Date();
+  await prisma.$transaction(async (tx) => {
+    await tx.order.update({
+      where: { id: orderId },
+      data: { deliveryDate: dayToDate(deliveryDate), deliveryConfirmSentAt: sentAt },
+    });
+    await tx.orderStatusHistory.create({
+      data: {
+        orderId,
+        fromStatus: order.status,
+        toStatus: order.status,
+        note: `Delivery date ${prettyDay(deliveryDate)} sent to the customer on WhatsApp to confirm`,
+      },
+    });
+  });
+  await enqueueNotification({
+    channel: 'WHATSAPP',
+    to: order.shipPhone,
+    templateKey: 'ORDER_CONFIRM_DATE',
+    data: {
+      customerName: firstName(order.shipFullName),
+      orderNumber: order.orderNumber,
+      amount: order.grandTotal.toFixed(2),
+      paymentLabel: order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Paid online',
+      deliveryDate: prettyDay(deliveryDate),
+      orderId: order.id,
+    },
+    userId: order.userId,
+  });
+  return { deliveryDate, sentAt: sentAt.toISOString() };
+}
 
 /** "Your order is packed - deliver it?" once the first item is packed, unless the customer
  * already confirmed the order on WhatsApp. Best-effort: never fails the packing. */

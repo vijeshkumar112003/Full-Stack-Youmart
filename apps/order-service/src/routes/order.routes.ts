@@ -1,6 +1,18 @@
 import { Router } from 'express';
 import { answerOnWhatsapp } from '../order/whatsapp-answer.service';
-import { askAfterFailedDelivery, tellOutForDelivery } from '../order/whatsapp-questions';
+import {
+  askAfterFailedDelivery,
+  sendDeliveryConfirmation,
+  tellOutForDelivery,
+} from '../order/whatsapp-questions';
+import {
+  ShippingSheetBody,
+  ShippingSheetExportQuery,
+  exportShippingSheets,
+  getShippingSheet,
+  saveShippingSheet,
+  shippingSheetSuggestions,
+} from '../order/shipping-sheet.service';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { PaginationQuery } from '@youmart/shared-types';
 import { AppError, buildApiError } from '@youmart/errors';
@@ -222,13 +234,22 @@ orderRouter.post('/internal/:orderId/confirm', requireServiceAuth, async (req, r
 orderRouter.post('/internal/:orderId/whatsapp-answer', requireServiceAuth, async (req, res) => {
   const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
   const action = (req.body as { action?: unknown } | undefined)?.action;
-  if (action !== 'CONFIRM' && action !== 'CANCEL' && action !== 'RETRY_DELIVERY') {
+  if (
+    action !== 'CONFIRM' &&
+    action !== 'CANCEL' &&
+    action !== 'RETRY_DELIVERY' &&
+    action !== 'DATE_OPTIONS' &&
+    action !== 'CHANGE_DATE'
+  ) {
     res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Unknown action' } });
     return;
   }
   const rawReason = (req.body as { reason?: unknown } | undefined)?.reason;
   const reason = typeof rawReason === 'string' ? rawReason.trim().slice(0, 150) : undefined;
-  res.status(200).json(await answerOnWhatsapp(orderId, action, reason));
+  const rawDate = (req.body as { date?: unknown } | undefined)?.date;
+  const date =
+    typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : undefined;
+  res.status(200).json(await answerOnWhatsapp(orderId, action, reason, date));
 });
 
 orderRouter.post('/internal/:orderId/cancel', requireServiceAuth, async (req, res) => {
@@ -291,6 +312,48 @@ orderRouter.post(
     if (!told)
       throw new AppError('CONFLICT', 409, 'This order has no phone number or is not active');
     res.status(200).json({ told: true });
+  },
+);
+
+// The admin fixes the delivery date and sends the WhatsApp "confirm your order" with it.
+orderRouter.post(
+  '/admin/orders/:orderId/delivery-confirm',
+  requireAdmin('orders.manage'),
+  async (req, res) => {
+    const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
+    const { deliveryDate } = z.object({ deliveryDate: z.string() }).parse(req.body);
+    res.status(200).json(await sendDeliveryConfirmation(orderId, deliveryDate));
+  },
+);
+
+// The admins' shipping sheet (the old Excel): suggestions, export, one order's sheet.
+orderRouter.get(
+  '/admin/shipping-sheet/suggestions',
+  requireAdmin('orders.manage'),
+  async (_req, res) => {
+    res.status(200).json(await shippingSheetSuggestions());
+  },
+);
+orderRouter.get('/admin/shipping-sheet', requireAdmin('orders.manage'), async (req, res) => {
+  res.status(200).json(await exportShippingSheets(ShippingSheetExportQuery.parse(req.query)));
+});
+orderRouter.get(
+  '/admin/orders/:orderId/shipping-sheet',
+  requireAdmin('orders.manage'),
+  async (req, res) => {
+    const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
+    res.status(200).json(await getShippingSheet(orderId));
+  },
+);
+orderRouter.put(
+  '/admin/orders/:orderId/shipping-sheet',
+  requireAdmin('orders.manage'),
+  async (req, res) => {
+    const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
+    const body = ShippingSheetBody.parse(req.body);
+    res
+      .status(200)
+      .json(await saveShippingSheet(orderId, body, body.by?.trim() || req.admin?.adminId || null));
   },
 );
 

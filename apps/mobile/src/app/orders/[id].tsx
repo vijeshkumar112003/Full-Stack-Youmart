@@ -335,6 +335,19 @@ export default function OrderDetailScreen() {
               <Text style={styles.metaLabel}>Placed on</Text>
               <Text style={styles.metaValue}>{placedOn(order.createdAt)}</Text>
             </View>
+            {order.deliveryDate && !cancelled ? (
+              <View style={{ alignItems: 'flex-end', marginLeft: 14 }}>
+                <Text style={styles.metaLabel}>Delivery by</Text>
+                <Text style={[styles.metaValue, { color: '#137a3f' }]}>
+                  {new Date(`${order.deliveryDate}T00:00:00Z`).toLocaleDateString('en-IN', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    timeZone: 'UTC',
+                  })}
+                </Text>
+              </View>
+            ) : null}
           </View>
           {!cancelled ? (
             <View style={styles.tracker}>

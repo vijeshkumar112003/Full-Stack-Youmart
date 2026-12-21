@@ -9,6 +9,7 @@ import { buyNowLine, useAddToCart, useCart } from '@/lib/cart';
 import { RemindButton } from './RemindButton';
 import { FreeDeliveryProgress } from '@/components/cart/FreeDeliveryProgress';
 import { TrolleyIcon } from '@/components/ui/Trolley';
+import { useTyping } from '@/components/layout/MobileBottomNav';
 
 interface PurchasePanelProps {
   /** The SKU the buttons buy (the product's cheapest); null = the product has none to sell. */
@@ -52,6 +53,8 @@ export function usePurchase(product: CartProduct | null) {
 
 export function PurchasePanel({ product }: PurchasePanelProps) {
   const { cart, inCart, busy, run } = usePurchase(product);
+  // The keyboard is up (the tabs hide then): hide this bar too rather than leave it floating.
+  const typing = useTyping();
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -60,8 +63,9 @@ export function PurchasePanel({ product }: PurchasePanelProps) {
 
   return (
     <form onSubmit={onSubmit}>
-      {/* Phones: the app's sticky bottom bar - Add to Cart (or Go to Cart) | Buy Now. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-[10px] border-t border-[#e6ecf5] bg-white px-[12px] pb-[calc(8px+env(safe-area-inset-bottom))] pt-[8px] shadow-[0_-6px_18px_rgba(15,23,42,0.08)] lg:hidden">
+      {/* Phones: the app's sticky bar - Add to Cart (or Go to Cart) | Buy Now - just above the
+          bottom tabs (57px tall + the phone's safe area). */}
+      <div className={`fixed inset-x-0 bottom-[calc(57px+env(safe-area-inset-bottom))] z-40 ${typing ? 'hidden' : 'flex'} gap-[10px] border-t border-[#e6ecf5] bg-white px-[12px] py-[8px] shadow-[0_-6px_18px_rgba(15,23,42,0.08)] lg:hidden`}>
         {inCart ? (
           <Link
             href="/cart"

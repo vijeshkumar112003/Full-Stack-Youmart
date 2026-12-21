@@ -227,32 +227,64 @@ function distance(a: string, b: string, max: number): number {
   return prev[b.length]!;
 }
 
+/** A word's consonants with repeats squeezed ("speaker" -> "spkr", "wallnut" -> "wlnt"): words
+ * people misspell usually keep these. The first letter always stays. */
+function skeleton(w: string): string {
+  const rest = w.slice(1).replace(/[aeiouy]/g, '');
+  return (w[0] + rest).replace(/(.)\1+/g, '$1');
+}
+
 const corrections = new Map<string, string>();
+const suggestions = new Map<string, string>();
 const MAX_CACHE = 20_000;
 
-/** The word the shopper most likely meant (or the word itself when it's fine). */
-function correctWord(w: string, v: Vocabulary): string {
+/**
+ * The word the shopper most likely meant (or the word itself when it's fine).
+ * `loose`: for "Did you mean ...?" - also offers a fix when it isn't sure enough to search it
+ * straight away (the shopper decides by tapping it).
+ */
+function correctWord(w: string, v: Vocabulary, loose = false): string {
   if (w.length < 3 || hasDigit(w) || STOP.has(w) || KNOWN.has(w)) return w;
-  const cached = corrections.get(w);
+  const cache = loose ? suggestions : corrections;
+  const cached = cache.get(w);
   if (cached !== undefined) return cached;
   const own = (v.freq.get(w) ?? 0) + (v.freq.get(singular(w)) ?? 0);
   let best = w;
   // Category words are never "corrected", nor big brands; anything else only when a near word is
   // far more common (so a real but rare word stays as typed).
   const protectedWord =
-    own >= 50 ||
+    own >= (loose ? 200 : 50) ||
     v.categoryWords.has(w) ||
     v.categoryWords.has(singular(w)) ||
-    (v.important.has(w) && own >= 40);
+    (v.important.has(w) && own >= (loose ? 160 : 40));
   if (!protectedWord) {
-    const max = w.length <= 4 ? 1 : 2;
-    let bestScore = 0;
+    // Up to two letters off; short words only one, unless the consonants match ("sope" -> soap,
+    // "almnd" -> almond - never "and" or "sole").
+    const max = w.length <= 3 ? 1 : 2;
+    const shape = skeleton(w);
+    // The best fix in each group, tried in this order: same consonants one letter away, same
+    // consonants two away, then any one away, any two away ("jaggry" -> jaggery not jagger,
+    // "sope" -> soap not sole, "cashw" -> cashew not cash).
+    const ORDER = ['1s', '2s', '1', '2'] as const;
+    const top: Record<(typeof ORDER)[number], { word: string; score: number }> = {
+      '1s': { word: w, score: 0 },
+      '2s': { word: w, score: 0 },
+      '1': { word: w, score: 0 },
+      '2': { word: w, score: 0 },
+    };
     for (let len = w.length - max; len <= w.length + max; len++) {
       for (const cand of v.byLength.get(len) ?? []) {
         // Short words: the first letter must match (keeps "car" from becoming "bar").
         if (w.length <= 5 && cand[0] !== w[0]) continue;
+        // Never "correct" to a filler word ("and", "for", ...).
+        if (STOP.has(cand)) continue;
         const d = distance(w, cand, max);
         if (d > max) continue;
+        const sameShape = skeleton(cand) === shape;
+        if (w.length <= 5 && d > 1 && !sameShape) continue;
+        // A suggestion is one letter away, sounds the same, or finishes the word ("wallnut" ->
+        // walnut, not wallet).
+        if (loose && d > 1 && !sameShape && !cand.startsWith(w)) continue;
         // Singular and plural count together ("speaker" + "speakers").
         const f =
           (v.freq.get(cand) ?? 0) +
@@ -263,23 +295,32 @@ function correctWord(w: string, v: Vocabulary): string {
         const score =
           ((f * weight) / (d === 1 ? 1 : 25)) *
           (cand[0] === w[0] ? 1 : 0.3) *
+          // Same consonants = most likely the same word misspelt ("speekr" -> speaker, not speed).
+          (sameShape ? 12 : 1) *
           (cand.startsWith(w) ? 8 : 1);
-        if (score > bestScore) {
-          bestScore = score;
-          best = cand;
+        const slot = top[`${d === 1 ? 1 : 2}${sameShape ? 's' : ''}` as (typeof ORDER)[number]];
+        if (score > slot.score) {
+          slot.score = score;
+          slot.word = cand;
         }
       }
     }
-    // Only when the alternative is clearly what people search for.
-    if (best !== w && bestScore < Math.max(20, own * 25)) best = w;
+    // Only when the alternative is clearly what people search for (a suggestion needs less).
+    const enough = loose ? Math.max(6, own * 4) : Math.max(20, own * 25);
+    let pick = ORDER.find((k) => top[k].word !== w && top[k].score >= enough);
+    // A rare one-letter word loses to a far more searched two-letter one ("sope" -> soap, not
+    // "sop").
+    if (pick === '1s' && top['2s'].score > top['1s'].score * 10) pick = '2s';
+    if (pick) best = top[pick].word;
   }
-  if (corrections.size > MAX_CACHE) corrections.clear();
-  corrections.set(w, best);
+  if (cache.size > MAX_CACHE) cache.clear();
+  cache.set(w, best);
   return best;
 }
 
-/** "samsng moblie" -> "samsung mobile"; the query unchanged when nothing needs fixing. */
-export function correctQuery(q: string): string {
+/** "samsng moblie" -> "samsung mobile"; the query unchanged when nothing needs fixing.
+ * `loose`: the "Did you mean ...?" suggestion (see correctWord). */
+export function correctQuery(q: string, loose = false): string {
   const v = vocab;
   if (!v) return q;
   const tokens = q.trim().split(/\s+/);
@@ -287,7 +328,7 @@ export function correctQuery(q: string): string {
   const out = tokens.map((t) => {
     const lower = t.toLowerCase();
     if (!/^[a-z]+$/.test(lower)) return t;
-    const fixed = correctWord(lower, v);
+    const fixed = correctWord(lower, v, loose);
     if (fixed !== lower) changed = true;
     return fixed === lower ? t : fixed;
   });

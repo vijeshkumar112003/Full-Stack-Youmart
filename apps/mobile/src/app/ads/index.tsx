@@ -13,7 +13,6 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { ApiError, type AdState, type AdView } from '@youmart/shared-client';
 import { api } from '@/lib/api';
@@ -23,7 +22,7 @@ import { useSession } from '@/stores/session';
 import { colors, font, space } from '@/theme';
 
 // v1.19 "Advertise on YouMart": how it works + price, and the advertiser's own ads with their
-// status - pay (from the YouMart Wallet) once approved, cancel before paying, see why one was
+// status - pay (UPI / card / net banking) once approved, cancel before paying, see why one was
 // rejected. Creating an ad is /ads/new.
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -34,7 +33,7 @@ const ORANGE = '#f97316';
 const STEPS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'images', title: 'Create', text: 'Upload up to 5 photos or one video' },
   { icon: 'shield-checkmark', title: 'Review', text: 'Our team checks it' },
-  { icon: 'wallet', title: 'Pay', text: 'Only after approval' },
+  { icon: 'card', title: 'Pay', text: 'UPI or card, after approval' },
   { icon: 'rocket', title: 'Go live', text: 'Shown to every shopper' },
 ];
 
@@ -151,7 +150,7 @@ function AdCard({
                 <ActivityIndicator color="#ffffff" />
               ) : (
                 <>
-                  <Ionicons name="wallet" size={16} color="#ffffff" />
+                  <Ionicons name="card" size={16} color="#ffffff" />
                   <Text style={styles.payText}>Pay {rupees(ad.amount)}</Text>
                 </>
               )}
@@ -192,47 +191,16 @@ export default function AdsHome() {
 
   const create = () => router.push(signedIn ? '/ads/new' : '/auth/login');
 
+  // Ads are paid by UPI / card / net banking (Razorpay) - never from the wallet.
   const pay = (ad: AdView) =>
     Alert.alert(
       `Pay ${rupees(ad.amount)}?`,
-      `${ad.days} ${ad.days === 1 ? 'day' : 'days'} of "${ad.headline}" from your YouMart Wallet. It goes live on ${fmtWhen(ad.startsAt)}.`,
+      `${ad.days} ${ad.days === 1 ? 'day' : 'days'} of "${ad.headline}". Pay by UPI, card or net banking. It goes live on ${fmtWhen(ad.startsAt)}.`,
       [
         { text: 'Not now', style: 'cancel' },
         {
           text: `Pay ${rupees(ad.amount)}`,
-          onPress: async () => {
-            setBusy(ad.adId);
-            try {
-              const res = await api.ads.pay(ad.adId);
-              void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-                () => {},
-              );
-              setAds((cur) => cur?.map((a) => (a.adId === ad.adId ? res.ad : a)) ?? cur);
-              Alert.alert('Booked!', `Your ad goes live on ${fmtWhen(ad.startsAt)}.`);
-            } catch (err) {
-              const reason = (
-                err instanceof ApiError ? (err.details as { reason?: string } | undefined) : null
-              )?.reason;
-              if (reason === 'INSUFFICIENT_FUNDS') {
-                Alert.alert(
-                  'Not enough in your wallet',
-                  `Add money to your YouMart Wallet to pay ${rupees(ad.amount)} for this ad.`,
-                  [
-                    { text: 'Later', style: 'cancel' },
-                    { text: 'Add money', onPress: () => router.push('/wallet/add') },
-                  ],
-                );
-              } else {
-                Alert.alert(
-                  'Payment failed',
-                  err instanceof ApiError ? err.message : 'Please try again.',
-                );
-                void load();
-              }
-            } finally {
-              setBusy(null);
-            }
-          },
+          onPress: () => router.push({ pathname: '/ads/pay', params: { adId: ad.adId } }),
         },
       ],
     );

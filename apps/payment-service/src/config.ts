@@ -21,6 +21,9 @@ const paymentServiceEnvSchema = baseEnvSchema.extend({
   // confirm->commit-stock / cancel->release-stock (see order.service.ts),
   // so payment-service never talks to inventory-service directly.
   ORDER_SERVICE_URL: z.string().url(),
+  // Ads paid by card / UPI: payment-service tells seller-service an ad is paid (unset = the
+  // advertiser's app tells it instead).
+  SELLER_SERVICE_URL: z.string().url().optional(),
   // Test-mode keys from the Razorpay dashboard - dev values in .env only,
   // .env.example has placeholders. Never logged, never returned to a client.
   RAZORPAY_KEY_ID: z.string().min(1),
@@ -57,6 +60,7 @@ export interface PaymentServiceConfig {
   jwtIssuer: string;
   jwtAudience: string;
   orderServiceUrl: string;
+  sellerServiceUrl: string | undefined;
   razorpayKeyId: string;
   razorpayKeySecret: string;
   razorpayWebhookSecret: string;
@@ -81,6 +85,7 @@ export const config: Readonly<PaymentServiceConfig> = Object.freeze({
   jwtIssuer: parsed.JWT_ISSUER,
   jwtAudience: parsed.JWT_AUDIENCE,
   orderServiceUrl: parsed.ORDER_SERVICE_URL,
+  sellerServiceUrl: parsed.SELLER_SERVICE_URL,
   razorpayKeyId: parsed.RAZORPAY_KEY_ID,
   razorpayKeySecret: parsed.RAZORPAY_KEY_SECRET,
   razorpayWebhookSecret: parsed.RAZORPAY_WEBHOOK_SECRET,

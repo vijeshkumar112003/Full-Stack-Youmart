@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </DeskProductMain>
       </div>
       {/* Phones / tablets. */}
-      <div className="mx-auto mt-[6px] max-w-[1240px] px-[12px] lg:hidden">
+      <div className="mx-auto mt-[6px] max-w-[1240px] px-[12px] pb-[66px] lg:hidden">
         <ProductTopBar title={product.title} />
         {/* Like the app: save + share as round buttons on the photo; no categories line, card-icon
             box or second set of Add / Buy buttons (the bottom bar has them). */}

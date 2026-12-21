@@ -337,6 +337,8 @@ export async function searchFiltered(
   price: { min: number; max: number } | null;
   /** Set when the spelling was corrected ("samsng" -> "samsung"). */
   correctedQuery?: string;
+  /** A likely spelling fix that wasn't searched: "Did you mean ...?". */
+  didYouMean?: string;
 }> {
   const attrs = Object.fromEntries(
     Object.entries(f.attributes)
@@ -364,6 +366,7 @@ export async function searchFiltered(
     filters: result.filters ?? [],
     price: result.price ?? null,
     ...(result.correctedQuery ? { correctedQuery: result.correctedQuery } : {}),
+    ...(result.didYouMean ? { didYouMean: result.didYouMean } : {}),
   };
 }
 

@@ -51,6 +51,8 @@ export interface SellerClient {
    * caller-vs-subject design). */
   getByOwner(userId: string): Promise<SellerIdentityView>;
   getActiveList(): Promise<ActiveSellerSummary[]>;
+  /** payment-service: an advertisement's card / UPI payment was captured. Idempotent. */
+  markAdPaid(adId: string): Promise<void>;
 }
 
 /** `baseUrl` (e.g. `SELLER_SERVICE_URL`) is injected by the caller - this
@@ -94,6 +96,16 @@ export function createSellerClient({
         timeoutMs,
       });
       return result.items;
+    },
+
+    async markAdPaid(adId) {
+      await request<unknown>({
+        baseUrl,
+        path: `/sellers/ads/internal/${adId}/paid`,
+        method: 'POST',
+        authToken: authToken(),
+        timeoutMs,
+      });
     },
   };
 }

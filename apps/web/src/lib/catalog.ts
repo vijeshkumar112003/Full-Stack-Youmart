@@ -168,6 +168,8 @@ export async function searchProductsFiltered(
   price: { min: number; max: number } | null;
   /** Set when the spelling was corrected ("samsng" -> "samsung"). */
   correctedQuery?: string;
+  /** A likely spelling fix that wasn't searched: "Did you mean ...?". */
+  didYouMean?: string;
 }> {
   if (!q.trim()) return { products: [], total: 0, filters: [], price: null };
   const result = await catalogApi.search.products({
@@ -183,6 +185,7 @@ export async function searchProductsFiltered(
     filters: result.filters ?? [],
     price: result.price ?? null,
     ...(result.correctedQuery ? { correctedQuery: result.correctedQuery } : {}),
+    ...(result.didYouMean ? { didYouMean: result.didYouMean } : {}),
   };
 }
 

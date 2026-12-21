@@ -60,18 +60,21 @@ function DeskTile({
   icon,
   ariaLabel,
   badge = 0,
+  className = 'flex',
 }: {
   href: string;
   label: [string, string?];
   icon: React.ReactNode;
   ariaLabel?: string;
   badge?: number;
+  /** Display classes - narrower screens hide the less-used tiles (e.g. "hidden min-[1280px]:flex"). */
+  className?: string;
 }) {
   return (
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="flex min-w-[62px] max-w-[84px] flex-col items-center gap-[3px] rounded-[12px] px-[4px] py-[6px] text-brand transition-colors hover:bg-brand-popup-bg"
+      className={`${className} min-w-[56px] max-w-[84px] shrink-0 flex-col items-center gap-[3px] rounded-[12px] px-[4px] py-[6px] text-brand transition-colors hover:bg-brand-popup-bg min-[1280px]:min-w-[62px]`}
     >
       <span className="relative">
         {icon}
@@ -135,14 +138,20 @@ export function SiteHeader() {
           (camera + voice), the app's top tiles, then the app's bottom-bar destinations (desktop has
           no bottom bar). Same icons, same brand blue. */}
       <div className="hidden border-b border-[#e6ecf5] shadow-[0_2px_10px_rgba(1,66,170,0.06)] lg:block">
-        <div className="mx-auto flex h-[84px] max-w-[1440px] items-center gap-[20px] px-[32px]">
-          <Logo className="w-[150px]" priority />
-          <DeliveryBar className="!mt-0 max-w-[260px] shrink self-center" />
-          <LocaleButton variant="pill" className="self-center" />
-          <SearchBar id="search-desktop" size="app" className="min-w-[260px] max-w-[620px] flex-1" />
+        {/* One row that always fits: as the screen narrows (small laptops, 125-150% display
+            scaling) the less-used items step out - QR Login, the language button, the delivery
+            bar, then Track Order / Customer Care - so Alerts, Favourites, Ask, My Cart and You
+            are never pushed off the edge. */}
+        <div className="mx-auto flex h-[84px] max-w-[1440px] items-center gap-[12px] px-[20px] min-[1280px]:gap-[18px] min-[1280px]:px-[32px]">
+          <Logo className="w-[118px] shrink-0 min-[1280px]:w-[150px]" priority />
+          <div className="hidden min-w-0 max-w-[230px] shrink self-center min-[1280px]:block">
+            <DeliveryBar className="!mt-0" />
+          </div>
+          <LocaleButton variant="pill" className="hidden self-center min-[1360px]:flex" />
+          <SearchBar id="search-desktop" size="app" className="min-w-[180px] max-w-[620px] flex-1" />
           <nav aria-label="Quick links" className="ml-auto flex shrink-0 items-center">
-            <DeskTile href="/qr-login" label={['QR', 'Login']} icon={<QrCode aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />} />
-            <DeskTile href={ROUTES.trackOrder} label={['Track', 'Order']} icon={<Package aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />} />
+            <DeskTile className="hidden min-[1440px]:flex" href="/qr-login" label={['QR', 'Login']} icon={<QrCode aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />} />
+            <DeskTile className="hidden min-[1280px]:flex" href={ROUTES.trackOrder} label={['Track', 'Order']} icon={<Package aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />} />
             <DeskTile
               href={ROUTES.notifications}
               label={['Alerts']}
@@ -150,8 +159,8 @@ export function SiteHeader() {
               icon={<Bell aria-hidden="true" className={`size-[24px] ${unread > 0 ? 'fill-brand' : ''}`} strokeWidth={1.8} />}
               badge={unread}
             />
-            <DeskTile href={ROUTES.customerCare} label={['Customer', 'Care']} icon={<Headset aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />} />
-            <span aria-hidden="true" className="mx-[10px] h-[40px] w-px bg-[#e6ecf5]" />
+            <DeskTile className="hidden min-[1280px]:flex" href={ROUTES.customerCare} label={['Customer', 'Care']} icon={<Headset aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />} />
+            <span aria-hidden="true" className="mx-[6px] hidden h-[40px] w-px bg-[#e6ecf5] min-[1280px]:block min-[1280px]:mx-[10px]" />
             <DeskTile
               href={ROUTES.wishlist}
               label={['Favourites']}

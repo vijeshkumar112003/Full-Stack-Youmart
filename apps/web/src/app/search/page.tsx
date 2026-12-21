@@ -59,7 +59,7 @@ export function generateMetadata({ searchParams }: SearchPageProps): Metadata {
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const q = queryOf(searchParams);
   const filters = filtersOf(searchParams);
-  const { products, total, filters: groups, price, correctedQuery } = await searchProductsFiltered(q, 1, filters);
+  const { products, total, filters: groups, price, correctedQuery, didYouMean } = await searchProductsFiltered(q, 1, filters);
   const filtered = Object.keys(filters).some((k) => k !== 'sort' && k !== 'exact');
   // Spelling corrected ("samsng" -> "samsung"): headings show what was searched.
   const shown = correctedQuery ?? q;
@@ -88,6 +88,17 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 <Link href={`/search?${new URLSearchParams({ q, exact: '1' }).toString()}`} className="font-semibold text-brand underline underline-offset-2">
                   {q}
                 </Link>
+              </p>
+            ) : didYouMean ? (
+              <p className="font-ui text-[14px] text-ink-body lg:text-[15px]">
+                Did you mean{' '}
+                <Link
+                  href={`/search?${new URLSearchParams({ q: didYouMean }).toString()}`}
+                  className="font-bold italic text-brand underline underline-offset-2"
+                >
+                  {didYouMean}
+                </Link>
+                ?
               </p>
             ) : null}
             {q && products.length > 0 ? (

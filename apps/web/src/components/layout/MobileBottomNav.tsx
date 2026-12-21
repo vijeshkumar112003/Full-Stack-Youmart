@@ -122,7 +122,7 @@ function isTypingField(el: EventTarget | null): el is HTMLElement {
 
 /** True while a text box has focus. On a phone the keyboard is up then, and the bar would float
  *  over the box being typed in - so it steps aside, and the box is scrolled into view. */
-function useTyping(): boolean {
+export function useTyping(): boolean {
   const [typing, setTyping] = useState(false);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -160,9 +160,9 @@ export function MobileBottomNav() {
   const avatar = useAvatar(signedIn?.id);
   const typing = useTyping();
   const me = signedIn ? { avatar, name: signedIn.name?.trim() || authUserLabel(signedIn) } : null;
-  // Product pages have the app's Add to Cart / Buy Now bar here instead of the tabs.
+  // Product pages keep the tabs too (their Add to Cart / Buy Now bar sits just above them).
   // Checkout has the app's pay bar there instead.
-  if (pathname.startsWith('/product/') || pathname === '/checkout' || typing) return null;
+  if (pathname === '/checkout' || typing) return null;
   // Same as the app: every tab grey, only the page you're on is blue (Ask included).
   const askActive = pathname === '/ask' || pathname.startsWith('/ask/') || pathname === '/ai';
 

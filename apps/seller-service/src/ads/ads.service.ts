@@ -9,8 +9,9 @@ import { paymentClient } from '../serviceClients';
 
 // v1.19 Advertising. Anyone signed in books an ad: an IMAGE ad (1-5 photos, shown as a carousel
 // in Home's "Sponsored" slot) or a VIDEO ad (one video, played in Home's floating video window).
-//   submit (PENDING_REVIEW, free) -> admin APPROVED or REJECTED -> advertiser pays from the YouMart
-//   Wallet (PAID) -> shown from startsAt to endsAt, in whole 24-hour days at AD_PRICE_PER_DAY.
+//   submit (PENDING_REVIEW, free) -> admin APPROVED or REJECTED -> advertiser pays by card / UPI /
+//   net banking through Razorpay (PAID) - never from the wallet, which is only for orders ->
+//   shown from startsAt to endsAt, in whole 24-hour days at AD_PRICE_PER_DAY.
 // One ad per kind at a time: APPROVED (not yet expired) and PAID ads of the same kind never
 // overlap - checked when submitting, approving and paying, under a per-kind advisory lock.
 // An APPROVED ad not paid by its start time EXPIRES (frees its slot); nothing is charged.
@@ -313,10 +314,14 @@ export async function cancelAd(userId: string, adId: string) {
   return { ad: toView(updated) };
 }
 
-export async function payForAd(userId: string, adId: string) {
+/** Step 1 of paying: a Razorpay order for the ad's amount (the browser / app opens Razorpay
+ * Checkout with it). */
+export async function checkoutAd(userId: string, adId: string) {
   const row = await findOwn(userId, adId);
   const state = adState(row);
-  if (state === 'SCHEDULED' || state === 'LIVE') return { ad: toView(row) };
+  if (state === 'SCHEDULED' || state === 'LIVE') {
+    throw new AppError('CONFLICT', 409, 'This ad is already paid.');
+  }
   if (state === 'EXPIRED') {
     throw new AppError('CONFLICT', 409, 'The start time has passed. Please book the ad again.');
   }
@@ -328,18 +333,52 @@ export async function payForAd(userId: string, adId: string) {
     await lockKind(tx, row.kind);
     await assertSlotFree(tx, row.kind, row.startsAt, row.endsAt, row.id);
   });
-  // Idempotent per ad: a retry after a network blip never charges twice.
-  await paymentClient.adPayment(userId, {
+  const checkout = await paymentClient.adCheckout(userId, {
+    adId: row.id,
     amount: row.amount.toFixed(2),
-    idempotencyKey: `ad:${row.id}`,
-    description: `Advertisement ${row.referenceCode} - ${row.days} ${row.days === 1 ? 'day' : 'days'}`,
+    reference: row.referenceCode,
   });
+  return {
+    ...checkout,
+    ad: toView(row),
+    description: `Advertisement ${row.referenceCode} - ${row.days} ${row.days === 1 ? 'day' : 'days'}`,
+  };
+}
+
+/** Marks an approved ad PAID once its card / UPI payment is captured. Idempotent. */
+async function markPaid(row: Row): Promise<Row> {
+  if (row.status === 'PAID') return row;
+  if (row.status !== 'APPROVED') return row;
   const updated = await prisma.adCampaign.update({
     where: { id: row.id },
     data: { status: 'PAID', paidAt: new Date() },
   });
   logger.info({ adId: row.id, amount: row.amount.toFixed(2) }, 'ad paid');
-  return { ad: toView(updated) };
+  return updated;
+}
+
+/** Step 2: after Razorpay Checkout, the app asks us to check the payment went through. */
+export async function payForAd(userId: string, adId: string) {
+  const row = await findOwn(userId, adId);
+  const state = adState(row);
+  if (state === 'SCHEDULED' || state === 'LIVE') return { ad: toView(row) };
+  const { paid } = await paymentClient.adPaymentStatus(row.id);
+  if (!paid) {
+    throw new AppError(
+      'CONFLICT',
+      409,
+      'We have not received the payment yet. If money left your account, it will show here in a few minutes.',
+    );
+  }
+  // Paid (even if the start time passed while paying): the ad runs for the rest of its days.
+  return { ad: toView(await markPaid(row)) };
+}
+
+/** payment-service: Razorpay captured this ad's payment. */
+export async function adPaidByPaymentService(adId: string): Promise<void> {
+  const row = await prisma.adCampaign.findFirst({ where: { id: adId } });
+  if (!row) throw new AppError('NOT_FOUND', 404, 'Ad not found');
+  await markPaid(row);
 }
 
 // --- Shoppers -----------------------------------------------------------------------------------

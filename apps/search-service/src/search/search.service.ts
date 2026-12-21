@@ -43,6 +43,8 @@ export interface SearchProductsResult {
   price?: { min: number; max: number } | null;
   /** Set when the spelling was corrected: what was searched instead ("Showing results for ..."). */
   correctedQuery?: string;
+  /** A likely spelling fix that wasn't searched automatically: "Did you mean ...?" (a link). */
+  didYouMean?: string;
 }
 
 interface TypesenseSearchResponse {
@@ -96,6 +98,9 @@ export interface SearchFilterGroup {
   unit?: string;
   values: FacetCount[];
 }
+
+/** "Did you mean ...?" is offered only when the typed words found fewer products than this. */
+const DID_YOU_MEAN_BELOW = 24;
 
 /** v1 `GET /search/products`, now a thin mapping over the generic browse engine (W3). */
 export async function searchProducts(query: SearchProductsQuery): Promise<SearchProductsResult> {
@@ -158,6 +163,13 @@ export async function searchProducts(query: SearchProductsQuery): Promise<Search
     usedCorrection = false;
   }
 
+  // Not sure enough to search the fix straight away, and few results: offer it as a link.
+  let didYouMean: string | undefined;
+  if (typed && !query.exact && !usedCorrection && result.found < DID_YOU_MEAN_BELOW) {
+    const suggestion = correctQuery(typed, true);
+    if (suggestion.toLowerCase() !== typed.toLowerCase()) didYouMean = suggestion;
+  }
+
   const filters: SearchFilterGroup[] = [];
   if (withFilters) {
     const values = (key: string) => result.facets[key]?.values ?? [];
@@ -206,6 +218,7 @@ export async function searchProducts(query: SearchProductsQuery): Promise<Search
     page: result.page,
     perPage: result.perPage,
     ...(usedCorrection && corrected ? { correctedQuery: corrected } : {}),
+    ...(didYouMean ? { didYouMean } : {}),
   };
 }
 

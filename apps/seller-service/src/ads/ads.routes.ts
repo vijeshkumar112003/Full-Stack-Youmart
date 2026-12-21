@@ -1,6 +1,6 @@
 import express, { Router } from 'express';
 import { AppError } from '@youmart/errors';
-import { requireAdmin, requireAuth } from '../authMiddleware';
+import { requireAdmin, requireAuth, requireServiceAuth } from '../authMiddleware';
 import { requireUserId } from '../authToken';
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPES, mediaFile, saveUpload } from './ad-media';
 import {
@@ -8,10 +8,12 @@ import {
   AvailabilityQuery,
   CreateAdBody,
   ReasonBody,
+  adPaidByPaymentService,
   adminListAds,
   approveAd,
   availability,
   cancelAd,
+  checkoutAd,
   createAd,
   listMyAds,
   liveAds,
@@ -73,6 +75,17 @@ adsRouter.get('/mine', requireAuth, async (req, res) => {
 
 adsRouter.post('/', requireAuth, async (req, res) => {
   res.status(201).json(await createAd(requireUserId(req), CreateAdBody.parse(req.body)));
+});
+
+// payment-service: an ad's card / UPI payment was captured (never reachable from outside).
+adsRouter.post('/internal/:id/paid', requireServiceAuth, async (req, res) => {
+  await adPaidByPaymentService(idParam(req.params.id));
+  res.status(200).json({ paid: true });
+});
+
+// Paying: 1) a Razorpay order to pay with, 2) after paying, confirm it went through.
+adsRouter.post('/:id/checkout', requireAuth, async (req, res) => {
+  res.status(200).json(await checkoutAd(requireUserId(req), idParam(req.params.id)));
 });
 
 adsRouter.post('/:id/pay', requireAuth, async (req, res) => {

@@ -1,4 +1,8 @@
-import { createOrderClient, type ServiceAuthOptions } from '@youmart/service-client';
+import {
+  createOrderClient,
+  createSellerClient,
+  type ServiceAuthOptions,
+} from '@youmart/service-client';
 import { config } from './config';
 
 // Ch6.5 - self-minted short-lived service token attached to every internal
@@ -19,3 +23,12 @@ export const orderClient = createOrderClient({
   timeoutMs: config.serviceHttpTimeoutMs,
   serviceAuth,
 });
+
+/** Ads paid by card / UPI: tells seller-service the ad is paid (null = not configured). */
+export const sellerClient = config.sellerServiceUrl
+  ? createSellerClient({
+      baseUrl: config.sellerServiceUrl,
+      timeoutMs: config.serviceHttpTimeoutMs,
+      serviceAuth,
+    })
+  : null;

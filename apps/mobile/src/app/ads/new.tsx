@@ -126,7 +126,7 @@ function Done({ ad, onDone }: { ad: AdView; onDone: () => void }) {
         <Text style={styles.doneTitle}>Sent for review</Text>
         <Text style={styles.doneText}>
           “{ad.headline}” is with our team. Once it&apos;s approved you&apos;ll pay{' '}
-          {rupees(ad.amount)} from your YouMart Wallet to book it.
+          {rupees(ad.amount)} by UPI, card or net banking to book it.
         </Text>
         <View style={styles.doneCard}>
           {[

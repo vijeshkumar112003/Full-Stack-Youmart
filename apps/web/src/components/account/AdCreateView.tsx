@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, Check, ExternalLink, Images, Loader2, Megaphone, Minus, PlayCircle, Plus, Rocket, Send, ShieldCheck, Trash2, UploadCloud, Wallet } from 'lucide-react';
+import { AlertCircle, Check, ExternalLink, Images, Loader2, Megaphone, Minus, PlayCircle, Plus, Rocket, Send, ShieldCheck, Trash2, UploadCloud, CreditCard } from 'lucide-react';
 import { ApiError, ROUTES, defaultAdLayout, formatMoney, type AdAvailability, type AdKind, type AdLayout, type AdView, type Money } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { AD_MAX_DAYS, AD_MAX_IMAGES, adAspect, detectLayout, uploadAdMedia } from '@/lib/ads';
@@ -196,12 +196,12 @@ export function AdCreateView() {
             <p className="text-[20px] font-semibold text-heading lg:text-[24px] lg:font-bold">Thanks - we&rsquo;ve got your ad</p>
             <p className="mt-[6px] max-w-[480px] text-[14.5px] text-ink-muted">
               Reference <strong className="text-heading">{done.referenceCode}</strong>. We&rsquo;ll review it soon; once it&rsquo;s approved, pay{' '}
-              <strong className="text-heading">{formatMoney(done.amount)}</strong> from your YouMart Wallet before {dateTime(done.startsAt)} to book the slot.
+              <strong className="text-heading">{formatMoney(done.amount)}</strong> by UPI, card or net banking before {dateTime(done.startsAt)} to book the slot.
             </p>
             <ol className="mt-[22px] hidden w-full max-w-[620px] grid-cols-3 gap-[10px] lg:grid">
               {[
                 { Icon: ShieldCheck, title: 'We review it', text: 'Usually within a few hours', on: true },
-                { Icon: Wallet, title: 'You pay', text: `${formatMoney(done.amount)} from your wallet`, on: false },
+                { Icon: CreditCard, title: 'You pay', text: `${formatMoney(done.amount)} by UPI or card`, on: false },
                 { Icon: Rocket, title: 'It goes live', text: dateTime(done.startsAt), on: false },
               ].map(({ Icon, title, text, on }) => (
                 <li key={title} className={`rounded-[16px] px-[12px] py-[12px] ${on ? 'bg-[#f5f0ff] ring-1 ring-[#c4b5fd]' : 'bg-[#f8f7fd]'}`}>
@@ -214,9 +214,6 @@ export function AdCreateView() {
             <div className="mt-[20px] flex gap-[10px]">
               <Link href={ROUTES.ads} className={BTN_PRIMARY}>
                 See my ads
-              </Link>
-              <Link href={`${ROUTES.wallet}?add=1`} className={BTN_SECONDARY}>
-                Add money to wallet
               </Link>
             </div>
           </div>
@@ -690,7 +687,7 @@ export function AdCreateView() {
               </div>
             </dl>
             <p className="mt-[8px] flex items-center gap-[6px] text-[12px] text-ink-muted">
-              <Wallet aria-hidden="true" className="hidden size-[13px] lg:block" /> Paid from your YouMart Wallet after approval.
+              <CreditCard aria-hidden="true" className="hidden size-[13px] lg:block" /> Paid by UPI, card or net banking after approval.
             </p>
             {error ? <Banner tone="error">{error}</Banner> : null}
             {missing.length ? <p className="mt-[10px] text-[12.5px] text-ink-muted lg:hidden">Still needed: {missing.join(', ')}.</p> : null}

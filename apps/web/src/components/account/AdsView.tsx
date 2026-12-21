@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, Image as ImageIcon, Loader2, Megaphone, Plus, Rocket, ShieldCheck, Video, Wallet } from 'lucide-react';
+import { CalendarDays, CreditCard, Image as ImageIcon, Loader2, Megaphone, Plus, Rocket, ShieldCheck, Video } from 'lucide-react';
 import { ApiError, ROUTES, formatMoney, type AdState, type AdView } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { payForAd } from '@/lib/ad-payment';
+import { useSession } from '@/lib/session';
 import { adUrl } from '@/lib/ads';
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_SMALL, Banner, Dialog, EmptyState, PageHeader, Panel, Pill, Skeleton, dateTime, type PillTone } from './ui';
 import { useDesktop } from '@/components/checkout/DeskCheckout';
@@ -26,7 +28,7 @@ const STEPS = [
   { Icon: Megaphone, title: 'Create your ad', text: 'Photos or a video, a headline and a link.' },
   { Icon: CalendarDays, title: 'Pick your days', text: 'Choose a start time and how many days.' },
   { Icon: ShieldCheck, title: 'We review it', text: 'Usually within a few hours.' },
-  { Icon: Wallet, title: 'Pay & go live', text: 'Pay from your YouMart Wallet once approved.' },
+  { Icon: CreditCard, title: 'Pay & go live', text: 'Pay by UPI, card or net banking once approved.' },
 ];
 
 /** v1.19 Advertise on YouMart: how it works, and the advertiser's ads - pay, cancel, see why one was rejected. */
@@ -35,6 +37,8 @@ export function AdsView() {
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ ad: AdView; action: 'pay' | 'cancel' } | null>(null);
   const desk = useDesktop();
+  const session = useSession();
+  const user = session.status === 'authenticated' ? session.user : null;
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -56,8 +60,20 @@ export function AdsView() {
     setBusy(ad.adId);
     setMessage(null);
     try {
-      if (action === 'pay') await api.ads.pay(ad.adId);
-      else await api.ads.cancel(ad.adId);
+      if (action === 'pay') {
+        // Card / UPI / net banking through Razorpay - never the wallet.
+        setConfirm(null);
+        const paid = await payForAd(ad, {
+          name: user?.name ?? undefined,
+          email: user?.email ?? undefined,
+          contact: user?.phone ?? undefined,
+        });
+        if (paid.kind !== 'paid') {
+          setMessage({ tone: paid.kind === 'pending' ? 'success' : 'error', text: paid.message });
+          await load();
+          return;
+        }
+      } else await api.ads.cancel(ad.adId);
       setConfirm(null);
       setMessage({
         tone: 'success',
@@ -171,7 +187,7 @@ export function AdsView() {
                         <div className="mt-[10px] flex gap-[8px]">
                           {ad.state === 'AWAITING_PAYMENT' ? (
                             <button type="button" onClick={() => setConfirm({ ad, action: 'pay' })} disabled={busy !== null} className={`${BTN_SMALL} !border-brand !bg-brand !text-white`}>
-                              <Wallet aria-hidden="true" className="size-[13px]" /> Pay {formatMoney(ad.amount)}
+                              <CreditCard aria-hidden="true" className="size-[13px]" /> Pay {formatMoney(ad.amount)}
                             </button>
                           ) : null}
                           <button type="button" onClick={() => setConfirm({ ad, action: 'cancel' })} disabled={busy !== null} className={`${BTN_SMALL} hover:!border-woo-error hover:!text-woo-error`}>
@@ -195,7 +211,7 @@ export function AdsView() {
         title={confirm?.action === 'pay' ? 'Pay for this ad?' : 'Cancel this ad?'}
         description={
           confirm?.action === 'pay'
-            ? `${formatMoney(confirm.ad.amount)} will be taken from your YouMart Wallet and your slot booked.`
+            ? `Pay ${formatMoney(confirm.ad.amount)} by UPI, card or net banking to book your slot.`
             : 'It won’t be shown, and nothing is charged.'
         }
         footer={
@@ -205,18 +221,14 @@ export function AdsView() {
             </button>
             <button type="button" onClick={() => void act()} disabled={busy !== null} className={BTN_PRIMARY}>
               {busy ? <Loader2 aria-hidden="true" className="size-[16px] animate-spin" /> : null}
-              {confirm?.action === 'pay' ? 'Pay from wallet' : 'Cancel ad'}
+              {confirm?.action === 'pay' ? `Pay ${formatMoney(confirm.ad.amount)}` : 'Cancel ad'}
             </button>
           </>
         }
       >
         {confirm?.action === 'pay' ? (
           <p className="text-[13.5px] text-ink-muted">
-            Not enough in your wallet?{' '}
-            <Link href={`${ROUTES.wallet}?add=1`} className="font-semibold text-brand hover:underline">
-              Add money first
-            </Link>
-            .
+            Secure payment by Razorpay. Your YouMart Wallet is not used for ads.
           </p>
         ) : null}
       </Dialog>

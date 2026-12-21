@@ -19,6 +19,7 @@ export type TemplateKey =
   | 'CART_NUDGE_2'
   | 'WELCOME'
   | 'COD_CONFIRM'
+  | 'ORDER_CONFIRM_DATE'
   | 'READY_TO_SHIP'
   | 'DELIVERY_FAILED'
   | 'ORDER_FEEDBACK'
@@ -539,6 +540,34 @@ const templates: Record<TemplateKey, Partial<Record<RenderableChannel, ChannelRe
             singleLine(data.customerName ?? 'there', 40) || 'there',
             singleLine(data.orderNumber, 40),
             String(data.amount),
+          ],
+        },
+      };
+    },
+  },
+
+  // "youmart_order_confirm_date" (UTILITY, quick-reply buttons "Confirm order" / "Change date" /
+  // "Cancel order"): "Hi {{1}}, thank you for your YouMart order {{2}} of Rs {{3}} ({{4}}). It will
+  // be delivered on {{5}}. Please confirm your order, or choose a later delivery date."
+  // Sent by an admin after fixing the delivery date; the tap comes back through the inbound
+  // webhook (whatsapp/whatsapp-questions.service.ts).
+  ORDER_CONFIRM_DATE: {
+    WHATSAPP: (data) => {
+      if (!config.msg91WhatsappOrderConfirmDateTemplate) {
+        throw new TemplateUnavailableError('no ORDER_CONFIRM_DATE WhatsApp template configured');
+      }
+      return {
+        channel: 'WHATSAPP',
+        templateName: config.msg91WhatsappOrderConfirmDateTemplate,
+        namespace: config.msg91WhatsappNamespace,
+        category: 'UTILITY',
+        components: {
+          bodyParams: [
+            singleLine(data.customerName ?? 'there', 40) || 'there',
+            singleLine(data.orderNumber, 40),
+            String(data.amount),
+            singleLine(data.paymentLabel, 30),
+            singleLine(data.deliveryDate, 40),
           ],
         },
       };

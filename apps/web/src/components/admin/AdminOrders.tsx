@@ -8,6 +8,7 @@ import { formatMoney } from '@youmart/shared-client';
 import {
   adminFetch,
   fmtDateTime,
+  fmtDay,
   orderStage,
   type AdminOrderListItem,
   type OrderStage,
@@ -28,7 +29,9 @@ import {
   td,
   useAdminData,
   useDebounced,
+  useToast,
 } from './ui';
+import { ShippingSheetExport } from './ShippingSheetExport';
 
 const STAGES: Array<{ value: OrderStage; label: string }> = [
   { value: 'ALL', label: 'All' },
@@ -41,6 +44,7 @@ const STAGES: Array<{ value: OrderStage; label: string }> = [
 ];
 
 export function AdminOrders() {
+  const toast = useToast();
   const params = useSearchParams();
   const router = useRouter();
   const stage = (STAGES.find((s) => s.value === params.get('stage'))?.value ?? 'ALL') as OrderStage;
@@ -95,7 +99,12 @@ export function AdminOrders() {
       <PageHeader
         title="Orders"
         subtitle="Pack, ship and deliver: open an order to work on it."
-        actions={<SearchInput value={q} onChange={setQ} placeholder="Order no., customer name or phone" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-[8px]">
+            <SearchInput value={q} onChange={setQ} placeholder="Order no., customer name or phone" />
+            <ShippingSheetExport onError={toast.fail} />
+          </div>
+        }
       />
       <div className="mb-[14px] flex flex-wrap items-center justify-between gap-[10px]">
         <Tabs value={stage} onChange={(v) => setParam('stage', v)} tabs={STAGES} />
@@ -118,7 +127,7 @@ export function AdminOrders() {
           <Empty icon={PackageSearch} title="No orders here" text={query ? 'Try a different search.' : 'Orders in this stage will show up here.'} />
         ) : (
           <>
-            <Table head={['', 'Order', 'Placed', 'Customer', 'Items', 'Amount', 'Payment', 'Status']}>
+            <Table head={['', 'Order', 'Placed', 'Delivery', 'Customer', 'Items', 'Amount', 'Payment', 'Status']}>
               {items.map((o) => {
                 const s = orderStage(o);
                 return (
@@ -145,6 +154,20 @@ export function AdminOrders() {
                       )}
                     </td>
                     <td className={`${td} whitespace-nowrap text-[#6b7891]`}>{fmtDateTime(o.createdAt)}</td>
+                    <td className={`${td} whitespace-nowrap`}>
+                      {o.deliveryDate ? (
+                        <>
+                          <p className="font-medium text-[#0b1b3f]">{fmtDay(o.deliveryDate).replace(/ \d{4}$/, '')}</p>
+                          <p className={`text-[11.5px] font-semibold ${o.customerConfirmed ? 'text-[#137a3f]' : 'text-[#9a6200]'}`}>
+                            {o.customerConfirmed ? 'Confirmed' : 'Awaiting reply'}
+                          </p>
+                        </>
+                      ) : o.status === 'CONFIRMED' ? (
+                        <span className="text-[12px] font-semibold text-[#b42318]">Set date</span>
+                      ) : (
+                        <span className="text-[#8a95ab]">—</span>
+                      )}
+                    </td>
                     <td className={td}>
                       <p className="font-medium text-[#0b1b3f]">{o.customerName ?? '—'}</p>
                       <p className="text-[12px] text-[#7a86a0]">
@@ -177,6 +200,7 @@ export function AdminOrders() {
           </>
         )}
       </Card>
+      {toast.node}
     </>
   );
 }

@@ -30,6 +30,8 @@ import {
 import { api } from '@/lib/api';
 import { useAdmin } from './AdminShell';
 import { ShareProductButton } from './ShareProductButton';
+import { DeliveryDateCard } from './DeliveryDateCard';
+import { ShippingSheetCard } from './ShippingSheetCard';
 import {
   Badge,
   Button,
@@ -340,6 +342,14 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
               ))}
             </ul>
           </Card>
+          {canPack && (
+            <ShippingSheetCard
+              orderId={o.orderId}
+              adminName={session.admin.name}
+              onSaved={toast.ok}
+              onError={toast.fail}
+            />
+          )}
 
           <Card title="Timeline">
             <ol className="px-[20px] py-[16px]">
@@ -367,6 +377,15 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
         </div>
 
         <div className="flex flex-col gap-[16px]">
+          <DeliveryDateCard
+            order={o}
+            canSend={canPack}
+            onSent={async (message) => {
+              toast.ok(message);
+              await order.reload();
+            }}
+            onError={toast.fail}
+          />
           <Card title="Customer">
             <div className="flex flex-col gap-[10px] px-[20px] py-[16px] text-[14px]">
               <p className="text-[15px] font-semibold text-[#0b1b3f]">{address?.fullName ?? 'Customer'}</p>

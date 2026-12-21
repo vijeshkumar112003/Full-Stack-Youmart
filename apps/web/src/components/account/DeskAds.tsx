@@ -21,7 +21,7 @@ import {
   ShieldCheck,
   TriangleAlert,
   Video,
-  Wallet,
+  CreditCard,
   type LucideIcon,
 } from 'lucide-react';
 import { ROUTES, formatMoney, type AdKind, type AdState, type AdView, type Money } from '@youmart/shared-client';
@@ -51,7 +51,7 @@ const STATE: Record<AdState, { label: string; fg: string; bg: string; Icon: Luci
 const STEPS: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: Images, title: 'Create', text: 'Upload up to 5 photos or one video, a headline and a link' },
   { Icon: ShieldCheck, title: 'Review', text: 'Our team checks it - usually within a few hours' },
-  { Icon: Wallet, title: 'Pay', text: 'Only after approval, from your YouMart Wallet' },
+  { Icon: CreditCard, title: 'Pay', text: 'Only after approval, by UPI, card or net banking' },
   { Icon: Rocket, title: 'Go live', text: 'Shown to every shopper on the app and the website' },
 ];
 
@@ -85,7 +85,7 @@ export function DeskAds({
     { label: 'Live now', value: count(['LIVE']), fg: '#047857', bg: '#d1fae5', Icon: Radio },
     { label: 'Scheduled', value: count(['SCHEDULED']), fg: '#6d28d9', bg: '#ede9fe', Icon: CalendarDays },
     { label: 'In review', value: count(['IN_REVIEW']), fg: '#b45309', bg: '#fef3c7', Icon: Clock },
-    { label: 'Waiting for payment', value: count(['AWAITING_PAYMENT']), fg: '#1d4ed8', bg: '#dbeafe', Icon: Wallet },
+    { label: 'Waiting for payment', value: count(['AWAITING_PAYMENT']), fg: '#1d4ed8', bg: '#dbeafe', Icon: CreditCard },
   ];
 
   return (
@@ -306,7 +306,7 @@ export function DeskAds({
                           disabled={busy !== null}
                           className="flex h-[42px] flex-[2] items-center justify-center gap-[6px] rounded-[12px] bg-brand text-[14px] font-bold text-white shadow-[0_8px_16px_rgba(1,66,170,0.28)] hover:bg-[#013a96] disabled:opacity-60"
                         >
-                          <Wallet aria-hidden="true" className="size-[15px]" /> Pay {formatMoney(ad.amount)}
+                          <CreditCard aria-hidden="true" className="size-[15px]" /> Pay {formatMoney(ad.amount)}
                         </button>
                       ) : null}
                     </div>

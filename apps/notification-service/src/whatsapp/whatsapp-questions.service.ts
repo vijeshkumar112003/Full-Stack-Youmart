@@ -13,9 +13,11 @@ import { createTicket } from '../support/ticket.service';
 // it is matched to that phone number's newest open question. Matching uses the phone and the
 // button's text, so it works whatever button payload MSG91 passes along.
 
-export type QuestionKind = 'COD_CONFIRM' | 'READY_TO_SHIP' | 'DELIVERY_FAILED' | 'ORDER_FEEDBACK';
+export type QuestionKind =
+  'COD_CONFIRM' | 'ORDER_CONFIRM_DATE' | 'READY_TO_SHIP' | 'DELIVERY_FAILED' | 'ORDER_FEEDBACK';
 const KINDS = new Set<string>([
   'COD_CONFIRM',
+  'ORDER_CONFIRM_DATE',
   'READY_TO_SHIP',
   'DELIVERY_FAILED',
   'ORDER_FEEDBACK',
@@ -34,10 +36,14 @@ export function isQuestion(templateKey: string): templateKey is QuestionKind {
   return KINDS.has(templateKey);
 }
 
+/** Questions an admin may send again (a new delivery date replaces the earlier one). */
+const RESENDABLE = new Set<string>(['ORDER_CONFIRM_DATE']);
+
 /** True when this question was already sent for this order (each is asked once per order). */
 export async function alreadyAsked(payload: NotificationJob): Promise<boolean> {
   const orderId = payload.data.orderId;
   if (!isQuestion(payload.templateKey) || typeof orderId !== 'string') return false;
+  if (RESENDABLE.has(payload.templateKey)) return false;
   const found = await prisma.whatsappQuestion.findFirst({
     where: { kind: payload.templateKey, orderId },
     select: { id: true },
@@ -49,6 +55,18 @@ export async function alreadyAsked(payload: NotificationJob): Promise<boolean> {
 export async function recordQuestion(payload: NotificationJob): Promise<void> {
   if (!isQuestion(payload.templateKey)) return;
   const { orderId, orderNumber } = payload.data;
+  // Sent again with a new date: the earlier question (and a half-answered "pick a date" /
+  // "why cancel?") no longer counts.
+  if (RESENDABLE.has(payload.templateKey) && typeof orderId === 'string') {
+    await prisma.whatsappQuestion.updateMany({
+      where: {
+        orderId,
+        status: 'OPEN',
+        kind: { in: [payload.templateKey, 'DELIVERY_DATE', 'CANCEL_REASON'] },
+      },
+      data: { status: 'ANSWERED', answer: 'replaced by a newer message', answeredAt: new Date() },
+    });
+  }
   await prisma.whatsappQuestion.create({
     data: {
       phone: phoneDigits(payload.to),
@@ -154,6 +172,12 @@ const BUTTONS: Record<QuestionKind, Record<string, Answer>> = {
     'confirm order': { kind: 'order', action: 'CONFIRM' },
     'cancel order': { kind: 'cancel' },
   },
+  ORDER_CONFIRM_DATE: {
+    'confirm order': { kind: 'order', action: 'CONFIRM' },
+    'change date': { kind: 'date' },
+    'change delivery date': { kind: 'date' },
+    'cancel order': { kind: 'cancel' },
+  },
   READY_TO_SHIP: {
     'deliver this order': { kind: 'order', action: 'CONFIRM' },
     'cancel order': { kind: 'cancel' },
@@ -169,8 +193,9 @@ const BUTTONS: Record<QuestionKind, Record<string, Answer>> = {
 };
 
 type Answer =
-  | { kind: 'order'; action: Exclude<WhatsappOrderAction, 'CANCEL'> }
+  | { kind: 'order'; action: 'CONFIRM' | 'RETRY_DELIVERY' }
   | { kind: 'cancel' }
+  | { kind: 'date' }
   | { kind: 'feedback'; good: boolean };
 
 export function answerFor(kind: QuestionKind, reply: string): Answer | null {
@@ -186,6 +211,7 @@ export function answerFor(kind: QuestionKind, reply: string): Answer | null {
 export const CANCEL_REASONS = [
   'Ordered by mistake',
   'Found a better price elsewhere',
+  "The delivery date doesn't suit me",
   'Delivery is taking too long',
   'Changed my mind',
 ] as const;
@@ -215,6 +241,40 @@ export function reasonFrom(reply: string): string | null | 'invalid' {
   if (/^other$/i.test(t)) return null;
   if (t.length < 3) return 'invalid';
   return t.replace(/\s+/g, ' ').slice(0, 150);
+}
+
+// "Change date": the customer picks one of the days after the date we gave (never earlier).
+const DAY_MS = 86_400_000;
+const dayToDate = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
+/** "Wed, 24 Dec". */
+const prettyDay = (iso: string) =>
+  dayToDate(iso).toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+/** The 5 days after `iso` (must match order-service's laterDays). */
+export function laterDays(iso: string, count = 5): string[] {
+  const start = dayToDate(iso).getTime();
+  return Array.from({ length: count }, (_, i) =>
+    new Date(start + (i + 1) * DAY_MS).toISOString().slice(0, 10),
+  );
+}
+
+const DATE_PROMPT = (orderNumber: string, current: string) =>
+  [
+    `📅 Your order ${orderNumber} is planned for ${prettyDay(current)}. Which day suits you better?`,
+    '',
+    'Reply with a number:',
+    ...laterDays(current).map((d, i) => `${i + 1}. ${prettyDay(d)}`),
+  ].join('\n');
+
+/** The picked day from a reply "1".."5" (null = not understood). */
+export function pickedDay(reply: string, current: string): string | null {
+  const n = /^\s*(\d)\s*[.)]?\s*$/.exec(reply)?.[1];
+  if (!n) return null;
+  return laterDays(current)[Number(n) - 1] ?? null;
 }
 
 /** A plain text reply in the chat (allowed for 24 hours after the customer's own message). */
@@ -264,12 +324,20 @@ async function actOnOrder(
   phone: string,
   action: WhatsappOrderAction,
   reason?: string,
+  date?: string,
 ): Promise<string> {
   const orderNumber = question.orderNumber ?? '';
   if (!question.orderId) return 'ignored: question has no order';
-  const result = await orderClient.whatsappAnswer(question.orderId, action, reason);
+  const result = await orderClient.whatsappAnswer(question.orderId, action, reason, date);
+  const on = result.deliveryDate
+    ? ` It will be delivered on ${prettyDay(result.deliveryDate)}.`
+    : '';
   const messages: Record<typeof result.outcome, string> = {
-    CONFIRMED: `✅ Thank you! Your order ${orderNumber} is confirmed. We'll message you when it ships.`,
+    CONFIRMED: `✅ Thank you! Your order ${orderNumber} is confirmed.${on} We'll message you when it ships.`,
+    DATE_CHANGED: `✅ Done! Your order ${orderNumber} is confirmed and will be delivered on ${
+      result.deliveryDate ? prettyDay(result.deliveryDate) : 'the day you picked'
+    }. We'll message you when it ships.`,
+    DATES: '',
     // A direct cancellation sends the "order cancelled" WhatsApp on its own.
     CANCELLED: '',
     CANCEL_REQUESTED: `We've received your request to cancel order ${orderNumber}. Our team will confirm it shortly and the refund follows.`,
@@ -293,10 +361,12 @@ export async function handleInbound(body: Json): Promise<string> {
   });
   // A typed message answers a pending "why cancel?"; a button tap answers the newest question
   // that has that button (the customer may have questions open for several orders).
+  const typedAnswer = (q: { kind: string }) =>
+    q.kind === 'CANCEL_REASON' || q.kind === 'DELIVERY_DATE';
   const question =
-    (!isButton ? open.find((q) => q.kind === 'CANCEL_REASON') : undefined) ??
+    (!isButton ? open.find(typedAnswer) : undefined) ??
     open.find((q) => KINDS.has(q.kind) && answerFor(q.kind as QuestionKind, reply) !== null) ??
-    (isButton ? open.find((q) => q.kind === 'CANCEL_REASON') : undefined);
+    (isButton ? open.find(typedAnswer) : undefined);
   if (!question) return `ignored: "${reply.slice(0, 40)}" answers no open question for this number`;
   const orderNumber = question.orderNumber ?? '';
 
@@ -322,6 +392,27 @@ export async function handleInbound(body: Json): Promise<string> {
     return actOnOrder(question, phone, 'CANCEL', reason);
   }
 
+  // Waiting for the new delivery day (a number from the list).
+  if (question.kind === 'DELIVERY_DATE') {
+    if (!question.orderId) return 'ignored: question has no order';
+    const now = await orderClient.whatsappAnswer(question.orderId, 'DATE_OPTIONS');
+    if (now.outcome === 'TOO_LATE' || !now.deliveryDate) {
+      await claim(question, reply);
+      await replyText(
+        phone,
+        `Sorry, order ${orderNumber} can't be changed now. For help, open ${orderLink(orderNumber)}`,
+      );
+      return 'delivery date: too late';
+    }
+    const day = isButton ? null : pickedDay(reply, now.deliveryDate);
+    if (!day) {
+      await replyText(phone, DATE_PROMPT(orderNumber, now.deliveryDate));
+      return 'delivery date: asked again';
+    }
+    if (!(await claim(question, reply))) return 'ignored: already answered';
+    return actOnOrder(question, phone, 'CHANGE_DATE', undefined, day);
+  }
+
   const kind = question.kind as QuestionKind;
   if (!KINDS.has(kind)) return `ignored: unknown question kind ${kind}`;
   const answer = answerFor(kind, reply);
@@ -341,6 +432,29 @@ export async function handleInbound(body: Json): Promise<string> {
     });
     await replyText(phone, REASON_PROMPT(orderNumber));
     return `${kind}: cancel -> asked for the reason`;
+  }
+
+  if (answer.kind === 'date') {
+    if (!question.orderId) return 'ignored: question has no order';
+    const now = await orderClient.whatsappAnswer(question.orderId, 'DATE_OPTIONS');
+    if (now.outcome === 'TOO_LATE' || !now.deliveryDate) {
+      await replyText(
+        phone,
+        `Sorry, order ${orderNumber} can't be changed now. For help, open ${orderLink(orderNumber)}`,
+      );
+      return `${kind}: change date -> too late`;
+    }
+    await prisma.whatsappQuestion.create({
+      data: {
+        phone,
+        kind: 'DELIVERY_DATE',
+        userId: question.userId,
+        orderId: question.orderId,
+        orderNumber: question.orderNumber,
+      },
+    });
+    await replyText(phone, DATE_PROMPT(orderNumber, now.deliveryDate));
+    return `${kind}: change date -> asked for the day`;
   }
 
   if (answer.kind === 'feedback') {

@@ -61,6 +61,13 @@ export interface PaymentClient {
     userId: string,
     input: { amount: Money; idempotencyKey: string; description: string },
   ): Promise<{ charged: Money; balance: Money }>;
+  /** Ads are paid by card / UPI: a Razorpay order for the ad's amount (Razorpay Checkout opens it). */
+  adCheckout(
+    userId: string,
+    input: { adId: string; amount: Money; reference: string },
+  ): Promise<{ razorpayOrderId: string; razorpayKeyId: string; amountPaise: number; currency: string }>;
+  /** Whether the ad has a captured card / UPI payment. */
+  adPaymentStatus(adId: string): Promise<{ paid: boolean }>;
   /** v1.17 Refer & Earn: pay a reward into the referrer's wallet (CREDIT) or take it back after a
    * return (DEBIT, capped at the spendable balance). Idempotent on `idempotencyKey`. */
   referralEntry(
@@ -171,6 +178,32 @@ export function createPaymentClient({
         path: `/wallet/internal/users/${userId}/ad-payment`,
         method: 'POST',
         body: input,
+        authToken: authToken(),
+        timeoutMs,
+      });
+    },
+
+    adCheckout(userId, input) {
+      return request<{
+        razorpayOrderId: string;
+        razorpayKeyId: string;
+        amountPaise: number;
+        currency: string;
+      }>({
+        baseUrl,
+        path: `/wallet/internal/users/${userId}/ad-checkout`,
+        method: 'POST',
+        body: input,
+        authToken: authToken(),
+        timeoutMs,
+      });
+    },
+
+    adPaymentStatus(adId) {
+      return request<{ paid: boolean }>({
+        baseUrl,
+        path: `/wallet/internal/ads/${adId}/payment`,
+        method: 'GET',
         authToken: authToken(),
         timeoutMs,
       });

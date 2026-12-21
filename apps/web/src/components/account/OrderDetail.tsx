@@ -319,6 +319,19 @@ export function OrderDetail({ orderNumber }: { orderNumber: string }) {
               <dt className="text-ink-muted">Placed on</dt>
               <dd className="font-semibold text-heading">{dateTime(order.createdAt)}</dd>
             </div>
+            {order.deliveryDate && order.status !== 'CANCELLED' ? (
+              <div>
+                <dt className="text-ink-muted">Delivery by</dt>
+                <dd className="font-semibold text-[#137a3f]">
+                  {new Date(`${order.deliveryDate}T00:00:00Z`).toLocaleDateString('en-IN', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    timeZone: 'UTC',
+                  })}
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt className="text-ink-muted">Total</dt>
               <dd className="font-semibold tabular-nums text-heading">
