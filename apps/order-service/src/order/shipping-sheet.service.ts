@@ -67,7 +67,14 @@ export interface ShippingSheetAuto {
   status: string;
   customerName: string | null;
   mobile: string | null;
-  products: Array<{ title: string; quantity: number; unitPrice: Money; lineTotal: Money }>;
+  products: Array<{
+    title: string;
+    quantity: number;
+    unitPrice: Money;
+    lineTotal: Money;
+    /** The line's status (CANCELLED / RETURNED lines are not money earned). */
+    status: string;
+  }>;
   /** What the customer pays for the products (after any coupon). */
   sellingPrice: Money;
   orderValue: Money;
@@ -93,6 +100,7 @@ const SHEET_INCLUDE = {
       unitPrice: true,
       lineTotal: true,
       discount: true,
+      sellerStatus: true,
     },
   },
   shippingSheet: true,
@@ -133,6 +141,7 @@ function toView(order: OrderWithSheet): ShippingSheetView {
         quantity: i.quantity,
         unitPrice: decimalToMoney(i.unitPrice),
         lineTotal: decimalToMoney(i.lineTotal),
+        status: i.sellerStatus,
       })),
       sellingPrice: selling.toFixed(2) as Money,
       orderValue: decimalToMoney(order.grandTotal),

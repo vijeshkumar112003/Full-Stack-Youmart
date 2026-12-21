@@ -52,7 +52,7 @@ export function ShippingSheetCard({
 }: {
   orderId: string;
   adminName: string;
-  onSaved: (message: string) => void;
+  onSaved: (message: string, view: ShippingSheetView) => void;
   onError: (error: unknown) => void;
 }) {
   const [view, setView] = useState<ShippingSheetView | null>(null);
@@ -144,7 +144,7 @@ export function ShippingSheetCard({
       });
       setView(saved);
       setDraft(toDraft(saved.sheet));
-      onSaved('Shipping sheet saved');
+      onSaved('Shipping sheet saved', saved);
     } catch (e) {
       onError(e);
     } finally {

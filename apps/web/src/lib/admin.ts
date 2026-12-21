@@ -199,7 +199,13 @@ export interface ShippingSheetView {
     status: string;
     customerName: string | null;
     mobile: string | null;
-    products: Array<{ title: string; quantity: number; unitPrice: Money; lineTotal: Money }>;
+    products: Array<{
+      title: string;
+      quantity: number;
+      unitPrice: Money;
+      lineTotal: Money;
+      status: string;
+    }>;
     sellingPrice: Money;
     orderValue: Money;
     paymentMethod: 'ONLINE' | 'COD';
@@ -214,6 +220,38 @@ export interface ShippingSheetSuggestions {
   suppliers: Array<{ name: string; phone: string | null; pickupAddress: string | null }>;
   banks: string[];
   shippingServices: string[];
+}
+
+/** One order on the Profit & Loss page (GET /orders/admin/profit-loss). Amounts in rupees. */
+export interface ProfitLossRow {
+  orderId: string;
+  orderNumber: string;
+  date: string;
+  day: string;
+  status: string;
+  paymentMethod: 'ONLINE' | 'COD';
+  customerName: string | null;
+  orderValue: number;
+  lostValue: number;
+  sales: number;
+  products: Array<{ title: string; quantity: number; value: number; status: string }>;
+  supplierName: string | null;
+  shippingService: string | null;
+  bankName: string | null;
+  amazonPrice: number | null;
+  courierAmount: number | null;
+  cost: number | null;
+  amountReceivedDate: string | null;
+  shippingDate: string | null;
+}
+export interface BusinessExpense {
+  id: string;
+  spentOn: string;
+  category: string;
+  amount: number;
+  note: string | null;
+  createdBy: string | null;
+  createdAt: string;
 }
 
 /** "YYYY-MM-DD" -> "Wed, 24 Dec 2026". */

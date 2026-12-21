@@ -13,6 +13,14 @@ import {
   saveShippingSheet,
   shippingSheetSuggestions,
 } from '../order/shipping-sheet.service';
+import {
+  ExpenseBody,
+  ProfitLossQuery,
+  addExpense,
+  deleteExpense,
+  listExpenses,
+  profitLoss,
+} from '../order/profit-loss.service';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { PaginationQuery } from '@youmart/shared-types';
 import { AppError, buildApiError } from '@youmart/errors';
@@ -356,6 +364,22 @@ orderRouter.put(
       .json(await saveShippingSheet(orderId, body, body.by?.trim() || req.admin?.adminId || null));
   },
 );
+
+// Profit & Loss (owners / finance only): orders with their costs, and other business expenses.
+orderRouter.get('/admin/profit-loss', requireAdmin('settlements.view'), async (req, res) => {
+  res.status(200).json(await profitLoss(ProfitLossQuery.parse(req.query)));
+});
+orderRouter.get('/admin/expenses', requireAdmin('settlements.view'), async (req, res) => {
+  res.status(200).json({ items: await listExpenses(ProfitLossQuery.parse(req.query)) });
+});
+orderRouter.post('/admin/expenses', requireAdmin('settlements.view'), async (req, res) => {
+  const body = ExpenseBody.parse(req.body);
+  res.status(201).json(await addExpense(body, body.by?.trim() || req.admin?.adminId || null));
+});
+orderRouter.delete('/admin/expenses/:id', requireAdmin('settlements.view'), async (req, res) => {
+  const id = typeof req.params.id === 'string' ? req.params.id : '';
+  res.status(200).json(await deleteExpense(id));
+});
 
 // v1.14 admin dashboard: store-wide orders + overview numbers (read-only).
 orderRouter.get('/admin/orders', requireAdmin('orders.manage'), async (req, res) => {

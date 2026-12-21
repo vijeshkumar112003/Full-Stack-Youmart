@@ -39,6 +39,28 @@ const cell = (s: string) => {
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
+/** Saves these sheets as a CSV that Excel opens, with the Excel sheet's columns. */
+export function downloadShippingCsv(items: ShippingSheetView[], fileName: string) {
+  const lines = [
+    COLUMNS.map(([h]) => cell(h)).join(','),
+    ...items.map((v) => COLUMNS.map(([, get]) => cell(get(v))).join(',')),
+  ];
+  downloadCsv(lines, fileName);
+}
+
+/** Saves CSV lines as a file (with a BOM so Excel reads ₹ and Indian names correctly). */
+export function downloadCsv(lines: string[], fileName: string) {
+  const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export { cell as csvCell };
+
 /** Downloads every order's shipping sheet for a date range as a CSV that Excel opens. */
 export function ShippingSheetExport({ onError }: { onError: (e: unknown) => void }) {
   const [open, setOpen] = useState(false);
@@ -53,18 +75,7 @@ export function ShippingSheetExport({ onError }: { onError: (e: unknown) => void
       const { items } = await adminFetch<{ items: ShippingSheetView[] }>(
         `/orders/admin/shipping-sheet?from=${from}&to=${to}`,
       );
-      const lines = [
-        COLUMNS.map(([h]) => cell(h)).join(','),
-        ...items.map((v) => COLUMNS.map(([, get]) => cell(get(v))).join(',')),
-      ];
-      // A BOM so Excel reads ₹ and Indian names correctly.
-      const blob = new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `youmart-shipping-${from}-to-${to}.csv`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      downloadShippingCsv(items, `youmart-shipping-${from}-to-${to}.csv`);
       setOpen(false);
     } catch (e) {
       onError(e);
