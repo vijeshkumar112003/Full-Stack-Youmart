@@ -93,6 +93,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
               total={listing.total}
               loadMore={loadMore}
               card="mini"
+              showToggle={false}
               gridClassName="mb-[16px] grid grid-cols-2 gap-[8px] md:grid-cols-3"
             />
           ) : (

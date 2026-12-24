@@ -80,6 +80,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               total={listing.total}
               loadMore={loadMore}
               card="mini"
+              showToggle={false}
               gridClassName="mb-[16px] grid grid-cols-2 gap-[8px] md:grid-cols-3"
             />
           ) : (

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { GridToggleBar } from '@/components/GridToggle';
+import { GridToggle } from '@/components/GridToggle';
 import { useGridColumns } from '@/stores/grid-view';
 import {
   ActivityIndicator,
@@ -338,9 +338,16 @@ export default function CategoryScreen() {
         ) : null}
 
         <View style={styles.main}>
-          {data?.filters || showBrands ? (
+          {data?.filters || showBrands || data?.products.length ? (
             <View style={styles.topBar}>
-              {showBrands ? <Text style={styles.brandLabel}>Shop by brand</Text> : <View />}
+              {showBrands ? (
+                <Text style={styles.brandLabel} numberOfLines={1}>
+                  Shop by brand
+                </Text>
+              ) : (
+                <View />
+              )}
+              <GridToggle compact />
               {data?.filters ? (
                 <Pressable style={styles.filterBtn} onPress={() => setSheet(true)}>
                   <Ionicons name="options-outline" size={14} color={colors.brand.DEFAULT} />
@@ -381,7 +388,6 @@ export default function CategoryScreen() {
               scrollEventThrottle={100}
               keyExtractor={(p) => p.id}
               numColumns={cols}
-              ListHeaderComponent={<GridToggleBar />}
               columnWrapperStyle={styles.col}
               contentContainerStyle={styles.grid}
               renderItem={({ item }) => (
@@ -676,6 +682,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
     paddingHorizontal: space.sm + 2,
     paddingTop: space.sm,
   },
@@ -692,7 +699,7 @@ const styles = StyleSheet.create({
   },
   filterText: { fontFamily: font.uiSemibold, fontSize: 12, color: colors.brand.DEFAULT },
   brandWrap: { paddingTop: 2 },
-  brandLabel: { fontFamily: font.uiBold, fontSize: 12, color: colors.heading },
+  brandLabel: { flexShrink: 1, fontFamily: font.uiBold, fontSize: 12, color: colors.heading },
   brandRow: { paddingHorizontal: space.sm, gap: 8, paddingTop: 4, paddingBottom: 4 },
   tile: {
     width: TILE_W,

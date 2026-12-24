@@ -21,8 +21,15 @@ function GridIcon({ n, color }: { n: 2 | 3; color: string }) {
   );
 }
 
-/** The 2×2 / 3×3 switch above product grids (and in Me -> View settings). */
-export function GridToggle({ withLabels = false }: { withLabels?: boolean }) {
+/** The 2×2 / 3×3 switch above product grids (and in Me -> View settings). `compact` = as low as
+ * the small buttons it shares a row with. */
+export function GridToggle({
+  withLabels = false,
+  compact = false,
+}: {
+  withLabels?: boolean;
+  compact?: boolean;
+}) {
   const cols = useGridColumns();
   return (
     <View
@@ -35,7 +42,7 @@ export function GridToggle({ withLabels = false }: { withLabels?: boolean }) {
         return (
           <Pressable
             key={n}
-            style={[styles.btn, on && styles.btnOn]}
+            style={[styles.btn, compact && styles.btnCompact, on && styles.btnOn]}
             onPress={() => setGridColumns(n)}
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
@@ -98,6 +105,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     justifyContent: 'center',
   },
+  btnCompact: { height: 22 },
   btnOn: { backgroundColor: colors.brand.DEFAULT },
   label: { fontFamily: font.uiBold, fontSize: 12.5, color: colors.text.muted },
   bar: {

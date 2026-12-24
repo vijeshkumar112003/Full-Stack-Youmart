@@ -9,6 +9,7 @@ import {
   type TaxonomyMain,
 } from '@youmart/shared-client';
 import { BrandLogo } from '@/components/mhome/BrandLogo';
+import { GridToggle } from '@/components/listing/GridToggle';
 import { currentSub } from '@/lib/category-rail';
 import { RailLink } from './RailLink';
 
@@ -116,8 +117,9 @@ export function AppCategoryLayout({
 
       <div className="min-w-0 flex-1 px-[8px] pt-[8px]">
         <h1 className="truncate px-[2px] font-ui text-[17px] font-bold text-heading">{title}</h1>
-        <div className="mt-[6px] flex items-center justify-between gap-[8px] px-[2px]">
-          <span className="font-ui text-[12.5px] font-semibold text-ink-muted">{brands.length > 0 ? 'Shop by brand' : ''}</span>
+        <div className="mt-[6px] flex items-center justify-between gap-[5px] px-[2px]">
+          <span className="min-w-0 truncate font-ui text-[12px] font-semibold text-ink-muted">{brands.length > 0 ? 'Shop by brand' : ''}</span>
+          <GridToggle className="shrink-0 [&_button]:!h-[22px] [&_button]:!px-[5px]" />
           {filterButton}
         </div>
         {brands.length > 0 ? (

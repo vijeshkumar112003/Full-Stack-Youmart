@@ -1,0 +1,16 @@
+diff --git a/dist/server/image-optimizer.js b/dist/server/image-optimizer.js
+index e1cc0bb..075fcb6 100644
+--- a/dist/server/image-optimizer.js
++++ b/dist/server/image-optimizer.js
+@@ -738,8 +738,9 @@ async function fetchInternalImage(href, _req, _res, handleRequest) {
+     try {
+         const mocked = (0, _mockrequest.createRequestResponseMocks)({
+             url: href,
+-            method: _req.method || "GET",
+-            socket: _req.socket
++            method: _req.method || "GET"
++            // YouMart patch: do not pass the visitor's socket. If they left while the file was
++            // being read, this never finished and the image hung for everyone until a restart.
+         });
+         await handleRequest(mocked.req, mocked.res, _url.default.parse(href, true));
+         await mocked.res.hasStreamed;
