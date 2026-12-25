@@ -12,8 +12,6 @@ import { WebView, type WebViewProps } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from '@/lib/router';
-import { todaysVideo } from '@/lib/brand-videos';
 import { adUrl, useLiveAds } from '@/lib/ads';
 import { AdStory } from '@/components/AdStory';
 import { font } from '@/theme';
@@ -29,27 +27,7 @@ const WIDE_VIDEO_H = Math.round((WIDE_W * 9) / 16);
 const BAND_H = 30;
 const EDGE = 10;
 
-/** YouTube's own embedded player (IFrame API): muted autoplay, inline, looping, no controls. */
-function playerHtml(id: string): string {
-  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<style>html,body{margin:0;padding:0;background:#000;overflow:hidden;height:100%}#p{position:absolute;inset:0;width:100%;height:100%}</style></head>
-<body><div id="p"></div>
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-var player;
-function onYouTubeIframeAPIReady(){
-  player=new YT.Player('p',{width:'100%',height:'100%',videoId:${JSON.stringify(id)},
-    playerVars:{autoplay:1,mute:1,controls:0,playsinline:1,loop:1,playlist:${JSON.stringify(id)},rel:0,modestbranding:1,fs:0,disablekb:1,iv_load_policy:3},
-    events:{
-      onReady:function(e){e.target.mute();e.target.playVideo();},
-      onStateChange:function(e){if(e.data===0){e.target.seekTo(0);e.target.playVideo();}}
-    }});
-}
-function setMuted(m){if(!player)return;if(m){player.mute();}else{player.unMute();player.setVolume(80);}}
-</script></body></html>`;
-}
-
-/** v1.19 an advertiser's own uploaded video (HTML5 player): muted autoplay, inline, looping. */
+/** The video in a plain HTML5 player: muted autoplay, inline, looping. */
 function adVideoHtml(src: string): string {
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>html,body{margin:0;padding:0;background:#000;overflow:hidden;height:100%}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head>
@@ -62,9 +40,9 @@ v.play().catch(function(){});
 }
 
 /**
- * v1.18 Home: today's brand video in a small floating portrait window (bottom corner), playing
- * muted in a loop. Drag it to either side; tap the speaker for sound, "Shop" for the brand's
- * products, X to hide it until the app is opened again. Stops while the home screen isn't showing.
+ * Home: the video running now in a small floating window (bottom corner), playing muted in a loop.
+ * Drag it to either side; tap it to watch full screen, the speaker for sound, X to hide it until
+ * the app is opened again. Stops while the home screen isn't showing.
  */
 export function BrandVideoPip({ bottom = 14 }: { bottom?: number }) {
   const [area, setArea] = useState<{ width: number; height: number } | null>(null);
@@ -85,9 +63,7 @@ export function BrandVideoPip({ bottom = 14 }: { bottom?: number }) {
 }
 
 function Pip({ width, height, bottom }: { width: number; height: number; bottom: number }) {
-  const router = useRouter();
-  const youtube = useMemo(() => todaysVideo(), []);
-  // v1.19 a paid video ad takes the window while it's live; YouTube brand videos otherwise.
+  // A paid video ad while one is live, otherwise the default video set in the admin.
   const { video: ad } = useLiveAds();
   // Closing hides it only while the app stays open: it's back each time the app is opened or
   // brought back to the front.
@@ -159,7 +135,7 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
     }
   }, [cardW, H, width, height, bottom, restX, restY, pos]);
 
-  if ((!ad && !youtube) || closed) return null;
+  if (!ad || closed) return null;
 
   const toggleSound = () => {
     void Haptics.selectionAsync().catch(() => undefined);
@@ -168,12 +144,8 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
     web.current?.injectJavaScript(`setMuted(${next});true;`);
   };
   const close = () => setClosed(true);
-  const shop = () => {
-    if (ad) setStory(true);
-    else if (youtube) router.push({ pathname: '/search', params: { q: youtube.brand } });
-  };
-  const label = ad ? ad.advertiserName : (youtube?.brand ?? '');
-  const html = ad ? adVideoHtml(adUrl(ad.media[0] ?? '')) : playerHtml(youtube?.youtubeId ?? '');
+  const open = () => setStory(true);
+  const label = ad.advertiserName;
 
   return (
     <Animated.View
@@ -183,9 +155,9 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
       <View style={[styles.video, { height: videoH }]}>
         {focused ? (
           <Web
-            key={ad?.adId ?? youtube?.youtubeId}
+            key={ad.adId}
             ref={web}
-            source={{ html, baseUrl: ad ? adUrl('/') : 'https://youmart.in' }}
+            source={{ html: adVideoHtml(adUrl(ad.media[0] ?? '')), baseUrl: adUrl('/') }}
             originWhitelist={['*']}
             allowsInlineMediaPlayback
             mediaPlaybackRequiresUserAction={false}
@@ -196,11 +168,11 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
             style={styles.web}
           />
         ) : null}
-        {/* Taps land here (not in the YouTube page): open the brand. */}
+        {/* Taps land here (not in the web page): watch full screen. */}
         <Pressable
           style={StyleSheet.absoluteFill}
-          onPress={shop}
-          accessibilityLabel={ad ? `Ad from ${label}` : `Shop ${label}`}
+          onPress={open}
+          accessibilityLabel={ad.house ? 'Watch the YouMart video' : `Ad from ${label}`}
         />
         <Pressable style={[styles.round, styles.close]} onPress={close} hitSlop={8}>
           <Ionicons name="close" size={14} color="#ffffff" />
@@ -209,25 +181,19 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
           <Ionicons name={muted ? 'volume-mute' : 'volume-high'} size={13} color="#ffffff" />
         </Pressable>
       </View>
-      <Pressable style={styles.band} onPress={shop}>
+      <Pressable style={styles.band} onPress={open}>
         <Text style={styles.brand} numberOfLines={1} maxFontSizeMultiplier={1}>
           {label}
         </Text>
-        {ad ? (
+        {ad.house ? null : (
           <View style={styles.adTag}>
             <Text style={styles.adTagText} maxFontSizeMultiplier={1}>
               Ad
             </Text>
           </View>
-        ) : (
-          <View style={styles.shop}>
-            <Text style={styles.shopText} maxFontSizeMultiplier={1}>
-              Shop
-            </Text>
-          </View>
         )}
       </Pressable>
-      {ad ? <AdStory ad={ad} visible={story} onClose={() => setStory(false)} /> : null}
+      <AdStory ad={ad} visible={story} onClose={() => setStory(false)} />
     </Animated.View>
   );
 }
@@ -273,8 +239,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#0142aa',
   },
   brand: { flex: 1, fontFamily: font.uiBold, fontSize: 11.5, color: '#ffffff' },
-  shop: { backgroundColor: '#ffd60a', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  shopText: { fontFamily: font.uiBold, fontSize: 10.5, color: '#1f1300' },
   adTag: {
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.7)',

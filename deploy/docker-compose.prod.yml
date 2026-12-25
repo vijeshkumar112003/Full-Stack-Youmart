@@ -112,6 +112,9 @@ services:
   seller:
     <<: *backend
     command: ['node', 'apps/seller-service/dist/index.js']
+    volumes:
+      - ./.env:/app/.env:ro
+      - ads_storage:/app/storage
   settlement:
     <<: *backend
     command: ['node', 'apps/settlement-service/dist/index.js']
@@ -177,5 +180,6 @@ volumes:
   redis_data:
   typesense_data:
   invoice_storage:
+  ads_storage:
   caddy_data:
   caddy_config:

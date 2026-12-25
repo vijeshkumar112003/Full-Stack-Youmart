@@ -118,7 +118,7 @@ export function AdStory({ ad, start = 0, onClose }: { ad: LiveAd; start?: number
   const src = adUrl(ad.media[index] ?? '');
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`Ad from ${ad.advertiserName}`} className="fixed inset-0 z-[200] bg-black font-ui text-white">
+    <div role="dialog" aria-modal="true" aria-label={ad.house ? 'YouMart video' : `Ad from ${ad.advertiserName}`} className="fixed inset-0 z-[200] bg-black font-ui text-white">
       {/* The media, edge to edge on black. */}
       <div className="absolute inset-0 touch-none select-none" onPointerDown={down} onPointerUp={up} onPointerCancel={() => setPaused(false)}>
         {video ? (
@@ -160,7 +160,7 @@ export function AdStory({ ad, start = 0, onClose }: { ad: LiveAd; start?: number
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-bold">{ad.advertiserName}</span>
-            <span className="block text-[11.5px] text-white/75">Sponsored</span>
+            {ad.house ? null : <span className="block text-[11.5px] text-white/75">Sponsored</span>}
           </span>
           {video ? (
             <button

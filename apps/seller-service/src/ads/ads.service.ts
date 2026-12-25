@@ -6,6 +6,7 @@ import { prisma } from '../db';
 import { config } from '../config';
 import { logger } from '../logger';
 import { paymentClient } from '../serviceClients';
+import { homeVideo } from './home-video';
 
 // v1.19 Advertising. Anyone signed in books an ad: an IMAGE ad (1-5 photos, shown as a carousel
 // in Home's "Sponsored" slot) or a VIDEO ad (one video, played in Home's floating video window).
@@ -383,7 +384,8 @@ export async function adPaidByPaymentService(adId: string): Promise<void> {
 
 // --- Shoppers -----------------------------------------------------------------------------------
 
-/** The ads showing right now: at most one of each kind (slots never overlap). */
+/** The ads showing right now: at most one of each kind (slots never overlap). With no paid video
+ * ad, the video is the admin team's default one (home-video.ts). */
 export async function liveAds() {
   const now = new Date();
   const rows = await prisma.adCampaign.findMany({
@@ -394,7 +396,7 @@ export async function liveAds() {
     const r = rows.find((x) => x.kind === kind);
     return r ? toPublic(r) : null;
   };
-  return { image: pick('IMAGE'), video: pick('VIDEO') };
+  return { image: pick('IMAGE'), video: pick('VIDEO') ?? (await homeVideo()) };
 }
 
 // --- Admin ----------------------------------------------------------------------------------------

@@ -938,7 +938,8 @@ export type AdState =
 export type AdLayout = 'PORTRAIT' | 'LANDSCAPE';
 
 /** What a photo / video looks like when no choice was saved (older ads). */
-export const defaultAdLayout = (kind: AdKind): AdLayout => (kind === 'VIDEO' ? 'PORTRAIT' : 'LANDSCAPE');
+export const defaultAdLayout = (kind: AdKind): AdLayout =>
+  kind === 'VIDEO' ? 'PORTRAIT' : 'LANDSCAPE';
 
 export interface AdCreateBody {
   kind: AdKind;
@@ -991,6 +992,8 @@ export interface LiveAd {
   /** Portrait or landscape for each media file (same order); older servers may leave it out. */
   layouts?: AdLayout[];
   endsAt: string;
+  /** YouMart's own default video (not a paid ad): no "Sponsored" label. */
+  house?: boolean;
 }
 
 export interface AdAvailability {

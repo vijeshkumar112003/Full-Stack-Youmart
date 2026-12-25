@@ -90,9 +90,14 @@ export async function saveUpload(userId: string, contentType: string | undefined
   };
 }
 
+/** YouMart's own video, shipped with the service (assets/) so it is there after every deploy. */
+export const BUILT_IN_VIDEO = '92c6c8a0f77c712ad641b86ef4053195.mp4';
+const ASSETS_DIR = path.resolve(__dirname, '../../assets');
+
 /** A stored file name -> its absolute path and type, or null when the name is not ours. */
 export function mediaFile(name: string): { file: string; contentType: string } | null {
   const m = /^([a-f0-9]{32})\.(jpg|png|webp|mp4|mov)$/.exec(name);
   if (!m) return null;
-  return { file: path.join(config.adsMediaDir, name), contentType: CONTENT_TYPE[m[2]!]! };
+  const dir = name === BUILT_IN_VIDEO ? ASSETS_DIR : config.adsMediaDir;
+  return { file: path.join(dir, name), contentType: CONTENT_TYPE[m[2]!]! };
 }

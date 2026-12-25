@@ -195,7 +195,7 @@ export function AdStory({
               <Text style={styles.name} numberOfLines={1}>
                 {ad.advertiserName}
               </Text>
-              <Text style={styles.sponsored}>Sponsored</Text>
+              {ad.house ? null : <Text style={styles.sponsored}>Sponsored</Text>}
             </View>
             {video ? (
               <Pressable

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { API_URL } from '@/lib/api';
 import { adminFetch, fmtDateTime, timeAgo, type AdminAd, type Tone } from '@/lib/admin';
+import { HomeVideoCard } from './HomeVideoCard';
 import {
   Badge,
   Button,
@@ -113,6 +114,7 @@ export function AdminAds() {
         title="Advertisements"
         subtitle="Ads people booked in the app. Approve or reject each one - the advertiser pays by UPI, card or net banking only after approval, then it runs in its slot (one photo ad and one video ad at a time)."
       />
+      <HomeVideoCard />
       <div className="mb-[14px]">
         <Tabs
           value={tab}

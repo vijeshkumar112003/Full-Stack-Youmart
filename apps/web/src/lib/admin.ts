@@ -98,9 +98,19 @@ export async function adminFetch<T>(
     method: init.method ?? 'GET',
     headers: {
       authorization: `Bearer ${session.token}`,
-      ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
+      ...(init.body instanceof File
+        ? { 'content-type': init.body.type }
+        : init.body !== undefined
+          ? { 'content-type': 'application/json' }
+          : {}),
     },
-    body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    // A file is sent as it is (video upload); anything else as JSON.
+    body:
+      init.body instanceof File
+        ? init.body
+        : init.body !== undefined
+          ? JSON.stringify(init.body)
+          : undefined,
   });
   if (res.status === 204) return undefined as T;
   const body = (await res.json().catch(() => null)) as
@@ -421,6 +431,14 @@ export interface AdminProductRequest {
 }
 
 /** v1.19 an advertisement booked in the app (Admin -> Advertisements). */
+/** The default video in Home's floating window (Admin -> Advertisements). */
+export interface AdminHomeVideo {
+  mode: 'BUILT_IN' | 'CUSTOM' | 'OFF';
+  fileMissing: boolean;
+  updatedAt: string | null;
+  video: { media: string[]; advertiserName: string; house: boolean } | null;
+}
+
 export interface AdminAd {
   adId: string;
   referenceCode: string;

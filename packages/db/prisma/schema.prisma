@@ -486,6 +486,25 @@ model AdMedia {
   @@schema("sellers")
 }
 
+/// The video in Home's floating window when no paid video ad is live. One row at most:
+/// no row = the built-in YouMart video, fileName null = switched off.
+model HomeVideo {
+  id             String   @id
+  fileName       String?  @map("file_name")
+  /// PORTRAIT / LANDSCAPE
+  layout         String   @default("PORTRAIT")
+  /// An advertiser's video (labelled as an ad), not YouMart's own.
+  sponsored      Boolean  @default(false)
+  advertiserName String?  @map("advertiser_name")
+  headline       String?
+  linkUrl        String?  @map("link_url")
+  updatedBy      String?  @map("updated_by")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("home_video")
+  @@schema("sellers")
+}
+
 /// A KYC submission record for a seller (a seller may resubmit after rejection,
 /// so this is a one-to-many history, not a single row per seller). `gstin`
 /// uniqueness (when present) is enforced via a partial unique index

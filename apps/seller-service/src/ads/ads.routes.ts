@@ -1,4 +1,4 @@
-import express, { Router } from 'express';
+import express, { Router, type Request } from 'express';
 import { AppError } from '@youmart/errors';
 import { requireAdmin, requireAuth, requireServiceAuth } from '../authMiddleware';
 import { requireUserId } from '../authToken';
@@ -21,12 +21,21 @@ import {
   rejectAd,
   removeAd,
 } from './ads.service';
+import {
+  HomeVideoBody,
+  adminHomeVideo,
+  removeHomeVideo,
+  restoreHomeVideo,
+  setHomeVideo,
+} from './home-video';
 
 // v1.19 Advertising. Mounted at /sellers/ads (advertisers + shoppers) and /admin/sellers/ads
 // (review) - both ahead of the seller routers so "ads" is never read as a seller id.
 
 export const adsRouter: Router = Router();
 
+/** requireAdmin has already checked the admin. */
+const adminId = (req: Request) => req.admin?.adminId ?? '';
 const idParam = (v: unknown) => (typeof v === 'string' ? v : '');
 
 // Shoppers: what's showing now (Home's Sponsored slot and video window).
@@ -102,6 +111,34 @@ export const adminAdsRouter: Router = Router();
 
 adminAdsRouter.get('/', requireAdmin('sellers.approve'), async (req, res) => {
   res.status(200).json(await adminListAds(AdminListAdsQuery.parse(req.query)));
+});
+
+// The default video in Home's window (plays whenever no paid video ad is live).
+adminAdsRouter.get('/home-video', requireAdmin('sellers.approve'), async (_req, res) => {
+  res.status(200).json(await adminHomeVideo());
+});
+
+adminAdsRouter.post(
+  '/home-video/upload',
+  requireAdmin('sellers.approve'),
+  express.raw({ type: ['video/mp4', 'video/quicktime'], limit: MAX_UPLOAD_BYTES }),
+  async (req, res) => {
+    res
+      .status(201)
+      .json(await saveUpload(`admin:${adminId(req)}`, req.headers['content-type'], req.body));
+  },
+);
+
+adminAdsRouter.put('/home-video', requireAdmin('sellers.approve'), async (req, res) => {
+  res.status(200).json(await setHomeVideo(adminId(req), HomeVideoBody.parse(req.body)));
+});
+
+adminAdsRouter.delete('/home-video', requireAdmin('sellers.approve'), async (req, res) => {
+  res.status(200).json(await removeHomeVideo(adminId(req)));
+});
+
+adminAdsRouter.post('/home-video/restore', requireAdmin('sellers.approve'), async (_req, res) => {
+  res.status(200).json(await restoreHomeVideo());
 });
 
 adminAdsRouter.post('/:id/approve', requireAdmin('sellers.approve'), async (req, res) => {
