@@ -43,16 +43,54 @@ function withOwnPages(main: TaxonomyMain): TaxonomyMain {
   };
 }
 
+/** An app-menu category inside a catalog main that the catalog doesn't hold itself. */
+export interface MenuOnlyCategory {
+  name: string;
+  /** Catalog slugs of its items that ARE in the catalog ("Garden Netting": Bird / Insect / Shade
+   * ...) - the page shows their products together; empty = "coming soon". */
+  groupSlugs: string[];
+}
+const menuOnlyPages = new Map<string, MenuOnlyCategory>();
+
+const lastSegment = (href: string) => href.split('/').filter(Boolean).pop() ?? '';
+
+/**
+ * Menu categories without a catalog category used to link to their parent's page, so tapping
+ * "Smart Watches" on the Wall Clock & Watches page did nothing. Like the app, each gets its own
+ * page: /category/<main>/<sub>[/<item>].
+ */
+function withMenuOnlyPages(main: TaxonomyMain): TaxonomyMain {
+  return {
+    ...main,
+    subcategories: main.subcategories.map((sub) => {
+      const own = `${main.href}/${sub.slug}`;
+      const children = sub.children.map((child): TaxonomyLeaf => {
+        if (child.match !== 'parent') return child;
+        const href = `${own}/${child.slug}`;
+        menuOnlyPages.set(href, { name: child.name, groupSlugs: [] });
+        return { ...child, href, match: 'catalog' };
+      });
+      if (sub.match !== 'parent') return { ...sub, children };
+      menuOnlyPages.set(own, {
+        name: sub.name,
+        groupSlugs: sub.children.filter((c) => c.match === 'catalog').map((c) => lastSegment(c.href)),
+      });
+      return { ...sub, href: own, match: 'catalog', children };
+    }),
+  };
+}
+
 export const categoryTaxonomy: readonly TaxonomyMain[] = builtTaxonomy.map((m) =>
-  TAXONOMY_ONLY_MAINS.has(m.slug) ? withOwnPages(m) : m,
+  TAXONOMY_ONLY_MAINS.has(m.slug) ? withOwnPages(m) : withMenuOnlyPages(m),
 );
 
-/** What the desktop grid needs up front; sub-to-sub lists load on demand (taxonomyChildren). */
-export interface ExploreSub extends Omit<TaxonomySub, 'children'> {
-  childCount: number;
-  /** A sub whose only item is itself links straight to its page instead of revealing a list. */
-  direct: boolean;
+/** The menu-only category at a /category/... path, or null. */
+export function menuOnlyCategory(path: readonly string[]): MenuOnlyCategory | null {
+  return menuOnlyPages.get(categoryHref(...path)) ?? null;
 }
+
+/** What the desktop home grid needs (a sub's own items show on its category page). */
+export type ExploreSub = Omit<TaxonomySub, 'children'>;
 export interface ExploreMain extends Omit<TaxonomyMain, 'subcategories'> {
   subcategories: ExploreSub[];
 }
@@ -60,17 +98,8 @@ export interface ExploreMain extends Omit<TaxonomyMain, 'subcategories'> {
 export function exploreCategories(): ExploreMain[] {
   return categoryTaxonomy.map(({ subcategories, ...main }) => ({
     ...main,
-    subcategories: subcategories.map(({ children, ...sub }) => ({
-      ...sub,
-      childCount: children.length,
-      direct: children.length === 0 || (children.length === 1 && children[0]!.name === sub.name),
-    })),
+    subcategories: subcategories.map(({ children: _children, ...sub }) => sub),
   }));
-}
-
-export function taxonomyChildren(mainSlug: string, subSlug: string): TaxonomyLeaf[] {
-  const main = categoryTaxonomy.find((m) => m.slug === mainSlug);
-  return main?.subcategories.find((s) => s.slug === subSlug)?.children ?? [];
 }
 
 /** The desktop CategoryBar's chips; a main's subs load on demand (taxonomyMain). */
@@ -134,6 +163,15 @@ export function categoryContext(path: readonly string[]): CategoryContext | null
   ].filter((n) => n.match === 'catalog');
 
   const trail = [{ name: main.name, href: main.href }];
+  if (menuOnlyCategory(path)) {
+    const sub = main.subcategories.find(
+      (s) => s.href === categoryHref(...path) || s.slug === path[1],
+    );
+    if (sub) trail.push({ name: sub.name, href: sub.href });
+    const item = path[2] ? sub?.children.find((c) => c.slug === path[2]) : undefined;
+    if (item) trail.push({ name: item.name, href: item.href });
+    return { main, trail };
+  }
   let level: readonly StoreSubcategory[] = root.subcategories;
   for (let depth = 1; depth < path.length; depth++) {
     const node = level.find((s) => s.slug === path[depth]);

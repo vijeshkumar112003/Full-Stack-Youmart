@@ -12,8 +12,8 @@ import { InfiniteProductGrid } from '@/components/listing/InfiniteProductGrid';
 import { BackToTop } from '@/components/ui/BackToTop';
 import { RelatedCategories } from '@/components/listing/RelatedCategories';
 import { AppCategoryLayout } from '@/components/category/AppCategoryLayout';
-import { getCategoryListing, listMoreCategoryProducts, resolveCategoryPath, searchProductsPage, type CategoryListing } from '@/lib/catalog';
-import { categoryBarMains, categoryContext, isTaxonomyOnlyPath } from '@/lib/category-taxonomy';
+import { getCategoryListing, listMoreCategoryProducts, groupProductsPage, resolveCategoryPath, searchProductsPage, type CategoryListing } from '@/lib/catalog';
+import { categoryBarMains, categoryContext, isTaxonomyOnlyPath, menuOnlyCategory } from '@/lib/category-taxonomy';
 import { RAIL_COOKIE, railHint } from '@/lib/category-rail';
 
 interface CategoryPageProps {
@@ -29,23 +29,53 @@ function searchOnlyName(path: readonly string[]): string | null {
 }
 
 export function generateMetadata({ params }: CategoryPageProps): Metadata {
-  const name = resolveCategoryPath(params.slug)?.name ?? searchOnlyName(params.slug);
+  const name = resolveCategoryPath(params.slug)?.name ?? menuOnlyCategory(params.slug)?.name ?? searchOnlyName(params.slug);
   return name ? { title: `Shop for ${name} | YouMart` } : {};
+}
+
+/** A menu category with nothing stocked yet (the app says the same). */
+function ComingSoon({ name }: { name: string }) {
+  return (
+    <div className="mt-[10px] flex flex-col items-center gap-[8px] rounded-[16px] border border-brand-popup-border bg-white px-[12px] py-[36px] text-center">
+      <span className="flex size-[60px] items-center justify-center rounded-full bg-brand-popup-bg font-ui text-[26px]">🛍️</span>
+      <p className="font-ui text-[16px] font-bold text-heading">{name} coming soon</p>
+      <p className="text-[13px] text-ink-muted">We&rsquo;re adding products here.</p>
+      <Link
+        href={`/search?q=${encodeURIComponent(name)}`}
+        className="mt-[4px] rounded-[12px] bg-brand px-[18px] py-[9px] font-ui text-[13.5px] font-bold text-white hover:bg-[#013a96]"
+      >
+        Search all of YouMart
+      </Link>
+    </div>
+  );
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   const path = params.slug;
   const node = resolveCategoryPath(path);
-  const searchName = node ? null : searchOnlyName(path);
-  if (!node && !searchName) {
+  // In the app's menu but not a catalog category of its own: its items' products, or "coming soon".
+  const menuOnly = node ? null : menuOnlyCategory(path);
+  const searchName = node || menuOnly ? null : searchOnlyName(path);
+  if (!node && !menuOnly && !searchName) {
     notFound();
   }
-  const nodeName = node?.name ?? searchName!;
+  const nodeName = node?.name ?? menuOnly?.name ?? searchName!;
+  // Plain values: Next reads what the server action below uses up front, on every category page.
+  const groupSlugs = menuOnly?.groupSlugs ?? null;
+  const comingSoon = groupSlugs?.length === 0;
   const query = parseListingQuery(searchParams);
+  const sortBy = query.sort;
   // A new random mix of this category's products on every visit (the default "relevance" sort;
   // other sorts ignore it). loadMore reuses it, so scrolling never repeats or skips a product.
   const seed = Math.floor(Math.random() * 2_000_000_000) + 1;
-  const listing: CategoryListing = searchName
+  const listing: CategoryListing = groupSlugs
+    ? await groupProductsPage(groupSlugs, 1, sortBy, seed).then((r) => ({
+        products: r.products,
+        total: r.total,
+        totalPages: Math.max(1, Math.ceil(r.total / 50)),
+        filters: null,
+      }))
+    : searchName
     ? await searchProductsPage(searchName, 1).then((r) => ({
         products: r.products,
         total: r.total,
@@ -66,6 +96,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
   async function loadMore(page: number) {
     'use server';
+    if (groupSlugs) return (await groupProductsPage(groupSlugs, page, sortBy, seed)).products;
     if (searchName) return (await searchProductsPage(searchName, page)).products;
     const res = await listMoreCategoryProducts(path, { ...query, page }, seed);
     return res.products;
@@ -96,6 +127,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
               showToggle={false}
               gridClassName="mb-[16px] grid grid-cols-2 gap-[8px] md:grid-cols-3"
             />
+          ) : comingSoon ? (
+            <ComingSoon name={title} />
           ) : (
             <div className="flex flex-col items-center gap-[8px] py-[48px] text-center">
               <span className="flex size-[60px] items-center justify-center rounded-full bg-brand-popup-bg font-ui text-[26px]">📦</span>
@@ -131,6 +164,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 gridClassName="grid grid-cols-4 gap-[16px] 2xl:grid-cols-5"
               />
             </div>
+          ) : comingSoon ? (
+            <ComingSoon name={title} />
           ) : (
             <div className="mt-[18px] flex flex-col items-center gap-[10px] rounded-[20px] border border-brand-popup-border bg-white py-[56px] text-center shadow-rail-card">
               <span className="flex size-[72px] items-center justify-center rounded-full bg-brand-popup-bg font-ui text-[30px]">📦</span>

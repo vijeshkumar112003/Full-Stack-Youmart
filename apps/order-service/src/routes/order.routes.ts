@@ -3,6 +3,7 @@ import { answerOnWhatsapp } from '../order/whatsapp-answer.service';
 import {
   askAfterFailedDelivery,
   sendDeliveryConfirmation,
+  sendLaunchNotice,
   tellOutForDelivery,
 } from '../order/whatsapp-questions';
 import {
@@ -331,6 +332,16 @@ orderRouter.post(
     const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
     const { deliveryDate } = z.object({ deliveryDate: z.string() }).parse(req.body);
     res.status(200).json(await sendDeliveryConfirmation(orderId, deliveryDate));
+  },
+);
+
+// "We're still testing - order again after the launch" on WhatsApp (sent by hand from the order).
+orderRouter.post(
+  '/admin/orders/:orderId/launch-notice',
+  requireAdmin('orders.manage'),
+  async (req, res) => {
+    const orderId = typeof req.params.orderId === 'string' ? req.params.orderId : '';
+    res.status(200).json(await sendLaunchNotice(orderId));
   },
 );
 

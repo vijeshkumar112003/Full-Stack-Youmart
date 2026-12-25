@@ -4,6 +4,7 @@ import { AppError } from '@youmart/errors';
 import { z } from 'zod';
 import { prisma } from '../db';
 import { authClient } from '../serviceClients';
+import { LAUNCH_NOTICE_NOTE } from './whatsapp-questions';
 import {
   ORDER_WITH_ITEMS_INCLUDE,
   decimalToMoney,
@@ -149,6 +150,8 @@ export interface AdminOrderView extends OrderView {
   whatsappNotes: Array<{ note: string; at: string }>;
   /** When the WhatsApp "confirm your order" with the delivery date was last sent (null = not yet). */
   deliveryConfirmSentAt: string | null;
+  /** When the "we're still testing, order again after the launch" WhatsApp was last sent. */
+  launchNoticeSentAt: string | null;
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -177,6 +180,11 @@ export async function getAdminOrder(idOrNumber: string): Promise<AdminOrderView>
     customerConfirmedAt: order.customerConfirmedAt?.toISOString() ?? null,
     whatsappNotes: notes.map((n) => ({ note: n.note ?? '', at: n.createdAt.toISOString() })),
     deliveryConfirmSentAt: order.deliveryConfirmSentAt?.toISOString() ?? null,
+    launchNoticeSentAt:
+      notes
+        .filter((n) => n.note === LAUNCH_NOTICE_NOTE)
+        .at(-1)
+        ?.createdAt.toISOString() ?? null,
   };
 }
 

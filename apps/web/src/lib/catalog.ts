@@ -141,6 +141,35 @@ export async function listMoreCategoryProducts(
   }
 }
 
+const GROUP_SORTS: Partial<Record<ListingQuery['sort'], SearchQuery['sort']>> = {
+  price: 'price_asc',
+  'price-desc': 'price_desc',
+  date: 'newest',
+};
+
+/** One page of the products in ANY of these categories, mixed (a menu-only group such as
+ * "Garden Netting"). */
+export async function groupProductsPage(
+  slugs: readonly string[],
+  page: number,
+  sortBy: ListingQuery['sort'],
+  seed: number,
+): Promise<{ products: ProductCardData[]; total: number }> {
+  if (slugs.length === 0) return { products: [], total: 0 };
+  const { items } = await catalogApi.catalog.listCategories();
+  const ids = items.filter((c) => slugs.includes(c.slug)).map((c) => c.id);
+  if (ids.length === 0) return { products: [], total: 0 };
+  const sort = GROUP_SORTS[sortBy];
+  const result = await catalogApi.search.products({
+    categoryIn: ids.join(','),
+    page,
+    perPage: 50,
+    seed,
+    ...(sort ? { sort } : {}),
+  });
+  return { products: result.results.map(searchResultToCardData), total: result.found };
+}
+
 /** Search a page of products (infinite scroll). `total` is the full match count (`found`). */
 export async function searchProductsPage(
   q: string,

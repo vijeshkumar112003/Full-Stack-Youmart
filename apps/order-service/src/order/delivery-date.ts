@@ -25,6 +25,16 @@ export function prettyDay(iso: string): string {
   return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+/** "1 January 2027". */
+export function longDay(iso: string): string {
+  return dayToDate(iso).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 /** The `count` days after `iso` (the later days a customer may move their delivery to). */
 export function laterDays(iso: string, count = 5): string[] {
   const start = dayToDate(iso).getTime();

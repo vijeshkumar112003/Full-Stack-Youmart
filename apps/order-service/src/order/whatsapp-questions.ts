@@ -1,11 +1,14 @@
 import { enqueueNotification } from '@youmart/notifications-client';
 import { AppError } from '@youmart/errors';
 import { prisma } from '../db';
-import { dayToDate, prettyDay, todayInIndia } from './delivery-date';
+import { dayToDate, longDay, prettyDay, todayInIndia } from './delivery-date';
 
 // Sends the WhatsApp questions with reply buttons that are about an order. notification-service
 // sends each question at most once per order (and skips it if its template isn't set up), and
 // matches the customer's tap back to it (see whatsapp-answer.service.ts).
+
+/** The order's history line for a launch notice (the admin order page looks for it). */
+export const LAUNCH_NOTICE_NOTE = 'Launch notice sent to the customer on WhatsApp';
 
 async function orderContact(orderId: string) {
   return prisma.order.findFirst({
@@ -85,6 +88,46 @@ export async function sendDeliveryConfirmation(
     userId: order.userId,
   });
   return { deliveryDate, sentAt: sentAt.toISOString() };
+}
+
+/** YouMart's opening day ("YYYY-MM-DD"). The launch notice can only be sent before it. */
+const LAUNCH_DAY = '2027-01-01';
+
+/**
+ * "We can't deliver yet - we're still testing; order again after the launch" (an admin sends it
+ * from the order page). It only informs the customer: the order itself isn't cancelled or refunded.
+ */
+export async function sendLaunchNotice(orderId: string): Promise<{ sentAt: string }> {
+  if (todayInIndia() >= LAUNCH_DAY) {
+    throw new AppError('CONFLICT', 409, 'YouMart has launched, so this message no longer applies');
+  }
+  const order = await orderContact(orderId);
+  if (!order) throw new AppError('NOT_FOUND', 404, 'Order not found');
+  if (order.status === 'PENDING_PAYMENT') {
+    throw new AppError('CONFLICT', 409, 'This order is not paid yet');
+  }
+  if (!order.shipPhone) throw new AppError('CONFLICT', 409, 'This order has no phone number');
+  await enqueueNotification({
+    channel: 'WHATSAPP',
+    to: order.shipPhone,
+    templateKey: 'LAUNCH_NOTICE',
+    data: {
+      customerName: firstName(order.shipFullName),
+      orderNumber: order.orderNumber,
+      launchDate: longDay(LAUNCH_DAY),
+      orderId: order.id,
+    },
+    userId: order.userId,
+  });
+  const entry = await prisma.orderStatusHistory.create({
+    data: {
+      orderId,
+      fromStatus: order.status,
+      toStatus: order.status,
+      note: LAUNCH_NOTICE_NOTE,
+    },
+  });
+  return { sentAt: entry.createdAt.toISOString() };
 }
 
 /** "Your order is packed - deliver it?" once the first item is packed, unless the customer

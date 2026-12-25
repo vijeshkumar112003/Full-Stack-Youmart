@@ -85,6 +85,8 @@ const notificationServiceEnvSchema = baseEnvSchema.extend({
   // The admin-sent "confirm your order" with the delivery date (Confirm order / Change date /
   // Cancel order).
   MSG91_WHATSAPP_ORDER_CONFIRM_DATE_TEMPLATE: z.string().optional(),
+  // The admin-sent "we're still testing, order again after the launch".
+  MSG91_WHATSAPP_LAUNCH_NOTICE_TEMPLATE: z.string().optional(),
   MSG91_WHATSAPP_READY_TO_SHIP_TEMPLATE: z.string().optional(),
   MSG91_WHATSAPP_DELIVERY_FAILED_TEMPLATE: z.string().optional(),
   MSG91_WHATSAPP_ORDER_FEEDBACK_TEMPLATE: z.string().optional(),
@@ -185,6 +187,7 @@ export interface NotificationServiceConfig {
   msg91WhatsappWelcomeTemplate: string | undefined;
   msg91WhatsappCodConfirmTemplate: string | undefined;
   msg91WhatsappOrderConfirmDateTemplate: string | undefined;
+  msg91WhatsappLaunchNoticeTemplate: string;
   msg91WhatsappReadyToShipTemplate: string | undefined;
   msg91WhatsappDeliveryFailedTemplate: string | undefined;
   msg91WhatsappOrderFeedbackTemplate: string | undefined;
@@ -253,6 +256,8 @@ export const config: Readonly<NotificationServiceConfig> = Object.freeze({
   msg91WhatsappCodConfirmTemplate: parsed.MSG91_WHATSAPP_COD_CONFIRM_TEMPLATE || undefined,
   msg91WhatsappOrderConfirmDateTemplate:
     parsed.MSG91_WHATSAPP_ORDER_CONFIRM_DATE_TEMPLATE || undefined,
+  msg91WhatsappLaunchNoticeTemplate:
+    parsed.MSG91_WHATSAPP_LAUNCH_NOTICE_TEMPLATE || 'youmart_launch_notice',
   msg91WhatsappReadyToShipTemplate: parsed.MSG91_WHATSAPP_READY_TO_SHIP_TEMPLATE || undefined,
   msg91WhatsappDeliveryFailedTemplate: parsed.MSG91_WHATSAPP_DELIVERY_FAILED_TEMPLATE || undefined,
   msg91WhatsappOrderFeedbackTemplate: parsed.MSG91_WHATSAPP_ORDER_FEEDBACK_TEMPLATE || undefined,

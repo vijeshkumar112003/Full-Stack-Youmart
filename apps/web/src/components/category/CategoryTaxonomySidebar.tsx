@@ -25,7 +25,8 @@ function Thumb({ src, on, small = false }: { src: string | null; on: boolean; sm
 
 /**
  * DESKTOP ONLY (>= 1025px): the app's category rail as a sidebar - "All <main>", then each
- * sub-category with its image; a sub with its own items expands (no JS: <details>) to its list.
+ * sub-category with its image. A sub's name opens its page (like the app); for a sub with its own
+ * items the count + arrow beside it expands the list (no JS: <details>).
  * The branch holding the current page starts open and the current page is highlighted.
  */
 export function CategoryTaxonomySidebar({
@@ -81,8 +82,15 @@ export function CategoryTaxonomySidebar({
             <li key={sub.slug}>
               <details open={branch} className="group/sub">
                 <summary className={`${ROW} cursor-pointer list-none [&::-webkit-details-marker]:hidden ${branch ? 'font-bold text-brand' : OFF}`}>
-                  <Thumb src={sub.image} on={branch} />
-                  <span className="min-w-0 flex-1 truncate">{sub.name}</span>
+                  <RailLink
+                    href={sub.href}
+                    mainSlug={main.slug}
+                    subSlug={sub.slug}
+                    className="flex min-w-0 flex-1 items-center gap-[10px] rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    <Thumb src={sub.image} on={branch} />
+                    <span className="min-w-0 flex-1 truncate">{sub.name}</span>
+                  </RailLink>
                   <span className="shrink-0 rounded-[8px] bg-brand-popup-bg px-[7px] py-[1px] text-[11px] font-bold text-brand">{sub.children.length}</span>
                   <ChevronDown aria-hidden="true" className="size-[14px] shrink-0 text-ink-muted transition-transform group-open/sub:rotate-180" strokeWidth={2.5} />
                 </summary>

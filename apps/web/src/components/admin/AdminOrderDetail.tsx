@@ -31,6 +31,7 @@ import { api } from '@/lib/api';
 import { useAdmin } from './AdminShell';
 import { ShareProductButton } from './ShareProductButton';
 import { DeliveryDateCard } from './DeliveryDateCard';
+import { LaunchNoticeCard } from './LaunchNoticeCard';
 import { ShippingSheetCard } from './ShippingSheetCard';
 import {
   Badge,
@@ -378,6 +379,15 @@ export function AdminOrderDetail({ orderNumber }: { orderNumber: string }) {
 
         <div className="flex flex-col gap-[16px]">
           <DeliveryDateCard
+            order={o}
+            canSend={canPack}
+            onSent={async (message) => {
+              toast.ok(message);
+              await order.reload();
+            }}
+            onError={toast.fail}
+          />
+          <LaunchNoticeCard
             order={o}
             canSend={canPack}
             onSent={async (message) => {

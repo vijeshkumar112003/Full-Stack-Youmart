@@ -34,6 +34,7 @@ const SETTING_FOR_TEMPLATE: Record<string, 'orderUpdates' | 'offers'> = {
   REVIEW_REQUEST: 'orderUpdates',
   COD_CONFIRM: 'orderUpdates',
   ORDER_CONFIRM_DATE: 'orderUpdates',
+  LAUNCH_NOTICE: 'orderUpdates',
   READY_TO_SHIP: 'orderUpdates',
   DELIVERY_FAILED: 'orderUpdates',
   ORDER_FEEDBACK: 'orderUpdates',

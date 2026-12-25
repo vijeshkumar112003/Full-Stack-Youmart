@@ -173,6 +173,8 @@ export interface AdminOrder extends OrderView {
   whatsappNotes: Array<{ note: string; at: string }>;
   /** When the WhatsApp "confirm your order" with the delivery date was last sent. */
   deliveryConfirmSentAt?: string | null;
+  /** When the "we're still testing, order again after the launch" WhatsApp was last sent. */
+  launchNoticeSentAt?: string | null;
 }
 
 /** The admins' shipping sheet for one order (GET/PUT /orders/admin/orders/:id/shipping-sheet). */

@@ -1,28 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, RotateCcw, X } from 'lucide-react';
-import {
-  EXPLORE_CATEGORY_PLACEHOLDER,
-  ROUTES,
-  taxonomyPages,
-  type TaxonomyLeaf,
-} from '@youmart/shared-client';
+import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, RotateCcw } from 'lucide-react';
+import { EXPLORE_CATEGORY_PLACEHOLDER, ROUTES, taxonomyPages } from '@youmart/shared-client';
+import { RailLink } from '@/components/category/RailLink';
 import { TileImage } from '@/components/category/TileImage';
 import type { ExploreMain, ExploreSub } from '@/lib/category-taxonomy';
 import { ArrangeCategories, useCategoryOrder } from './CategoryOrder';
 
 // Page arrows on the grid's left and right edges (vertically centred, half outside the box).
 const SIDE_ARROW =
-  'absolute top-1/2 z-10 flex size-[40px] -translate-y-1/2 items-center justify-center rounded-full border border-card-border bg-white text-brand shadow-carousel-arrow transition-colors hover:bg-brand hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-brand';
+  'absolute top-1/2 z-10 flex size-[40px] -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-brand text-white shadow-carousel-arrow transition-colors hover:bg-[#013a96] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand';
 
 /**
  * DESKTOP ONLY (>= 1025px, `lg`): "Shop by Categories" (the client's Explore Categories redesign) - 5 x 2 main-category
  * cards paged by the arrows on the grid's left and right edges (alphabetical), each with its own
  * horizontally scrolling sub-category
- * row; a sub-category opens its sub-to-sub list in a panel anchored to the card.
+ * row; a sub-category opens its category page, like the app.
  */
 export function ExploreCategories({ mains: natural }: { mains: readonly ExploreMain[] }) {
   // W8: the shopper's own order (saved to the account when signed in - the app uses it too).
@@ -31,14 +27,10 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
   // 5 x 2 cards per page (bigger cards; the shared default is 12).
   const pages = taxonomyPages(mains, 10);
   const [page, setPage] = useState(0);
-  const [open, setOpen] = useState<string | null>(null);
   const items = pages[page] ?? [];
   const first = page * (pages[0]?.length ?? 0) + 1;
 
-  const go = (next: number) => {
-    setOpen(null);
-    setPage(next);
-  };
+  const go = (next: number) => setPage(next);
 
   return (
     <section
@@ -104,14 +96,7 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
         <div className="relative mt-[14px]">
           <ul className="grid grid-cols-5 gap-[12px]">
             {items.map((main) => (
-              <MainCard
-                key={main.slug}
-                main={main}
-                openSub={
-                  open?.startsWith(`${main.slug}/`) ? open.slice(main.slug.length + 1) : null
-                }
-                onOpenSub={(sub) => setOpen(sub ? `${main.slug}/${sub}` : null)}
-              />
+              <MainCard key={main.slug} main={main} />
             ))}
           </ul>
           {pages.length > 1 && (
@@ -142,38 +127,9 @@ export function ExploreCategories({ mains: natural }: { mains: readonly ExploreM
   );
 }
 
-interface MainCardProps {
-  main: ExploreMain;
-  openSub: string | null;
-  onOpenSub: (subSlug: string | null) => void;
-}
-
-function MainCard({ main, openSub, onOpenSub }: MainCardProps) {
-  const cardRef = useRef<HTMLLIElement>(null);
-  const panelId = useId();
-  const active = main.subcategories.find((s) => s.slug === openSub) ?? null;
-
-  // The sub-to-sub panel closes on Escape or a click anywhere outside its card.
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onOpenSub(null);
-    const onDown = (event: MouseEvent) =>
-      !cardRef.current?.contains(event.target as Node) && onOpenSub(null);
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onDown);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onDown);
-    };
-  }, [active, onOpenSub]);
-
+function MainCard({ main }: { main: ExploreMain }) {
   return (
-    <li
-      ref={cardRef}
-      className={`group relative flex min-w-0 flex-col rounded-[12px] border bg-white p-[6px] shadow-rail-card transition-shadow hover:shadow-cart-table ${
-        active ? 'z-20 border-brand' : 'border-cart-line'
-      }`}
-    >
+    <li className="group relative flex min-w-0 flex-col rounded-[12px] border border-cart-line bg-white p-[6px] shadow-rail-card transition-shadow hover:shadow-cart-table">
       <Link
         href={main.href}
         tabIndex={-1}
@@ -211,29 +167,13 @@ function MainCard({ main, openSub, onOpenSub }: MainCardProps) {
         </Link>
       </div>
 
-      <SubRow
-        main={main}
-        openSub={openSub}
-        panelId={panelId}
-        onToggle={(slug) => onOpenSub(openSub === slug ? null : slug)}
-      />
-
-      {active && (
-        <SubPanel id={panelId} mainSlug={main.slug} sub={active} onClose={() => onOpenSub(null)} />
-      )}
+      <SubRow main={main} />
     </li>
   );
 }
 
-interface SubRowProps {
-  main: ExploreMain;
-  openSub: string | null;
-  panelId: string;
-  onToggle: (subSlug: string) => void;
-}
-
 /** The card's own horizontal scroller (never scrolls the page); fades + nudges show there's more. */
-function SubRow({ main, openSub, panelId, onToggle }: SubRowProps) {
+function SubRow({ main }: { main: ExploreMain }) {
   const ref = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
 
@@ -268,12 +208,7 @@ function SubRow({ main, openSub, panelId, onToggle }: SubRowProps) {
       >
         {main.subcategories.map((sub) => (
           <li key={sub.slug} className="w-[62px] shrink-0 snap-start">
-            <SubTile
-              sub={sub}
-              open={openSub === sub.slug}
-              panelId={panelId}
-              onToggle={() => onToggle(sub.slug)}
-            />
+            <SubTile sub={sub} mainSlug={main.slug} />
           </li>
         ))}
       </ul>
@@ -335,137 +270,21 @@ function ScrollNudge({
 const TILE =
   'group/tile flex w-full flex-col items-center rounded-[7px] text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
-function SubTile({
-  sub,
-  open,
-  panelId,
-  onToggle,
-}: {
-  sub: ExploreSub;
-  open: boolean;
-  panelId: string;
-  onToggle: () => void;
-}) {
-  const body = (
-    <>
-      <span
-        className={`relative block h-[82px] w-[55px] overflow-hidden rounded-[8px] border ${
-          open ? 'border-brand ring-1 ring-brand' : 'border-cart-line'
-        }`}
-      >
+function SubTile({ sub, mainSlug }: { sub: ExploreSub; mainSlug: string }) {
+  return (
+    <RailLink
+      href={sub.href}
+      mainSlug={mainSlug}
+      subSlug={sub.slug}
+      title={sub.name}
+      className={`${TILE} hover:text-brand`}
+    >
+      <span className="relative block h-[82px] w-[55px] overflow-hidden rounded-[8px] border border-cart-line group-hover/tile:border-brand">
         <TileImage src={sub.image} sizes="55px" />
       </span>
-      <span
-        className={`mt-[4px] line-clamp-2 block w-full hyphens-auto font-sans text-[10px] font-medium leading-[12px] [overflow-wrap:anywhere] ${
-          open ? 'text-brand' : 'text-ink-body group-hover/tile:text-brand'
-        }`}
-      >
+      <span className="mt-[4px] line-clamp-2 block w-full hyphens-auto font-sans text-[10px] font-medium leading-[12px] text-ink-body [overflow-wrap:anywhere] group-hover/tile:text-brand">
         {sub.name}
       </span>
-    </>
-  );
-
-  if (sub.direct) {
-    return (
-      <Link href={sub.href} title={sub.name} className={`${TILE} hover:text-brand`}>
-        {body}
-      </Link>
-    );
-  }
-  return (
-    <button
-      type="button"
-      title={sub.name}
-      aria-expanded={open}
-      aria-controls={open ? panelId : undefined}
-      onClick={onToggle}
-      className={TILE}
-    >
-      {body}
-    </button>
-  );
-}
-
-/** Sub-to-sub reveal: a panel hanging from the card, list loaded on first open (desktop chunk). */
-function SubPanel({
-  id,
-  mainSlug,
-  sub,
-  onClose,
-}: {
-  id: string;
-  mainSlug: string;
-  sub: ExploreSub;
-  onClose: () => void;
-}) {
-  const [children, setChildren] = useState<TaxonomyLeaf[] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setChildren(null);
-    import('@/lib/category-taxonomy')
-      .then(({ taxonomyChildren }) => active && setChildren(taxonomyChildren(mainSlug, sub.slug)))
-      .catch(() => active && setChildren([]));
-    return () => {
-      active = false;
-    };
-  }, [mainSlug, sub.slug]);
-
-  return (
-    <div
-      id={id}
-      role="region"
-      aria-label={`${sub.name} categories`}
-      className="absolute inset-x-[-1px] top-full z-30 mt-[6px] rounded-[12px] border border-brand bg-white p-[10px] shadow-menu"
-    >
-      <div className="flex items-start justify-between gap-[8px] border-b border-cart-line pb-[8px]">
-        <div className="min-w-0">
-          <p className="truncate font-ui text-[13.5px] font-semibold leading-[1.2] text-heading">
-            {sub.name}
-          </p>
-          <Link
-            href={sub.href}
-            className="mt-[3px] inline-flex items-center gap-[3px] font-ui text-[11.5px] font-semibold text-brand hover:underline"
-          >
-            View all
-            <ArrowRight aria-hidden="true" className="size-[11px]" strokeWidth={2.5} />
-          </Link>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={`Close ${sub.name}`}
-          className="flex size-[22px] shrink-0 items-center justify-center rounded-full text-ink-body hover:bg-brand-popup-bg hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          <X aria-hidden="true" className="size-[14px]" strokeWidth={2.5} />
-        </button>
-      </div>
-      {children === null ? (
-        <p aria-busy="true" className="py-[10px] font-sans text-[12px] text-ink-body">
-          Loading&hellip;
-        </p>
-      ) : (
-        <ul className="mt-[6px] max-h-[252px] overflow-y-auto overscroll-contain pr-[2px]">
-          {children.map((child) => (
-            <li key={child.slug}>
-              <Link
-                href={child.href}
-                className="flex items-center gap-[10px] rounded-[8px] px-[4px] py-[4px] font-sans text-[12.5px] leading-[1.3] text-ink-body hover:bg-brand-popup-bg hover:text-brand focus:outline-none focus-visible:bg-brand-popup-bg focus-visible:text-brand"
-              >
-                <span className="relative block h-[45px] w-[30px] shrink-0 overflow-hidden rounded-[5px] border border-cart-line">
-                  <TileImage src={child.image} sizes="30px" />
-                </span>
-                <span className="min-w-0 flex-1 truncate">{child.name}</span>
-                <ChevronRight
-                  aria-hidden="true"
-                  className="size-[12px] shrink-0 opacity-60"
-                  strokeWidth={2.5}
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    </RailLink>
   );
 }

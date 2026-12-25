@@ -20,6 +20,7 @@ export type TemplateKey =
   | 'WELCOME'
   | 'COD_CONFIRM'
   | 'ORDER_CONFIRM_DATE'
+  | 'LAUNCH_NOTICE'
   | 'READY_TO_SHIP'
   | 'DELIVERY_FAILED'
   | 'ORDER_FEEDBACK'
@@ -572,6 +573,26 @@ const templates: Record<TemplateKey, Partial<Record<RenderableChannel, ChannelRe
         },
       };
     },
+  },
+
+  // "youmart_launch_notice" (UTILITY, no buttons): "Hi {{1}}, thank you for your YouMart order
+  // {{2}}. Unfortunately, we cannot deliver it because our store is still in its testing phase.
+  // We plan to launch on {{3}}, and you can place your order again after that. We are sorry for
+  // the inconvenience." An admin sends it from the order page.
+  LAUNCH_NOTICE: {
+    WHATSAPP: (data) => ({
+      channel: 'WHATSAPP',
+      templateName: config.msg91WhatsappLaunchNoticeTemplate,
+      namespace: config.msg91WhatsappNamespace,
+      category: 'UTILITY',
+      components: {
+        bodyParams: [
+          singleLine(data.customerName ?? 'there', 40) || 'there',
+          singleLine(data.orderNumber, 40),
+          singleLine(data.launchDate, 40),
+        ],
+      },
+    }),
   },
 
   // "youmart_ready_to_ship" (UTILITY, quick-reply buttons "Deliver this order" / "Cancel order"): "Hi {{1}}, your YouMart order {{2}} is packed and ready to ship. Please confirm you would like it delivered."
