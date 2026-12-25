@@ -12,21 +12,20 @@ import { font } from '@/theme';
 // Same typing workaround as components/BrandVideoPip.tsx.
 const Web = WebView as unknown as ComponentType<WebViewProps & { ref?: Ref<WebView> }>;
 
-/** How long each photo stays (a video plays to its end). */
+/** How long each photo stays (a video plays again and again until closed). */
 const PHOTO_MS = 5000;
 
 const fullUrl = (m: string) => (m.startsWith('/') ? adUrl(m) : m);
 
-/** The story's video: plays with sound, reports its progress and its end to the app. */
+/** The story's video: plays with sound, again and again until closed, and reports its progress to the app. */
 function videoHtml(src: string, fit: 'cover' | 'contain'): string {
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>html,body{margin:0;padding:0;background:#000;overflow:hidden;height:100%}video{position:absolute;inset:0;width:100%;height:100%;object-fit:${fit}}</style></head>
-<body><video id="v" src=${JSON.stringify(src)} autoplay playsinline webkit-playsinline></video>
+<body><video id="v" src=${JSON.stringify(src)} autoplay loop playsinline webkit-playsinline></video>
 <script>
 var v=document.getElementById('v');
 function send(m){window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m));}
 v.addEventListener('timeupdate',function(){if(v.duration)send({p:v.currentTime/v.duration});});
-v.addEventListener('ended',function(){send({end:true});});
 v.play().catch(function(){v.muted=true;send({muted:true});v.play();});
 function setPaused(p){p?v.pause():v.play();}
 function setMuted(m){v.muted=m;}
@@ -101,9 +100,8 @@ export function AdStory({
 
   const onMessage = (e: WebViewMessageEvent) => {
     try {
-      const m = JSON.parse(e.nativeEvent.data) as { p?: number; end?: boolean; muted?: boolean };
+      const m = JSON.parse(e.nativeEvent.data) as { p?: number; muted?: boolean };
       if (typeof m.p === 'number') setProgress(m.p);
-      if (m.end) next();
       if (m.muted) setMuted(true);
     } catch {
       /* ignore */
@@ -167,7 +165,8 @@ export function AdStory({
               onPressIn={() => {
                 held.current = false;
               }}
-              onPress={go}
+              // A video plays on until it is closed with X.
+              onPress={video ? undefined : go}
               accessibilityLabel={i === 0 ? 'Previous' : 'Next'}
             />
           ))}

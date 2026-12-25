@@ -6,7 +6,7 @@ import { ExternalLink, Volume2, VolumeX, X } from 'lucide-react';
 import type { LiveAd } from '@youmart/shared-client';
 import { adLayoutAt, adUrl, safeAdLink } from '@/lib/ads';
 
-/** How long each photo stays (a video plays to its end). */
+/** How long each photo stays (a video plays again and again until closed). */
 const PHOTO_MS = 5000;
 
 /**
@@ -82,6 +82,7 @@ export function AdStory({ ad, start = 0, onClose }: { ad: LiveAd; start?: number
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      else if (video) return;
       else if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
     };
@@ -92,7 +93,7 @@ export function AdStory({ ad, start = 0, onClose }: { ad: LiveAd; start?: number
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = overflow;
     };
-  }, [next, prev, onClose]);
+  }, [next, prev, onClose, video]);
 
   // Tap = next / previous; press and hold = pause (like Instagram).
   const down = () => {
@@ -108,6 +109,8 @@ export function AdStory({ ad, start = 0, onClose }: { ad: LiveAd; start?: number
       setPaused(false);
       return;
     }
+    // A video plays on until it is closed with X.
+    if (video) return;
     const rect = e.currentTarget.getBoundingClientRect();
     if (e.clientX - rect.left < rect.width * 0.3) prev();
     else next();
@@ -133,7 +136,7 @@ export function AdStory({ ad, start = 0, onClose }: { ad: LiveAd; start?: number
               const v = e.currentTarget;
               if (v.duration) setProgress(v.currentTime / v.duration);
             }}
-            onEnded={next}
+            loop
             className={`absolute inset-0 size-full ${fit}`}
           />
         ) : (

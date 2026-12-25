@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ExternalLink, Volume2, VolumeX, X } from 'lucide-react';
 import { adLayoutAt, adUrl, safeAdLink, useLiveAds } from '@/lib/ads';
 import { AdStory } from './AdStory';
 
@@ -11,16 +11,12 @@ const HIDE_KEY = 'ym:video-hidden';
  * Home on the website: the video running now - a paid video ad while one is live, otherwise the
  * default video set in Admin -> Advertisements - playing muted in a loop in a floating window in
  * the bottom corner. Closing it hides it for the rest of the day.
- *
- * Phones: once the shopper scrolls (or after 8 seconds), the window shrinks to a small round play bubble, so it
- * never sits on top of the category tiles and product cards (a tap there used to land on the video
- * instead). Tapping the bubble opens the video again.
+ * It keeps playing until the shopper closes it.
  */
 export function BrandVideoWindow() {
   const { video: ad } = useLiveAds();
   const [hidden, setHidden] = useState(true);
   const [muted, setMuted] = useState(true);
-  const [collapsed, setCollapsed] = useState(false);
   const [story, setStory] = useState(false);
   const videoEl = useRef<HTMLVideoElement>(null);
   const today = new Date().toDateString();
@@ -33,22 +29,25 @@ export function BrandVideoWindow() {
     }
   }, [today]);
 
-  // Phones only (below the desktop breakpoint): collapse to the bubble when the page scrolls, or
-  // after a few seconds of playing - whichever comes first - so it doesn't keep covering the page.
+  // Phones pause a video when the browser is left or another one takes over: carry on playing. If
+  // the browser refuses sound without a tap, play on muted.
+  const keepPlaying = useCallback(() => {
+    const v = videoEl.current;
+    if (!v || !v.paused || document.hidden) return;
+    v.play().catch(() => {
+      v.muted = true;
+      setMuted(true);
+      v.play().catch(() => undefined);
+    });
+  }, []);
   useEffect(() => {
-    if (collapsed) return;
-    const phone = window.matchMedia('(max-width: 1024px)');
-    if (!phone.matches) return;
-    const onScroll = () => {
-      if (window.scrollY > 40) setCollapsed(true);
-    };
-    const timer = window.setTimeout(() => setCollapsed(true), 8000);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', keepPlaying);
+    window.addEventListener('pageshow', keepPlaying);
     return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('visibilitychange', keepPlaying);
+      window.removeEventListener('pageshow', keepPlaying);
     };
-  }, [collapsed]);
+  }, [keepPlaying]);
 
   if (hidden || !ad?.media[0]) return null;
   const src = adUrl(ad.media[0]);
@@ -70,18 +69,12 @@ export function BrandVideoWindow() {
     if (videoEl.current) videoEl.current.muted = next;
   };
 
-  if (collapsed) {
-    return (
-      <button
-        type="button"
-        onClick={() => setCollapsed(false)}
-        aria-label={`Play ${name}`}
-        className="fixed bottom-[calc(80px+env(safe-area-inset-bottom))] right-[12px] z-[45] flex size-[52px] items-center justify-center rounded-full bg-brand text-white shadow-[0_10px_26px_rgba(1,66,170,0.4)] ring-[3px] ring-white lg:hidden"
-      >
-        <Play aria-hidden="true" className="ml-[2px] size-[22px] fill-current" />
-      </button>
-    );
-  }
+  // Full screen has its own sound: silence the small window so they don't talk over each other.
+  const openStory = () => {
+    if (videoEl.current) videoEl.current.muted = true;
+    setMuted(true);
+    setStory(true);
+  };
 
   const link = safeAdLink(ad);
   // The video plays in its own shape: a wide window for landscape.
@@ -93,9 +86,9 @@ export function BrandVideoWindow() {
       className={`fixed bottom-[calc(72px+env(safe-area-inset-bottom))] right-[12px] z-[45] overflow-hidden rounded-[16px] bg-black font-ui shadow-[0_18px_48px_rgba(15,23,42,0.4)] ring-1 ring-black/10 lg:bottom-[24px] lg:right-[24px] lg:z-[70] ${wide ? 'w-[236px] lg:w-[320px]' : 'w-[128px] lg:w-[172px]'}`}
     >
       <div className={`relative ${wide ? 'aspect-video' : 'aspect-[9/16]'}`}>
-        <video ref={videoEl} src={src} autoPlay muted loop playsInline className="absolute inset-0 size-full object-cover" />
+        <video ref={videoEl} src={src} autoPlay muted loop playsInline onPause={keepPlaying} className="absolute inset-0 size-full object-cover" />
         {/* Tap the video: it opens full screen, like a story (with sound). */}
-        <button type="button" aria-label="Watch full screen" onClick={() => setStory(true)} className="absolute inset-0" />
+        <button type="button" aria-label="Watch full screen" onClick={openStory} className="absolute inset-0" />
         <div className="absolute inset-x-0 top-0 flex justify-between p-[8px]">
           {ad.house ? (
             <span />

@@ -35,7 +35,9 @@ function adVideoHtml(src: string): string {
 <script>
 var v=document.getElementById('v');
 function setMuted(m){v.muted=m;if(!m){v.volume=0.8;}v.play();}
-v.play().catch(function(){});
+function keep(){if(v.paused&&!document.hidden)v.play().catch(function(){});}
+v.addEventListener('pause',keep);document.addEventListener('visibilitychange',keep);
+keep();
 </script></body></html>`;
 }
 
@@ -144,7 +146,12 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
     web.current?.injectJavaScript(`setMuted(${next});true;`);
   };
   const close = () => setClosed(true);
-  const open = () => setStory(true);
+  // Full screen has its own sound: silence the small window so they don't talk over each other.
+  const open = () => {
+    setMuted(true);
+    web.current?.injectJavaScript('setMuted(true);true;');
+    setStory(true);
+  };
   const label = ad.advertiserName;
 
   return (
