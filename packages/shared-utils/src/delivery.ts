@@ -10,7 +10,7 @@ import { compare } from './money';
 //      elsewhere in Tamil Nadu / Telangana / Karnataka .................. Rs 120
 //      any other state .................................................. Rs 150
 
-export const FREE_DELIVERY_MIN: Money = '2000.00' as Money;
+export const FREE_DELIVERY_MIN: Money = '999.00' as Money;
 
 export type DeliveryZone = 'METRO' | 'HOME_STATE' | 'OTHER_STATE';
 

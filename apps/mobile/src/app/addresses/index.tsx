@@ -17,6 +17,7 @@ import type { Address } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { AddAddressOptions, useAddAddress } from '@/components/AddAddressOptions';
 import { AddressAction, AddressCard } from '@/components/AddressCard';
+import { useAddresses } from '@/stores/address';
 import { colors, font, radii, space } from '@/theme';
 
 // Address book: list + add/edit/delete/set-default via /api/addresses. `select=1` -> picking one
@@ -30,6 +31,8 @@ export default function AddressesScreen() {
   const [adding, setAdding] = useState(false);
   const addAddress = useAddAddress();
   const insets = useSafeAreaInsets();
+  // Home, the cart and checkout read the shared list: refresh it after every change here.
+  const { reload } = useAddresses();
 
   const load = useCallback(() => {
     api.addresses
@@ -44,6 +47,11 @@ export default function AddressesScreen() {
     }, [load]),
   );
 
+  const changed = () => {
+    load();
+    reload();
+  };
+
   const onPick = (a: Address) => {
     if (selecting) router.replace({ pathname: '/checkout', params: { addressId: a.id } });
   };
@@ -54,12 +62,12 @@ export default function AddressesScreen() {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => void api.addresses.remove(a.id).then(load),
+        onPress: () => void api.addresses.remove(a.id).then(changed),
       },
     ]);
   };
 
-  const onDefault = (a: Address) => void api.addresses.setDefault(a.id).then(load);
+  const onDefault = (a: Address) => void api.addresses.setDefault(a.id).then(changed);
 
   // The default address first, then the rest as saved.
   const sorted = list ? [...list].sort((x, y) => Number(y.isDefault) - Number(x.isDefault)) : [];

@@ -19,18 +19,17 @@ import {
   cartTotals,
   codAvailable,
   COD_MAX_AMOUNT,
-  defaultCheckoutAddress,
   recalcCart,
   formatMoney,
   walletSplit,
   ApiError,
-  type Address,
   type CouponQuote,
   type Money,
   type WalletSummary,
 } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { AddressPickerSheet, AddressSummary } from '@/components/AddressPickerSheet';
+import { useAddresses } from '@/stores/address';
 import { useCart } from '@/stores/cart';
 import { CouponSheet } from '@/components/CouponSheet';
 import { ProductImage } from '@/components/ui';
@@ -137,8 +136,9 @@ export default function CheckoutScreen() {
     // Once per visit: the ids this checkout was opened with.
   }, []);
 
-  const [addresses, setAddresses] = useState<Address[] | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // The same delivery address as Home's "Deliver to": choosing one here changes it there, and back.
+  const { addresses, selected, reload: reloadAddresses, select: selectAddress } = useAddresses();
+  const selectedId = selected?.id ?? null;
   // v1.17 billing address (Amazon / Flipkart style): the delivery address unless unticked.
   const [billSame, setBillSame] = useState(true);
   const [billingId, setBillingId] = useState<string | null>(null);
@@ -211,9 +211,8 @@ export default function CheckoutScreen() {
     }
   };
 
-  // v1.16: delivery by the chosen address (free from ₹2,000) - the server charges the same.
-  const shipAddress = addresses?.find((a) => a.id === selectedId) ?? null;
-  const shipping = deliveryFee(cart.subtotal, shipAddress) ?? '0.00';
+  // v1.16: delivery by the chosen address (free from ₹999) - the server charges the same.
+  const shipping = deliveryFee(cart.subtotal, selected) ?? '0.00';
   const totals = cartTotals(cart, shipping);
   // v1.13: what's actually payable after the coupon (the server re-checks it at "Place order").
   const payable = (
@@ -227,26 +226,19 @@ export default function CheckoutScreen() {
   const payNow = split ? split.online : payable;
 
   const load = useCallback(() => {
-    api.addresses
-      .list()
-      .then((r) => {
-        setAddresses(r.items);
-        setSelectedId((cur) => cur ?? defaultCheckoutAddress(r.items)?.id ?? null);
-      })
-      .catch(() => setAddresses([]));
+    reloadAddresses();
     api.wallet
       .get()
       .then(setWallet)
       .catch(() => setWallet(null));
-  }, []);
+  }, [reloadAddresses]);
 
   useFocusEffect(useCallback(() => load(), [load]));
 
   useEffect(() => {
-    if (pickedId) setSelectedId(String(pickedId));
-  }, [pickedId]);
+    if (pickedId) void selectAddress(String(pickedId));
+  }, [pickedId, selectAddress]);
 
-  const selected = addresses?.find((a) => a.id === selectedId) ?? null;
   const billing = addresses?.find((a) => a.id === billingId) ?? null;
   const placingSteps = [
     'Checking prices & stock',
@@ -576,7 +568,7 @@ export default function CheckoutScreen() {
         selectedId={picker === 'billing' ? billingId : selectedId}
         onPick={(id) => {
           if (picker === 'billing') setBillingId(id);
-          else setSelectedId(id);
+          else void selectAddress(id);
           setPicker(null);
         }}
         onAdd={() => {

@@ -34,7 +34,7 @@ const PAGE = 150;
 const rupees = (v: number) => formatMoney(v.toFixed(2) as Money);
 const num = (m: Money | null) => (m == null ? null : Number(m));
 
-/** What the order cost us: the sheet's total, else Amazon + courier; null = not filled in. */
+/** What the order cost us: the sheet's total, else supplier price + courier; null = not filled in. */
 export function sheetCost(v: ShippingSheetView): number | null {
   const total = num(v.sheet.total);
   if (total != null) return total;
@@ -234,9 +234,9 @@ export function AdminShippingSheet() {
                       'Bank',
                       'Supplier',
                       'Supplier phone',
-                      'Amazon order',
-                      'Amazon delivery',
-                      'Amazon price',
+                      'Supplier order',
+                      'Supplier delivery',
+                      'Supplier price',
                       'Pickup address',
                       'Shipping service',
                       'Shipped on',

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
-import { discountPercent, formatMoney, type ProductCardData } from '@youmart/shared-client';
+import { discountPercent, formatMoney, ratingText, type ProductCardData } from '@youmart/shared-client';
 import { skipImageOptimizer } from '@/lib/images';
 import { AddToCartButton } from './AddToCartButton';
 import { WishlistButton } from './WishlistButton';
@@ -43,14 +43,13 @@ function CardHeart({ product }: { product: ProductCardData }) {
 /** "★ 4.3" for rated products; nothing (same height) for products without reviews yet. */
 function Rating({ rating }: { rating: number }) {
   if (!rating || rating <= 0) return <div aria-hidden="true" className="h-[20px]" />;
-  const tone = rating >= 4 ? 'bg-[#15803d]' : rating >= 3 ? 'bg-[#65a30d]' : 'bg-[#d97706]';
   return (
     <div className="h-[20px]">
       <span
-        className={`inline-flex items-center gap-[3px] rounded-[6px] px-[6px] py-[1px] font-ui text-[12px] font-semibold text-white ${tone}`}
-        aria-label={`Rated ${rating.toFixed(1)} out of 5`}
+        className="inline-flex items-center gap-[3px] rounded-[6px] bg-[#15803d] px-[6px] py-[1px] font-ui text-[12px] font-semibold text-white"
+        aria-label={`Rated ${ratingText(rating)} out of 5`}
       >
-        {rating.toFixed(1)}
+        {ratingText(rating)}
         <Star aria-hidden="true" className="size-[11px] fill-white" />
       </span>
     </div>

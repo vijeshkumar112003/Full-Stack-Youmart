@@ -6,6 +6,7 @@ import {
   FREE_DELIVERY_MIN,
   discountPercent,
   formatMoney,
+  ratingText,
   type ProductDetailData,
 } from '@youmart/shared-client';
 import { ProductGallery } from './ProductGallery';
@@ -61,7 +62,7 @@ export function ProductHero({
         <div className="mt-[6px] flex flex-wrap items-center gap-[10px]">
           {product.rating > 0 ? (
             <span className="inline-flex items-center gap-[4px] rounded-[6px] bg-[#15803d] px-[8px] py-[2px] text-[13px] font-semibold text-white">
-              {product.rating.toFixed(1)}{' '}
+              {ratingText(product.rating)}{' '}
               <Star aria-hidden="true" className="size-[12px] fill-white" />
             </span>
           ) : null}
@@ -94,7 +95,7 @@ export function ProductHero({
           <div className="mt-[9px] flex flex-wrap gap-[12px] border-t border-dashed border-catalog-rule pt-[9px] text-[13px] text-ink-body">
             <span className="inline-flex items-center gap-[6px]">
               <Truck aria-hidden="true" className="size-[16px] text-brand" />
-              Free delivery on orders over {formatMoney(FREE_DELIVERY_MIN).replace(/\.00$/, '')}
+              Free delivery on orders from {formatMoney(FREE_DELIVERY_MIN).replace(/\.00$/, '')}
             </span>
             <span className="inline-flex items-center gap-[6px]">
               <BadgeCheck aria-hidden="true" className="size-[16px] text-[#15803d]" />

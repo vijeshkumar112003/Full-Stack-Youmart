@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, BarChart3, Bike, Box, Check, CheckCircle2, Clock, IndianRupee, LayoutGrid, Loader2, ShieldCheck, Store, XCircle } from 'lucide-react';
+import { ArrowRight, BarChart3, Box, Check, CheckCircle2, Clock, IndianRupee, LayoutGrid, Loader2, ShieldCheck, Store, XCircle } from 'lucide-react';
+import { RiderIcon } from '@/components/ui/DeliveryRider';
 import {
   ApiError,
   STORE_CATEGORIES,
@@ -34,7 +35,7 @@ const STEPS = [
 const PERKS = [
   { Icon: Store, title: 'Your brand store', text: 'A page for your brand and catalogue' },
   { Icon: LayoutGrid, title: 'Seller dashboard', text: 'Orders, stock and payouts in one place' },
-  { Icon: Bike, title: 'Delivery handled', text: 'We pick up, pack and deliver' },
+  { Icon: RiderIcon, title: 'Delivery handled', text: 'We pick up, pack and deliver' },
   { Icon: ShieldCheck, title: 'Secure payouts', text: 'Clear statements for every order' },
 ];
 const TRACK: { status: SellerApplicationStatus; title: string; text: string }[] = [
@@ -47,7 +48,7 @@ const digits = (v: string) => v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/,
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-const ORBIT = [Box, IndianRupee, Bike, BarChart3];
+const ORBIT = [Box, IndianRupee, RiderIcon, BarChart3];
 
 /** The app's storefront with icons slowly orbiting it (still when reduced motion is on). */
 function Orbit() {

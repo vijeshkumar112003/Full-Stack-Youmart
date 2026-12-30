@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from '@/lib/router';
-import type { MyReview, ReviewPage } from '@youmart/shared-client';
+import { breakdownAverage, type MyReview, type ReviewPage } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { useSession } from '@/stores/session';
+import { ReviewSocial } from './ReviewSocial';
 import { Stars } from './ui';
 import { colors, font, radii, space } from '@/theme';
 
@@ -27,6 +28,7 @@ export function ProductReviews({ slug }: { slug: string }) {
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const load = () => {
     api.catalog
@@ -50,6 +52,20 @@ export function ProductReviews({ slug }: { slug: string }) {
   };
 
   useEffect(load, [slug, session.status]);
+
+  const loadMore = async () => {
+    if (!page || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const next = await api.catalog.listReviews(slug, { page: page.page + 1 });
+      const seen = new Set(page.items.map((r) => r.id));
+      setPage({ ...next, items: [...page.items, ...next.items.filter((r) => !seen.has(r.id))] });
+    } catch {
+      // The button stays, to try again.
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const submit = async () => {
     if (rating < 1 || body.trim().length < 3) {
@@ -80,6 +96,12 @@ export function ProductReviews({ slug }: { slug: string }) {
 
       {page.total > 0 ? (
         <View style={styles.breakdown}>
+          <View style={styles.summary}>
+            <Stars rating={breakdownAverage(page.breakdown)} size={20} />
+            <Text style={styles.reviewMeta}>
+              out of 5 · {page.total} {page.total === 1 ? 'review' : 'reviews'}
+            </Text>
+          </View>
           {([5, 4, 3, 2, 1] as const).map((star) => {
             const count = page.breakdown[String(star) as '1' | '2' | '3' | '4' | '5'] ?? 0;
             const pct = page.total > 0 ? (count / page.total) * 100 : 0;
@@ -147,7 +169,7 @@ export function ProductReviews({ slug }: { slug: string }) {
       {page.items.map((review) => (
         <View key={review.id} style={styles.review}>
           <View style={styles.reviewHead}>
-            <Stars rating={review.rating} size={15} bold />
+            <Stars rating={review.rating} size={15} />
             {review.verifiedPurchase ? (
               <View style={styles.verified}>
                 <Ionicons name="checkmark-circle" size={12} color={colors.feature.guarantee} />
@@ -160,8 +182,18 @@ export function ProductReviews({ slug }: { slug: string }) {
           <Text style={styles.reviewMeta}>
             {review.author} · {reviewDate(review.createdAt)}
           </Text>
+          <ReviewSocial review={review} />
         </View>
       ))}
+      {page.items.length < page.total ? (
+        <Pressable onPress={loadMore} disabled={loadingMore} style={styles.loginPrompt}>
+          {loadingMore ? (
+            <ActivityIndicator color={colors.brand.DEFAULT} />
+          ) : (
+            <Text style={styles.loginText}>Show more reviews</Text>
+          )}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -170,6 +202,7 @@ const styles = StyleSheet.create({
   wrap: { padding: space.lg, gap: space.md, backgroundColor: colors.page },
   heading: { fontFamily: font.uiBold, fontSize: 17, color: colors.heading },
   breakdown: { gap: 6 },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   barStar: { fontFamily: font.uiMedium, fontSize: 12, color: colors.text.body, width: 26 },
   barTrack: {

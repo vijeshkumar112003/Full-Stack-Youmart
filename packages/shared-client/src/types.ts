@@ -531,8 +531,34 @@ export interface Review {
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 }
+export type ReviewReaction = 'LIKE' | 'DISLIKE';
+/** Likes / dislikes on a review or a reply; `myReaction` is the signed-in caller's own. */
+export interface ReactionSummary {
+  likes: number;
+  dislikes: number;
+  myReaction: ReviewReaction | null;
+}
+/** A review in a product's list, with its likes and number of replies. */
+export interface ListedReview extends Review, ReactionSummary {
+  replyCount: number;
+}
+/** A customer's reply under a review (one level deep; `replyToName` = who it answers). */
+export interface ReviewReply extends ReactionSummary {
+  id: Uuid;
+  author: string;
+  replyToName: string | null;
+  body: string;
+  mine: boolean;
+  createdAt: IsoDateTime;
+}
+export interface ReviewReplyPage {
+  items: ReviewReply[];
+  total: number;
+  page: number;
+  perPage: number;
+}
 export interface ReviewPage {
-  items: Review[];
+  items: ListedReview[];
   total: number;
   page: number;
   perPage: number;

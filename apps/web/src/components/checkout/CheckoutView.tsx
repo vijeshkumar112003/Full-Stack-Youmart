@@ -35,7 +35,6 @@ import {
   checkoutBlocker,
   codAvailable,
   colors,
-  defaultCheckoutAddress,
   formatMoney,
   paymentErrorMessage,
   recalcCart,
@@ -54,7 +53,12 @@ import { LogoutButton } from '@/components/account/LogoutButton';
 import { Notice } from '@/components/account/Notice';
 import { OtpLoginForm } from '@/components/account/OtpLoginForm';
 import { BODY_TEXT } from '@/components/account/formStyles';
-import { useAddresses } from '@/lib/addresses';
+import {
+  deliveryAddress,
+  setDeliveryChoice,
+  useAddresses,
+  useDeliveryChoice,
+} from '@/lib/addresses';
 import { api } from '@/lib/api';
 import { useCart } from '@/lib/cart';
 import { openRazorpayCheckout } from '@/lib/razorpay';
@@ -134,7 +138,8 @@ export function CheckoutView() {
       : fullCart;
   const partial = Boolean(buyIds && fullCart && cart && fullCart.items.length > cart.items.length);
   const { addresses, reload: reloadAddresses } = useAddresses();
-  const [chosenId, setChosenId] = useState<string | null>(null);
+  // The same address as the header's "Deliver to": picking one here changes it there, and back.
+  const deliveryChoice = useDeliveryChoice();
   // v1.17 billing address (as in the app): the delivery address unless unticked.
   const [billSame, setBillSame] = useState(true);
   const [billingId, setBillingId] = useState<string | null>(null);
@@ -153,12 +158,9 @@ export function CheckoutView() {
   const desk = useDesktop();
   const pill = desk ? DESK_PILL : PILL;
 
-  const addressId =
-    chosenId && addresses?.some((a) => a.id === chosenId)
-      ? chosenId
-      : (defaultCheckoutAddress(addresses ?? [])?.id ?? null);
+  const addressId = deliveryAddress(addresses, deliveryChoice)?.id ?? null;
 
-  // v1.16: delivery by the chosen address (free from ₹2,000) - order-service charges the same.
+  // v1.16: delivery by the chosen address (free from ₹999) - order-service charges the same.
   const shipAddress = addresses?.find((a) => a.id === addressId) ?? null;
   const shipping = (cart ? deliveryFee(cart.subtotal, shipAddress) : null) ?? '0.00';
   const withShipping = (amount: Money) => fromPaise(toPaise(amount) + toPaise(shipping));
@@ -358,6 +360,14 @@ export function CheckoutView() {
       return;
     }
     rememberPendingOrder(userId, order.orderId);
+    // The address they ordered to is their delivery address from now on - here and in the app.
+    setDeliveryChoice(addressId);
+    if (!shipAddress?.isDefault) {
+      void api.addresses
+        .setDefault(addressId)
+        .then(reloadAddresses)
+        .catch(() => undefined);
+    }
     // The cart stays until payment; refresh in case the server changed it.
     reloadCart();
     if (useCod) {
@@ -634,12 +644,12 @@ export function CheckoutView() {
                     addresses={addresses}
                     selectedId={addressId}
                     onSelect={(id) => {
-                      setChosenId(id);
+                      setDeliveryChoice(id);
                       setMessage(null);
                     }}
                     onAdded={async (address) => {
                       await reloadAddresses();
-                      setChosenId(address.id);
+                      setDeliveryChoice(address.id);
                       setMessage(null);
                     }}
                   />
@@ -773,7 +783,7 @@ export function CheckoutView() {
               </div>
               {feeUnknown ? (
                 <p className="mt-[4px] text-right text-[12px] text-ink-muted">
-                  + delivery for your address (free over ₹2,000)
+                  + delivery for your address (free from ₹999)
                 </p>
               ) : null}
               {saved ? (
@@ -911,12 +921,12 @@ export function CheckoutView() {
                   addresses={addresses}
                   selectedId={addressId}
                   onSelect={(id) => {
-                    setChosenId(id);
+                    setDeliveryChoice(id);
                     setMessage(null);
                   }}
                   onAdded={async (address) => {
                     await reloadAddresses();
-                    setChosenId(address.id);
+                    setDeliveryChoice(address.id);
                     setMessage(null);
                   }}
                 />

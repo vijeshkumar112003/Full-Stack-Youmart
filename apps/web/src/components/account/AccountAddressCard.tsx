@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { MapPin, Plus, Settings2 } from 'lucide-react';
 import { ROUTES, type Address } from '@youmart/shared-client';
-import { setDeliveryChoice, useAddresses, useDeliveryChoice } from '@/lib/addresses';
+import { deliveryAddress, setDeliveryChoice, useAddresses, useDeliveryChoice } from '@/lib/addresses';
 import { useSession } from '@/lib/session';
 
 /**
@@ -19,10 +19,7 @@ export function AccountAddressCard({ className = '' }: { className?: string }) {
   const [changing, setChanging] = useState(false);
   if (session.status !== 'authenticated' || addresses === null) return null;
 
-  const selected: Address | undefined =
-    addresses.find((a) => a.id === choice) ??
-    addresses.find((a) => a.isDefault) ??
-    addresses[0];
+  const selected = deliveryAddress(addresses, choice);
   const line = (a: Address) => [a.line1, a.line2, `${a.city} - ${a.pincode}`].filter(Boolean).join(', ');
 
   return (

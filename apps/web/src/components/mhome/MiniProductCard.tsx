@@ -5,28 +5,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { skipImageOptimizer } from '@/lib/images';
 import { useRouter } from 'next/navigation';
-import { ShoppingBag, Star } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 import { discountPercent, formatMoney, type ProductCardData } from '@youmart/shared-client';
 import { AddToCartButton } from '@/components/product/AddToCartButton';
 import { WishlistButton } from '@/components/product/WishlistButton';
+import { RatingStars } from '@/components/ui/RatingStars';
 import { buyNowLine, useAddToCart, useCart } from '@/lib/cart';
 
 // The app's compact product card (3 across in "Shop our picks"): image + save, 2-line title, stars,
 // price / MRP / % off, then Add (blue) and Buy (yellow) stacked full width.
-
-function Stars({ rating }: { rating: number }) {
-  return (
-    <div className="flex gap-[1px]" aria-label={rating > 0 ? `Rated ${rating.toFixed(1)}` : 'No ratings yet'}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star
-          key={i}
-          aria-hidden="true"
-          className={`size-[12px] ${i < Math.round(rating) ? 'fill-star-filled text-star-filled' : 'fill-[#d9dee7] text-[#d9dee7]'}`}
-        />
-      ))}
-    </div>
-  );
-}
 
 function BuyButton({ product, desktop }: { product: ProductCardData; desktop: boolean }) {
   const router = useRouter();
@@ -107,7 +94,7 @@ export function MiniProductCard({ product, size = 'phone' }: { product: ProductC
         <Link href={product.href} className={`line-clamp-2 text-black hover:text-brand ${desktop ? 'min-h-[40px] text-[14px] leading-[20px]' : 'min-h-[34px] text-[12.5px] leading-[17px]'}`}>
           {product.title}
         </Link>
-        <Stars rating={product.rating} />
+        <RatingStars fit rating={product.rating} size={desktop ? 14 : 12} />
         <div className="flex flex-wrap items-baseline gap-x-[4px]">
           <span className={`font-ui font-bold text-heading ${desktop ? 'text-[17px]' : 'text-[14px]'}`}>{formatMoney(product.sellingPrice)}</span>
           {off > 0 ? (

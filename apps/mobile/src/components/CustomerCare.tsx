@@ -5,6 +5,7 @@ import { useRouter } from '@/lib/router';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { BUSINESS, CUSTOMER_CARE_PAGE } from '@youmart/shared-client';
+import { RiderIcon } from '@/components/RiderIcon';
 import { colors, font, space } from '@/theme';
 import { AiMark } from './AiMark';
 
@@ -30,12 +31,12 @@ const CONTACT: Record<
   email: { icon: 'mail', tint: '#7c3aed', detail: BUSINESS.email, action: 'Write an email' },
 };
 
-const QUICK: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href }[] = [
+const QUICK: { icon: keyof typeof Ionicons.glyphMap | 'rider'; label: string; href: Href }[] = [
   { icon: 'navigate', label: 'Track an order', href: '/track-order' },
   { icon: 'receipt', label: 'My orders', href: '/orders' },
   { icon: 'chatbubbles', label: 'Help with an order', href: '/help' },
   { icon: 'return-down-back', label: 'Returns & refunds', href: '/info/refund-policy' },
-  { icon: 'bicycle', label: 'Delivery charges', href: '/info/shipping' },
+  { icon: 'rider', label: 'Delivery charges', href: '/info/shipping' },
   { icon: 'help-circle', label: 'FAQs', href: '/info/faq' },
 ];
 
@@ -139,7 +140,11 @@ export function CustomerCare() {
               style={({ pressed }) => [styles.quick, pressed && styles.pressed]}
             >
               <View style={styles.quickIcon}>
-                <Ionicons name={q.icon} size={18} color={BRAND} />
+                {q.icon === 'rider' ? (
+                  <RiderIcon size={20} color={BRAND} />
+                ) : (
+                  <Ionicons name={q.icon} size={18} color={BRAND} />
+                )}
               </View>
               <Text style={styles.quickText} numberOfLines={2}>
                 {q.label}

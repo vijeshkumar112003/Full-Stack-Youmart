@@ -40,7 +40,7 @@ export function CartContent({ inStack = false }: { inStack?: boolean }) {
   const top = 0;
   const session = useSession();
   const { cart, setQuantity, removeItem } = useCart();
-  // v1.16: delivery for the customer's delivery address (free from ₹2,000); unknown until signed in.
+  // v1.16: delivery for the customer's delivery address (free from ₹999); unknown until signed in.
   const { selected: deliverTo } = useAddresses();
   const fee = deliveryFee(cart.subtotal, deliverTo);
   const totals = cartTotals(cart, fee ?? '0.00');

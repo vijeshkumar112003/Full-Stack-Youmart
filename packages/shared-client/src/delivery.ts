@@ -7,7 +7,7 @@
 import { fromPaise, toPaise } from './money';
 import type { Money } from './types';
 
-export const FREE_DELIVERY_MIN: Money = '2000.00';
+export const FREE_DELIVERY_MIN: Money = '999.00';
 
 export type DeliveryZone = 'METRO' | 'HOME_STATE' | 'OTHER_STATE';
 

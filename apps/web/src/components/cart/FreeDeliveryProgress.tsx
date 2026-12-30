@@ -9,7 +9,7 @@ import { DeliveryRider } from '@/components/ui/DeliveryRider';
 
 /**
  * v1.16: "Add ₹X more for FREE delivery" + a filling bar, or "You've unlocked FREE delivery"
- * once the cart reaches FREE_DELIVERY_MIN (₹2,000). Used by the cart totals and the add-to-cart
+ * once the cart reaches FREE_DELIVERY_MIN (₹999). Used by the cart totals and the add-to-cart
  * toast.
  */
 export function FreeDeliveryProgress({ subtotal, tone = 'light' }: { subtotal: Money; tone?: 'light' | 'dark' }) {

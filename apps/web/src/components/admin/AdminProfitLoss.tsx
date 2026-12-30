@@ -285,7 +285,7 @@ export function AdminProfitLoss() {
       'order value',
       'cancelled / returned',
       'net sales',
-      'amazon price',
+      'supplier price',
       'courier',
       'total cost',
       `gateway fee (${fee}%)`,
@@ -420,7 +420,7 @@ export function AdminProfitLoss() {
           {/* Headline numbers */}
           <div className="grid grid-cols-2 gap-[10px] md:grid-cols-3 lg:grid-cols-6">
             {tile('Net sales', inrShort(calc.netSales), `${liveCount} order${liveCount === 1 ? '' : 's'}`)}
-            {tile('Order costs', inrShort(calc.orderCost), `Amazon + courier`)}
+            {tile('Order costs', inrShort(calc.orderCost), `Supplier + courier`)}
             {tile('Gross profit', inrShort(calc.grossProfit), `${pct(calc.grossProfit, calc.netSales)} margin`, tone(calc.grossProfit))}
             {tile(
               calc.netProfit < 0 ? 'Net loss' : 'Net profit',
@@ -463,10 +463,10 @@ export function AdminProfitLoss() {
                 {statementLine('Gross sales', calc.grossSales)}
                 {statementLine('Cancelled / returned', calc.lost, { minus: true })}
                 {statementLine('Net sales', calc.netSales, { strong: true })}
-                {statementLine('Product cost (Amazon)', calc.amazon, { minus: true })}
+                {statementLine('Product cost (supplier)', calc.amazon, { minus: true })}
                 {statementLine('Courier', calc.courier, { minus: true })}
                 {Math.abs(calc.otherOrderCost) >= 0.01 &&
-                  statementLine('Other order costs', calc.otherOrderCost, { minus: true, sub: 'sheet total − Amazon − courier' })}
+                  statementLine('Other order costs', calc.otherOrderCost, { minus: true, sub: 'sheet total − supplier − courier' })}
                 {statementLine('Gross profit', calc.grossProfit, { strong: true })}
                 {statementLine('Payment gateway fees', calc.fees, { minus: true, sub: `est. ${fee}%` })}
                 {calc.byCategory.map((c) => (

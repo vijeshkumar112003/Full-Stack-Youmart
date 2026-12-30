@@ -102,7 +102,7 @@ export function ProductTabs({ slug, description, specifications = [], title }: P
         aria-labelledby={`${id}-reviews-tab`}
         hidden={tab !== 'reviews'}
       >
-        <ReviewList state={reviews} />
+        <ReviewList state={reviews} slug={slug} />
         <ReviewForm
           slug={slug}
           title={title}

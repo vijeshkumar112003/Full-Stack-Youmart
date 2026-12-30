@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CheckCircle2, MessageSquareText, Pencil, Star } from 'lucide-react';
-import { ROUTES, type MyReviewListItem } from '@youmart/shared-client';
+import { ROUTES, ratingText, type MyReviewListItem } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { skipImageOptimizer } from '@/lib/images';
+import { RatingStars } from '@/components/ui/RatingStars';
 import { Notice } from './Notice';
 import { BODY_TEXT, TEXT_LINK } from './formStyles';
 import { BTN_PRIMARY, BTN_SMALL, EmptyState, PageHeader, Panel, Pill, StatCard, type PillTone } from './ui';
@@ -21,16 +22,6 @@ const TONE: Record<MyReviewListItem['status'], { label: string; tone: PillTone }
   PENDING: { label: 'Under review', tone: 'orange' },
   REJECTED: { label: 'Not published', tone: 'red' },
 };
-
-function Stars({ value }: { value: number }) {
-  return (
-    <span className="inline-flex items-center gap-[2px]" aria-label={`${value} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} aria-hidden="true" className={`size-[16px] ${i <= value ? 'fill-[#f59e0b] text-[#f59e0b]' : 'fill-[#e2e8f0] text-[#e2e8f0]'}`} />
-      ))}
-    </span>
-  );
-}
 
 /** My reviews: every review the customer has written, with a link to edit it on the product. */
 export function MyReviewsView() {
@@ -95,7 +86,7 @@ export function MyReviewsView() {
     {header}
     <div className="mb-[18px] hidden grid-cols-3 gap-[14px] lg:grid">
       <StatCard icon={MessageSquareText} label="Reviews written" value={items.length} />
-      <StatCard icon={Star} label="Your average rating" value={`${avg.toFixed(1)} ★`} tone="orange" />
+      <StatCard icon={Star} label="Your average rating" value={`${ratingText(avg)} ★`} tone="orange" />
       <StatCard icon={CheckCircle2} label="Published" value={items.filter((r) => r.status === 'PUBLISHED').length} tone="green" />
     </div>
     <ul className="flex flex-col gap-[14px] lg:hidden">
@@ -123,10 +114,7 @@ export function MyReviewsView() {
               </p>
             </div>
             <div className="mt-[10px] flex items-center gap-[8px]">
-              <span className="inline-flex items-center gap-[3px] rounded-[5px] bg-[#26a541] px-[6px] py-[1px] text-[12px] font-bold text-white">
-                {review.rating}
-                <Star aria-hidden="true" className="size-[11px] fill-white" />
-              </span>
+              <RatingStars rating={review.rating} size={15} />
               {review.title ? (
                 <span className="text-[14.5px] font-semibold text-heading">{review.title}</span>
               ) : null}
@@ -185,7 +173,7 @@ export function MyReviewsView() {
               </div>
             </div>
             <div className="mt-[14px] flex items-center justify-between gap-[10px]">
-              <Stars value={review.rating} />
+              <RatingStars rating={review.rating} size={16} />
               <Pill tone={st.tone}>{st.label}</Pill>
             </div>
             {review.title ? <p className="mt-[8px] text-[15.5px] font-bold text-heading">{review.title}</p> : null}

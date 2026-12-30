@@ -4,6 +4,7 @@ import { enqueueSearchReindex } from '@youmart/search-reindex-client';
 import { prisma, reviewsDb } from '../db';
 import { orderClient } from '../serviceClients';
 import { listingItemsByIds } from './catalog.service';
+import { reviewSocial, type ReviewSocial } from './review-social.service';
 
 // W6: storefront product reviews. Rows live in the `reviews` schema (reviews_svc role); the
 // product's denormalised rating/ratingCount (catalog schema) are folded forward incrementally,
@@ -41,7 +42,7 @@ export interface ReviewView {
 }
 
 export interface ReviewPage {
-  items: ReviewView[];
+  items: (ReviewView & ReviewSocial)[];
   total: number;
   page: number;
   perPage: number;
@@ -77,8 +78,13 @@ async function activeProductId(slug: string): Promise<string> {
   return product.id;
 }
 
-/** GET /catalog/products/:slug/reviews - published reviews, newest first. */
-export async function listReviews(slug: string, raw: unknown): Promise<ReviewPage> {
+/** GET /catalog/products/:slug/reviews - published reviews, newest first. `userId`: the signed-in
+ * caller, for their own like / dislike on each. */
+export async function listReviews(
+  slug: string,
+  raw: unknown,
+  userId: string | null = null,
+): Promise<ReviewPage> {
   const query = ReviewListQuery.parse(raw);
   const productId = await activeProductId(slug);
   const where = { productId, status: 'PUBLISHED' as const, deletedAt: null };
@@ -96,7 +102,17 @@ export async function listReviews(slug: string, raw: unknown): Promise<ReviewPag
   for (const group of grouped) {
     breakdown[String(group.rating) as keyof typeof breakdown] = group._count._all;
   }
-  return { items: rows.map(toView), total, page: query.page, perPage: query.limit, breakdown };
+  const social = await reviewSocial(
+    rows.map((row) => row.id),
+    userId,
+  );
+  return {
+    items: rows.map((row) => ({ ...toView(row), ...social(row.id) })),
+    total,
+    page: query.page,
+    perPage: query.limit,
+    breakdown,
+  };
 }
 
 export interface MyReviewView {

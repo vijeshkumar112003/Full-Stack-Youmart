@@ -353,6 +353,11 @@ One review per customer per product, **purchase-verified**: only a customer with
 - `GET /api/catalog/products/:slug/reviews?page&limit` — public. **200** `{ items: Review[], total, page, perPage, breakdown: {"1".."5": count} }`, newest first (`limit` 1-50, default 10). `404` unknown product.
 - `GET /api/catalog/products/:slug/reviews/mine` — customer token. **200** `{ canReview: boolean, review: Review|null }`.
 - `POST /api/catalog/products/:slug/reviews` — customer token. **Body** `{ rating: 1-5, body: 10-2000 chars, title?: <=120, authorName?: 1-60 }`. **201** `Review` (created) / **200** `Review` (the caller's existing review, edited). **Errors**: `400`; `401`; `403 FORBIDDEN` ("Only customers who have bought this product can review it"); `404`.
+- Each listed review also carries `{ likes, dislikes, myReaction: "LIKE"|"DISLIKE"|null, replyCount }` (`myReaction` needs a customer token; without one it is `null`).
+- `PUT /api/catalog/reviews/:id/reaction` and `PUT /api/catalog/review-replies/:id/reaction` — customer token. **Body** `{ reaction: "LIKE"|"DISLIKE"|null }` (null takes it back). **200** the new counts.
+- `GET /api/catalog/reviews/:id/replies?page&limit` — public, oldest first (`limit` 1-50, default 20). **200** `{ items: ReviewReply[], total, page, perPage }`; `ReviewReply`: `{ id, author, replyToName: string|null, body, mine, createdAt, likes, dislikes, myReaction }`.
+- `POST /api/catalog/reviews/:id/replies` — customer token (no purchase needed). **Body** `{ body: 1-500 chars, no web links, replyToId?, authorName? }`. **201** `ReviewReply`. `429` after 10 replies in 10 minutes.
+- `DELETE /api/catalog/review-replies/:id` — the author's own reply. **204**. `POST /api/catalog/review-replies/:id/report` — once per customer; **204**. Three different customers reporting a reply hides it.
 
 ### `GET /api/catalog/categories`
 
@@ -1042,7 +1047,7 @@ claimed by the browser that created it (its `browserKey`, sent as the `x-qr-brow
 
 ### v1.16 — 2026-10-21 (Delivery charges)
 
-- **Changed**: checkout now charges delivery. `OrderView.shippingTotal` is no longer always `0.00`: items subtotal (before coupon) of ₹2,000 or more is free; below that ₹80 to Coimbatore / Chennai / Hyderabad / Bangalore, ₹120 elsewhere in Tamil Nadu / Telangana / Karnataka, ₹150 to other states (by the order's shipping address). `grandTotal = subtotal - discountTotal + shippingTotal`.
+- **Changed**: checkout now charges delivery. `OrderView.shippingTotal` is no longer always `0.00`: items subtotal (before coupon) of ₹999 or more is free (₹2,000 until 2026-12-30); below that ₹80 to Coimbatore / Chennai / Hyderabad / Bangalore, ₹120 elsewhere in Tamil Nadu / Telangana / Karnataka, ₹150 to other states (by the order's shipping address). `grandTotal = subtotal - discountTotal + shippingTotal`.
 - `POST /api/orders/coupons/quote` is unchanged (its `total` excludes delivery; clients add it).
 - Invoices carry a "Delivery charges" line (SAC 996812, GST 18%, inclusive) when delivery was charged.
 - Rule: `deliveryFee()` in `@youmart/shared-utils` (authoritative) and `@youmart/shared-client` (previews: `deliveryFee`, `freeDeliveryProgress`).

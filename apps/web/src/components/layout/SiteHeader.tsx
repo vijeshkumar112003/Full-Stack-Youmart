@@ -9,14 +9,14 @@ import { useAvatar } from '@/lib/avatar';
 import { useCartCount } from '@/lib/cart';
 import { useWishlistCount } from '@/lib/wishlist';
 import { useUnreadCount } from '@/lib/inbox';
-import { cartLinkLabel } from '@/components/cart/CartCountBadge';
+import { cartLinkLabel } from '@/components/cart/cartLinkLabel';
 import { Logo } from './Logo';
 import { MeAvatar } from './MeAvatar';
 import { SearchBar } from './SearchBar';
 import { DeliveryBar } from './DeliveryBar';
 import { LocaleButton } from './LocalePicker';
 import { hidesShopHeader } from '@/lib/phone-screens';
-import { TrolleyIcon } from '@/components/ui/Trolley';
+import { TrolleyCount } from '@/components/ui/Trolley';
 
 function TwoLineLabel({ lines, className }: { lines: [string, string?]; className: string }) {
   return (
@@ -173,8 +173,11 @@ export function SiteHeader() {
               href={ROUTES.cart}
               label={['My Cart']}
               ariaLabel={cartLinkLabel(cartCount)}
-              icon={<TrolleyIcon aria-hidden="true" className="size-[24px]" strokeWidth={1.8} />}
-              badge={cartCount}
+              icon={
+                <span className="flex h-[24px] items-end pb-[2px]">
+                  <TrolleyCount count={cartCount} />
+                </span>
+              }
             />
             <DeskTile
               href={ROUTES.account}

@@ -8,7 +8,7 @@ import {
   type Ref,
 } from 'react';
 import { AppState, Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
-import { WebView, type WebViewProps } from 'react-native-webview';
+import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -27,14 +27,15 @@ const WIDE_VIDEO_H = Math.round((WIDE_W * 9) / 16);
 const BAND_H = 30;
 const EDGE = 10;
 
-/** The video in a plain HTML5 player: muted autoplay, inline, looping. */
+/** The video in a plain HTML5 player: muted autoplay, inline, looping. The app then sets the sound
+ *  the shopper chose; if the phone refuses to play with sound, it plays on muted and says so. */
 function adVideoHtml(src: string): string {
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>html,body{margin:0;padding:0;background:#000;overflow:hidden;height:100%}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style></head>
 <body><video id="v" src=${JSON.stringify(src)} autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
 <script>
 var v=document.getElementById('v');
-function setMuted(m){v.muted=m;if(!m){v.volume=0.8;}v.play();}
+function setMuted(m){v.muted=m;if(!m){v.volume=0.8;}v.play().catch(function(e){if(m||e.name!=='NotAllowedError')return;v.muted=true;window.ReactNativeWebView.postMessage('muted');keep();});}
 function keep(){if(v.paused&&!document.hidden)v.play().catch(function(){});}
 v.addEventListener('pause',keep);document.addEventListener('visibilitychange',keep);
 keep();
@@ -145,6 +146,11 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
     setMuted(next);
     web.current?.injectJavaScript(`setMuted(${next});true;`);
   };
+  // Every new player (back on Home, another ad) starts muted: give it the sound the button shows.
+  const applySound = () => web.current?.injectJavaScript(`setMuted(${muted});true;`);
+  const onMessage = (e: WebViewMessageEvent) => {
+    if (e.nativeEvent.data === 'muted') setMuted(true);
+  };
   const close = () => setClosed(true);
   // Full screen has its own sound: silence the small window so they don't talk over each other.
   const open = () => {
@@ -172,6 +178,8 @@ function Pip({ width, height, bottom }: { width: number; height: number; bottom:
             scrollEnabled={false}
             bounces={false}
             pointerEvents="none"
+            onLoadEnd={applySound}
+            onMessage={onMessage}
             style={styles.web}
           />
         ) : null}

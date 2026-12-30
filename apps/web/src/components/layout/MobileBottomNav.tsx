@@ -5,12 +5,12 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BUSINESS, ROUTES, authUserLabel } from '@youmart/shared-client';
 import { Download } from 'lucide-react';
-import { CartCountBadge, cartLinkLabel } from '@/components/cart/CartCountBadge';
+import { cartLinkLabel } from '@/components/cart/cartLinkLabel';
 import { useAvatar } from '@/lib/avatar';
 import { useCartCount } from '@/lib/cart';
 import { useSession } from '@/lib/session';
 import { MeAvatar } from './MeAvatar';
-import { TrolleyIcon } from '@/components/ui/Trolley';
+import { TrolleyCount } from '@/components/ui/Trolley';
 
 // The app's bottom bar (apps/mobile/src/app/(tabs)/_layout.tsx + AiNavButton.tsx): Home,
 // Download App, Ask, My Cart and Me (the shopper's photo once they have one). Same solid icons as the app
@@ -98,12 +98,13 @@ function TabLink({
           {me ? (
             <MeAvatar avatar={me.avatar} name={me.name} size={24} ring={active ? 'ring-2 ring-brand ring-offset-1' : 'ring-1 ring-[#d5dbe6]'} />
           ) : tab.icon === 'cart' ? (
-            // YouMart's own trolley (from the logo) instead of a generic cart.
-            <TrolleyIcon className={`h-[24px] w-[28px] ${active ? 'text-brand' : 'text-[#989898]'}`} />
+            // YouMart's own trolley (from the logo), the item count inside it.
+            <span className="flex h-[24px] items-end pb-[2px]">
+              <TrolleyCount count={cartCount} className={active ? 'text-brand' : 'text-[#989898]'} />
+            </span>
           ) : (
             <AppNavIcon name={tab.icon} className={`size-[24px] ${active ? 'text-brand' : 'text-[#989898]'}`} />
           )}
-          {tab.href === ROUTES.cart && <CartCountBadge count={cartCount} tone="onWhite" />}
         </span>
         <span className={`font-medium ${active ? 'text-brand' : 'text-[#818799]'}`}>{tab.label}</span>
       </Link>

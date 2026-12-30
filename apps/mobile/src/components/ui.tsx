@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { discountPercent, formatMoney, type Money } from '@youmart/shared-client';
+import { discountPercent, formatMoney, ratingText, type Money } from '@youmart/shared-client';
 import { colors, font } from '@/theme';
 import { isRemoteImage } from '@/lib/image';
 
@@ -70,27 +70,47 @@ export function Price({
   );
 }
 
-/** `bold`: solid stars (a deeper gold, grey for the rest) instead of thin outlines - product page. */
-export function Stars({
-  rating,
-  size = 13,
-  bold = false,
-}: {
-  rating: number;
-  size?: number;
-  bold?: boolean;
-}) {
-  const full = Math.round(rating);
+const STAR_ON = '#f5a524';
+const STAR_OFF = '#c2cad6';
+const RATING_GREEN = '#15803d';
+
+/** Five gold stars (a half star for .5) with the rating beside them in a green box - "4", "4.5".
+ *  Not rated yet: grey stars, no number (same height, so cards in a row stay level). */
+export function Stars({ rating, size = 13 }: { rating: number; size?: number }) {
+  const halves = Math.round(rating * 2) / 2;
+  const small = size < 12;
   return (
-    <View style={[styles.stars, bold && { gap: 2 }]}>
+    <View
+      style={[styles.stars, small && styles.starsSmall, { minHeight: Math.max(14, size + 5) }]}
+      accessible
+      accessibilityLabel={rating > 0 ? `Rated ${ratingText(rating)} out of 5` : 'No ratings yet'}
+    >
       {[1, 2, 3, 4, 5].map((n) => (
-        <Ionicons
-          key={n}
-          name={bold || n <= full ? 'star' : 'star-outline'}
-          size={size}
-          color={bold ? (n <= full ? '#f5a524' : '#c2cad6') : colors.star.filled}
-        />
+        <View key={n}>
+          <Ionicons name="star" size={size} color={n <= halves ? STAR_ON : STAR_OFF} />
+          {n - 0.5 === halves ? (
+            <View style={[styles.halfStar, { width: size / 2 }]}>
+              <Ionicons name="star" size={size} color={STAR_ON} />
+            </View>
+          ) : null}
+        </View>
       ))}
+      {rating > 0 ? (
+        <View
+          style={[
+            styles.ratingBox,
+            small && styles.ratingBoxSmall,
+            { height: Math.max(14, size + 5) },
+          ]}
+        >
+          <Text
+            style={[styles.ratingText, { fontSize: Math.max(small ? 9.5 : 10.5, size * 0.8) }]}
+            maxFontSizeMultiplier={1}
+          >
+            {ratingText(rating)}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -119,6 +139,17 @@ const styles = StyleSheet.create({
   priceXs: { fontSize: 13 },
   mrpXs: { fontSize: 10.5 },
   offXs: { fontSize: 10.5 },
-  stars: { flexDirection: 'row', gap: 1 },
+  stars: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  starsSmall: { gap: 1 },
+  halfStar: { position: 'absolute', left: 0, top: 0, overflow: 'hidden' },
+  ratingBox: {
+    marginLeft: 4,
+    paddingHorizontal: 5,
+    borderRadius: 5,
+    justifyContent: 'center',
+    backgroundColor: RATING_GREEN,
+  },
+  ratingBoxSmall: { marginLeft: 1, paddingHorizontal: 3, borderRadius: 4 },
+  ratingText: { fontFamily: font.uiBold, color: '#ffffff', includeFontPadding: false },
   sectionTitle: { fontFamily: font.uiBold, fontSize: 18, color: colors.heading },
 });

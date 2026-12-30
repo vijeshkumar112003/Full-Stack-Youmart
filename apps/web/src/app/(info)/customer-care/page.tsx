@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Bike,
   CircleHelp,
   Clock,
   LifeBuoy,
@@ -18,6 +17,7 @@ import {
 } from 'lucide-react';
 import { BUSINESS, CUSTOMER_CARE_PAGE } from '@youmart/shared-client';
 import { FaWhatsapp } from '@/components/ui/FaIcons';
+import { RiderIcon } from '@/components/ui/DeliveryRider';
 import { AssistantChat } from '@/components/info/AssistantChat';
 
 export const metadata: Metadata = { title: 'Customer Care - You Mart' };
@@ -56,7 +56,7 @@ const QUICK = [
   { icon: Navigation, label: 'Track an order', href: '/track-order' },
   { icon: Receipt, label: 'My orders', href: '/account/orders' },
   { icon: Undo2, label: 'Returns & refunds', href: '/refund-policy' },
-  { icon: Bike, label: 'Delivery charges', href: '/shipping' },
+  { icon: RiderIcon, label: 'Delivery charges', href: '/shipping' },
   { icon: MessagesSquare, label: 'Contact form', href: '/contact' },
   { icon: LifeBuoy, label: 'Raise a request', href: '/account/help' },
   { icon: CircleHelp, label: 'FAQs', href: '/faq' },

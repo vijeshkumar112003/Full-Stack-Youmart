@@ -5,7 +5,7 @@ import { useFocusEffect } from 'expo-router';
 import { useRouter } from '@/lib/router';
 import type { MyReviewListItem } from '@youmart/shared-client';
 import { api } from '@/lib/api';
-import { ProductImage } from '@/components/ui';
+import { ProductImage, Stars } from '@/components/ui';
 import { colors, font, radii, space } from '@/theme';
 
 const STATUS: Record<MyReviewListItem['status'], { label: string; color: string } | null> = {
@@ -83,10 +83,7 @@ export default function MyReviewsScreen() {
               </Text>
             </Pressable>
             <View style={styles.ratingRow}>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{item.rating}</Text>
-                <Ionicons name="star" size={11} color={colors.white} />
-              </View>
+              <Stars rating={item.rating} size={15} />
               {item.title ? <Text style={styles.reviewTitle}>{item.title}</Text> : null}
             </View>
             <Text style={styles.body} numberOfLines={4}>
@@ -130,16 +127,6 @@ const styles = StyleSheet.create({
   thumb: { width: 48, height: 48, borderRadius: 8 },
   productTitle: { flex: 1, fontFamily: font.uiSemibold, fontSize: 13.5, color: colors.text.strong },
   ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#26a541',
-    borderRadius: 5,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  badgeText: { fontFamily: font.uiBold, fontSize: 12, color: colors.white },
   reviewTitle: { flex: 1, fontFamily: font.uiSemibold, fontSize: 14, color: colors.text.strong },
   body: { fontFamily: font.body, fontSize: 13.5, lineHeight: 20, color: colors.text.body },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

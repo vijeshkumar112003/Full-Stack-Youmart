@@ -1,6 +1,6 @@
 import { memo, useRef, type ComponentRef } from 'react';
 import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from '@/lib/router';
 import type { ProductCardData } from '@youmart/shared-client';
 import { colors, font, radii, space } from '@/theme';
@@ -29,6 +29,10 @@ function ProductCardBase({ product, width, accent, compact, stacked }: Props) {
   const wishlist = useWishlist();
   const slug = product.slug ?? '';
   const saved = product.skuId ? wishlist.has(product.skuId) : false;
+  // Three across: the stars shrink so the rating box beside them always fits the card.
+  const screenW = useWindowDimensions().width;
+  const inner = (width ?? (screenW - space.lg * 2 - space.sm * 2) / 3) - 18;
+  const starSize = stacked ? Math.max(7, Math.min(12, (inner - 27) / 5)) : compact ? 12 : 15;
 
   const open = () => {
     if (slug) router.push(`/product/${slug}`);
@@ -117,7 +121,7 @@ function ProductCardBase({ product, width, accent, compact, stacked }: Props) {
         <Text numberOfLines={2} style={[styles.title, compact && styles.titleCompact]}>
           {product.title}
         </Text>
-        <Stars rating={product.rating} size={compact ? 12 : 15} bold />
+        <Stars rating={product.rating} size={starSize} />
         <Price mrp={product.mrp} price={product.sellingPrice} size={compact ? 'xs' : 'sm'} />
         {/* v1.17: Add + Buy side by side (Buy = straight to checkout with just this product);
             stacked on very narrow cards. */}

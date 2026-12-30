@@ -136,7 +136,7 @@ export function ShippingSheetCard({
         const v = draft[k].trim().replace(MONEY.includes(k) ? /,/g : /$^/, '');
         body[k] = v === '' ? null : v;
       }
-      // Total left empty: save Amazon price + courier, like the Excel formula.
+      // Total left empty: save supplier price + courier, like the Excel formula.
       if (body.total === null && cost > 0) body.total = cost.toFixed(2);
       const saved = await adminFetch<ShippingSheetView>(`/orders/admin/orders/${orderId}/shipping-sheet`, {
         method: 'PUT',
@@ -212,15 +212,15 @@ export function ShippingSheetCard({
           {field('bankName', 'Bank name', { list: 'ym-banks' })}
           {field('supplierName', 'Supplier name', { list: 'ym-suppliers' })}
           {field('supplierPhone', 'Supplier phone', { type: 'tel' })}
-          {field('amazonOrder', 'Amazon order', { placeholder: '403-1234567-1234567' })}
-          {field('amazonDeliveryDate', 'Amazon delivery date', { type: 'date' })}
-          {field('amazonPrice', 'Amazon price ₹', { type: 'money' })}
+          {field('amazonOrder', 'Supplier order no.', { placeholder: '403-1234567-1234567' })}
+          {field('amazonDeliveryDate', 'Supplier delivery date', { type: 'date' })}
+          {field('amazonPrice', 'Supplier price ₹', { type: 'money' })}
           {field('shippingService', 'Shipping service', { list: 'ym-services' })}
           {field('shippingDate', 'Shipping date', { type: 'date' })}
           {field('courierAmount', 'Courier amount ₹', { type: 'money' })}
           {field('total', 'Total ₹', {
             type: 'money',
-            placeholder: cost > 0 ? `${cost.toFixed(2)} (Amazon + courier)` : 'Amazon + courier',
+            placeholder: cost > 0 ? `${cost.toFixed(2)} (supplier + courier)` : 'Supplier + courier',
           })}
           {field('pickupAddress', 'Pickup address', { wide: true })}
           <label className="flex min-w-0 flex-col gap-[3px] md:col-span-2 lg:col-span-3">

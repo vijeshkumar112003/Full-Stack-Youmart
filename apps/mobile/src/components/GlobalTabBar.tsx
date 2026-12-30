@@ -18,7 +18,7 @@ import { useAvatar } from '@/stores/profile';
 import { Avatar } from '@/components/Avatar';
 import { AiNavButton } from '@/components/AiNavButton';
 import { colors, font } from '@/theme';
-import { TrolleyIcon } from '@/components/Trolley';
+import { TrolleyCount } from '@/components/Trolley';
 
 /** The four bottom tabs, in order (same as app/(tabs)); YouMart AI sits between Buy Again and My Cart. */
 const TABS = [
@@ -168,7 +168,7 @@ export function GlobalTabBar() {
                   ) : i === 1 ? (
                     <Ionicons name="repeat" size={26} color={color} />
                   ) : i === 2 ? (
-                    <TrolleyIcon size={22} color={color} />
+                    <TrolleyCount count={itemCount} size={23} color={color} />
                   ) : hasAvatar ? (
                     <View style={[styles.avatarRing, on && styles.avatarRingOn]}>
                       <Avatar name={avatarName} uri={uri} size={24} />
@@ -176,11 +176,6 @@ export function GlobalTabBar() {
                   ) : (
                     <Ionicons name="person" size={24} color={color} />
                   )}
-                  {i === 2 && itemCount > 0 ? (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>{itemCount > 99 ? '99+' : itemCount}</Text>
-                    </View>
-                  ) : null}
                 </View>
                 <Text style={[styles.label, { color }]}>{tab.label}</Text>
               </Pressable>
@@ -191,19 +186,6 @@ export function GlobalTabBar() {
     </GestureDetector>
   );
 }
-
-/** The cart count badge: a brighter red than the theme's discount red, so it pops on the bar. */
-export const CART_BADGE_RED = '#ff1744';
-/** A soft red glow around the badge - iOS only (Android's elevation shadow spreads too far). */
-export const CART_BADGE_GLOW =
-  Platform.OS === 'ios'
-    ? {
-        shadowColor: CART_BADGE_RED,
-        shadowOpacity: 0.6,
-        shadowRadius: 3,
-        shadowOffset: { width: 0, height: 0 },
-      }
-    : {};
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
@@ -223,23 +205,6 @@ const styles = StyleSheet.create({
   label: { fontFamily: font.uiMedium, fontSize: 11 },
   avatarRing: { borderRadius: 15, padding: 0, borderWidth: 0, borderColor: colors.brand.DEFAULT },
   avatarRingOn: { borderWidth: 2, padding: 1 },
-  badge: {
-    position: 'absolute',
-    top: -6,
-    right: -12,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
-    backgroundColor: CART_BADGE_RED,
-    borderWidth: 1.5,
-    borderColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    // iOS only: on Android a coloured elevation shadow bleeds out around the dot.
-    ...CART_BADGE_GLOW,
-  },
-  badgeText: { fontFamily: font.uiBold, fontSize: 10, lineHeight: 13, color: colors.white },
 });
 
 /**

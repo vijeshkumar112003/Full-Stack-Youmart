@@ -60,7 +60,11 @@ import type {
   RecentlyViewedMergeItem,
   RefreshResponse,
   ReturnView,
+  ReactionSummary,
   ReviewPage,
+  ReviewReaction,
+  ReviewReply,
+  ReviewReplyPage,
   Review,
   SearchQuery,
   SearchResponse,
@@ -329,6 +333,28 @@ export function createApiClient(options: ApiClientOptions) {
         json<MyReview>('GET', `/catalog/products/${encodeURIComponent(slug)}/reviews/mine`),
       submitReview: (slug: string, body: SubmitReviewBody) =>
         json<Review>('POST', `/catalog/products/${encodeURIComponent(slug)}/reviews`, { body }),
+      /** Like / dislike a review (null takes it back). */
+      reactToReview: (reviewId: Uuid, reaction: ReviewReaction | null) =>
+        json<ReactionSummary & { replyCount: number }>(
+          'PUT',
+          `/catalog/reviews/${reviewId}/reaction`,
+          { body: { reaction } },
+        ),
+      /** Replies under a review, oldest first. */
+      listReplies: (reviewId: Uuid, query?: { page?: number; limit?: number }) =>
+        json<ReviewReplyPage>('GET', `/catalog/reviews/${reviewId}/replies`, { query }),
+      addReply: (reviewId: Uuid, body: { body: string; replyToId?: Uuid; authorName?: string }) =>
+        json<ReviewReply>('POST', `/catalog/reviews/${reviewId}/replies`, { body }),
+      reactToReply: (replyId: Uuid, reaction: ReviewReaction | null) =>
+        json<ReactionSummary>('PUT', `/catalog/review-replies/${replyId}/reaction`, {
+          body: { reaction },
+        }),
+      deleteReply: async (replyId: Uuid): Promise<void> => {
+        await send('DELETE', `/catalog/review-replies/${replyId}`);
+      },
+      reportReply: async (replyId: Uuid): Promise<void> => {
+        await send('POST', `/catalog/review-replies/${replyId}/report`);
+      },
       /** v1.7: the signed-in customer's recently viewed products, newest first (max 50). */
       recentlyViewed: () =>
         json<{ items: RecentlyViewedItem[] }>('GET', '/catalog/recently-viewed'),

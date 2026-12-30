@@ -37,6 +37,7 @@ import {
   type AddressType,
 } from '@youmart/shared-client';
 import { api } from '@/lib/api';
+import { useAddresses } from '@/stores/address';
 import { useKeyboardHeight } from '@/lib/keyboard';
 import { PlacePickerSheet } from '@/components/PlacePickerSheet';
 import { colors, font, radii, space } from '@/theme';
@@ -68,6 +69,7 @@ export default function AddressFormScreen() {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<Params>();
+  const { reload, select } = useAddresses();
   const { id } = params;
   const editing = Boolean(id);
   const fromMap = params.source === 'map' || params.source === 'location';
@@ -142,8 +144,14 @@ export default function AddressFormScreen() {
     if (!input) return;
     setBusy(true);
     try {
-      if (editing) await api.addresses.update(String(id), input);
-      else await api.addresses.create(input);
+      if (editing) {
+        await api.addresses.update(String(id), input);
+        reload();
+      } else {
+        // A new address is the one they mean to deliver to next: Home, the cart and checkout show it.
+        const created = await api.addresses.create(input);
+        await select(created.id);
+      }
       router.back();
     } catch {
       setErrors({ fullName: 'Could not save the address. Please try again.' });

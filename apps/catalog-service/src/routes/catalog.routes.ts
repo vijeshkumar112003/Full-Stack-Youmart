@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { AppError } from '@youmart/errors';
 import { PaginationQuery } from '@youmart/shared-types';
 import {
   CreateProductBody,
@@ -35,6 +36,17 @@ import {
   listReviews,
   submitReview,
 } from '../catalog/review.service';
+import {
+  ReactionBody,
+  ReplyBody,
+  addReply,
+  deleteReply,
+  eraseReviewSocial,
+  listReplies,
+  reactToReply,
+  reactToReview,
+  reportReply,
+} from '../catalog/review-social.service';
 import {
   MergeViewsBody,
   ProductCardsQuery,
@@ -96,7 +108,7 @@ catalogRouter.get('/reviews/mine', requireAuth, async (req, res) => {
 
 catalogRouter.get('/products/:slug/reviews', optionalAuth, async (req, res) => {
   const slug = typeof req.params.slug === 'string' ? req.params.slug : '';
-  res.status(200).json(await listReviews(slug, req.query));
+  res.status(200).json(await listReviews(slug, req.query, req.auth?.userId ?? null));
 });
 
 catalogRouter.get('/products/:slug/reviews/mine', requireAuth, async (req, res) => {
@@ -111,19 +123,56 @@ catalogRouter.post('/products/:slug/reviews', requireAuth, async (req, res) => {
   res.status(result.created ? 201 : 200).json(result.review);
 });
 
+// Likes / dislikes and replies on reviews: anyone may read, signed-in customers take part.
+const idParam = (raw: unknown): string => {
+  const parsed = z.string().uuid().safeParse(raw);
+  if (!parsed.success) throw new AppError('NOT_FOUND', 404, 'Not found');
+  return parsed.data;
+};
+
+catalogRouter.put('/reviews/:id/reaction', requireAuth, async (req, res) => {
+  const { reaction } = ReactionBody.parse(req.body);
+  res.json(await reactToReview(requireUserId(req), idParam(req.params.id), reaction));
+});
+
+catalogRouter.get('/reviews/:id/replies', optionalAuth, async (req, res) => {
+  res.json(await listReplies(idParam(req.params.id), req.auth?.userId ?? null, req.query));
+});
+
+catalogRouter.post('/reviews/:id/replies', requireAuth, async (req, res) => {
+  const body = ReplyBody.parse(req.body);
+  res.status(201).json(await addReply(requireUserId(req), idParam(req.params.id), body));
+});
+
+catalogRouter.put('/review-replies/:id/reaction', requireAuth, async (req, res) => {
+  const { reaction } = ReactionBody.parse(req.body);
+  res.json(await reactToReply(requireUserId(req), idParam(req.params.id), reaction));
+});
+
+catalogRouter.post('/review-replies/:id/report', requireAuth, async (req, res) => {
+  await reportReply(requireUserId(req), idParam(req.params.id));
+  res.status(204).send();
+});
+
+catalogRouter.delete('/review-replies/:id', requireAuth, async (req, res) => {
+  await deleteReply(requireUserId(req), idParam(req.params.id));
+  res.status(204).send();
+});
+
 catalogRouter.get('/categories', optionalAuth, async (_req, res) => {
   const items = await listCategories();
   res.status(200).json({ items });
 });
 
 // --- View tracking: the CALLER's recently viewed products (customer token; own rows only) ---
-// W9: SERVICE-ONLY - auth-service erases a deleted account's viewing history.
+// W9: SERVICE-ONLY - auth-service erases a deleted account's viewing history (and, with it, the
+// account's review replies and likes).
 catalogRouter.delete(
   '/internal/users/:userId/recently-viewed',
   requireServiceAuth,
   async (req, res) => {
     const userId = typeof req.params.userId === 'string' ? req.params.userId : '';
-    await clearRecentlyViewed(userId);
+    await Promise.all([clearRecentlyViewed(userId), eraseReviewSocial(userId)]);
     res.status(204).send();
   },
 );

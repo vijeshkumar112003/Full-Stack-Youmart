@@ -49,6 +49,7 @@ import { AiMark } from '@/components/AiMark';
 import { api } from '@/lib/api';
 import { getJSON, removeKey, setJSON } from '@/lib/storage';
 import { useSession } from '@/stores/session';
+import { RiderIcon } from '@/components/RiderIcon';
 import { colors, font, space } from '@/theme';
 
 // v1.17 YouMart AI: a premium chat with the store assistant (Claude). Opening plays an intro (a
@@ -71,7 +72,10 @@ const SHOPPING_FOLLOW_UPS = [
   'Anything under ₹1,000?',
 ];
 
-const SUGGESTIONS: { icon: keyof typeof Ionicons.glyphMap; text: string; featured?: boolean }[] = [
+/** 'rider' = our own delivery scooter picture; the rest are icon-font names. */
+type SuggestionIcon = keyof typeof Ionicons.glyphMap | 'rider';
+
+const SUGGESTIONS: { icon: SuggestionIcon; text: string; featured?: boolean }[] = [
   {
     icon: 'airplane-outline',
     text: "I'm going on a vacation trip - what should I buy?",
@@ -81,7 +85,7 @@ const SUGGESTIONS: { icon: keyof typeof Ionicons.glyphMap; text: string; feature
   { icon: 'cube-outline', text: 'Where is my order?' },
   { icon: 'gift-outline', text: 'Gift ideas under ₹2,000' },
   { icon: 'return-down-back-outline', text: 'How do I return an item?' },
-  { icon: 'bicycle-outline', text: 'Is there a delivery charge?' },
+  { icon: 'rider', text: 'Is there a delivery charge?' },
 ];
 
 /** Never answer instantly - a short, natural think time even when the model is fast. */
@@ -361,11 +365,15 @@ export default function AssistantScreen() {
                       <View
                         style={[styles.suggestionIcon, s.featured && styles.suggestionIconFeatured]}
                       >
-                        <Ionicons
-                          name={s.icon}
-                          size={17}
-                          color={s.featured ? colors.white : BRAND}
-                        />
+                        {s.icon === 'rider' ? (
+                          <RiderIcon size={18} color={BRAND} />
+                        ) : (
+                          <Ionicons
+                            name={s.icon}
+                            size={17}
+                            color={s.featured ? colors.white : BRAND}
+                          />
+                        )}
                       </View>
                       <Text
                         style={[styles.suggestionText, s.featured && styles.suggestionTextFeatured]}

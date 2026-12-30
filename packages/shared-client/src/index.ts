@@ -1,5 +1,6 @@
 export * from './types';
 export * from './money';
+export * from './rating';
 export * from './api-client';
 export * from './categories';
 export * from './category-taxonomy';

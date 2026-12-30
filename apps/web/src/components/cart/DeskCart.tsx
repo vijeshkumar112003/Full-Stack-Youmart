@@ -26,7 +26,6 @@ import {
   FREE_DELIVERY_MIN,
   SAFE_CHECKOUT_METHODS,
   cartTotals,
-  defaultCheckoutAddress,
   deliveryFee,
   deliveryLabel,
   formatMoney,
@@ -45,7 +44,7 @@ import { TEXT_LINK } from '@/components/account/formStyles';
 import { Arrows, Head, ROW, useRow } from '@/components/dhome/DesktopSections';
 import { MiniProductCard } from '@/components/mhome/MiniProductCard';
 import { api } from '@/lib/api';
-import { useAddresses } from '@/lib/addresses';
+import { deliveryAddress, useAddresses, useDeliveryChoice } from '@/lib/addresses';
 import { useCart } from '@/lib/cart';
 import { showCartToast } from '@/lib/cart-toast';
 import { skipImageOptimizer } from '@/lib/images';
@@ -93,6 +92,7 @@ export function DeskCart() {
   const router = useRouter();
   const { mode, cart, notice, setQuantity, remove, restore, dismissNotice, reload } = useCart();
   const { addresses } = useAddresses();
+  const deliveryChoice = useDeliveryChoice();
   const wishlist = useWishlist();
   const imageFor = useProductImages(cart?.items.map((l) => l.productSlug) ?? []);
   const cards = useLineCards(cart?.items ?? []);
@@ -115,7 +115,7 @@ export function DeskCart() {
     return <div aria-busy="true" aria-label="Loading your cart" className="min-h-[420px]" />;
   }
 
-  const deliverTo = signedIn && addresses ? defaultCheckoutAddress(addresses) : null;
+  const deliverTo = signedIn && addresses ? deliveryAddress(addresses, deliveryChoice) : null;
   const fee = deliveryFee(cart.subtotal, deliverTo);
   const totals = cartTotals(cart, fee ?? '0.00');
   const freeFee = fee !== null && toPaise(fee) === 0;
@@ -357,7 +357,7 @@ export function DeskCart() {
               </div>
               {fee === null ? (
                 <p className="rounded-[12px] bg-brand-popup-bg px-[12px] py-[8px] text-[12.5px] leading-[1.45] text-ink-body">
-                  {signedIn ? 'Add a delivery address to see the exact charge.' : 'Sign in to see the delivery charge for your address.'} Free on orders over {money(FREE_DELIVERY_MIN).replace(/\.00$/, '')}.
+                  {signedIn ? 'Add a delivery address to see the exact charge.' : 'Sign in to see the delivery charge for your address.'} Free on orders from {money(FREE_DELIVERY_MIN).replace(/\.00$/, '')}.
                 </p>
               ) : null}
             </dl>

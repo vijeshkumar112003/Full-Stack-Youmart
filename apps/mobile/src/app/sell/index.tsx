@@ -17,20 +17,27 @@ import { api } from '@/lib/api';
 import { useRouter } from '@/lib/router';
 import { useSession } from '@/stores/session';
 import { BUSINESS_TYPE_LABEL, PulseDot, SELLER_GOLD } from '@/components/SellerComingSoon';
+import { RiderIcon } from '@/components/RiderIcon';
 import { colors, font, space } from '@/theme';
 
 // v1.19 "Sell on YouMart" launch page. Multi-vendor selling is not live yet: this explains what
 // is coming and takes an early-access application (seller-service), which the admin team works
 // through Admin -> Seller applications. Once applied, the page shows its live status.
 
-type IconName = keyof typeof Ionicons.glyphMap;
+/** 'rider' = our own delivery scooter picture; the rest are icon-font names. */
+type IconName = keyof typeof Ionicons.glyphMap | 'rider';
+
+function PageIcon({ name, size, color }: { name: IconName; size: number; color: string }) {
+  if (name === 'rider') return <RiderIcon size={size} color={color} />;
+  return <Ionicons name={name} size={size} color={color} />;
+}
 
 const HERO = 'linear-gradient(160deg, #050f26 0%, #0a2463 55%, #0142aa 100%)';
 const NAVY = '#0a2463';
 const GOLD_INK = '#1f1300';
 const RM = ReduceMotion.Never;
 
-const ORBIT: IconName[] = ['cube', 'cash', 'bicycle', 'stats-chart'];
+const ORBIT: IconName[] = ['cube', 'cash', 'rider', 'stats-chart'];
 const ORBIT_R = 92;
 
 const STEPS: { title: string; text: string }[] = [
@@ -43,7 +50,7 @@ const STEPS: { title: string; text: string }[] = [
 const PERKS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'storefront', title: 'Your brand store', text: 'A page for your brand and catalogue' },
   { icon: 'grid', title: 'Seller dashboard', text: 'Orders, stock and payouts in one place' },
-  { icon: 'bicycle', title: 'Delivery handled', text: 'We pick up, pack and deliver' },
+  { icon: 'rider', title: 'Delivery handled', text: 'We pick up, pack and deliver' },
   { icon: 'shield-checkmark', title: 'Secure payouts', text: 'Clear statements for every order' },
 ];
 
@@ -94,7 +101,7 @@ function Orbit() {
               ]}
             >
               <Animated.View style={[styles.satelliteInner, upright]}>
-                <Ionicons name={icon} size={16} color="#ffffff" />
+                <PageIcon name={icon} size={16} color="#ffffff" />
               </Animated.View>
             </View>
           );
@@ -280,7 +287,7 @@ export default function SellScreen() {
           <View style={styles.perkGrid}>
             {PERKS.map((p) => (
               <View key={p.title} style={styles.perk}>
-                <Ionicons name={p.icon} size={20} color={colors.brand.DEFAULT} />
+                <PageIcon name={p.icon} size={20} color={colors.brand.DEFAULT} />
                 <Text style={styles.perkTitle}>{p.title}</Text>
                 <Text style={styles.perkText}>{p.text}</Text>
               </View>

@@ -63,7 +63,7 @@ const QUOTA_TTL_SECONDS = 2 * 24 * 60 * 60;
 
 const STORE_RULES = `
 STORE FACTS (YouMart - online store; delivery cities Coimbatore, Chennai, Hyderabad, Bangalore and beyond):
-- Delivery charge: FREE when the items total (before coupons) is Rs 2,000 or more. Below that: Rs 80 to Coimbatore, Chennai, Hyderabad or Bangalore; Rs 120 elsewhere in Tamil Nadu, Telangana or Karnataka; Rs 150 to other states. The exact charge shows in the cart and at checkout for the chosen address.
+- Delivery charge: FREE when the items total (before coupons) is Rs 999 or more. Below that: Rs 80 to Coimbatore, Chennai, Hyderabad or Bangalore; Rs 120 elsewhere in Tamil Nadu, Telangana or Karnataka; Rs 150 to other states. The exact charge shows in the cart and at checkout for the chosen address.
 - Delivery time: usually 2-7 business days; remote places can take longer.
 - Payment: UPI, credit/debit cards, net banking, wallets (online via Razorpay), the YouMart Wallet, and Cash on Delivery for orders up to Rs 50,000 (pay cash or UPI at the door). An online order not paid within 30 minutes is cancelled automatically.
 - Coupons: pick or type one at checkout ("Apply coupon"); each shows its minimum order and saving; most work once per customer; a coupon from a cancelled/unpaid order becomes usable again.

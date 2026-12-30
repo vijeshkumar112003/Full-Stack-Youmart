@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Lock, MapPin, Plus, X } from 'lucide-react';
-import { ROUTES, loginHref, type Address } from '@youmart/shared-client';
-import { setDeliveryChoice, useAddresses, useDeliveryChoice } from '@/lib/addresses';
+import { ROUTES, loginHref } from '@youmart/shared-client';
+import { deliveryAddress, setDeliveryChoice, useAddresses, useDeliveryChoice } from '@/lib/addresses';
 import { AddAddressChoices } from '@/components/account/AddAddressChoices';
 import { useSession } from '@/lib/session';
 
@@ -19,10 +19,7 @@ export function DeliveryBar({ className = '' }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const choice = useDeliveryChoice();
 
-  const selected: Address | undefined =
-    addresses?.find((a) => a.id === choice) ??
-    addresses?.find((a) => a.isDefault) ??
-    addresses?.[0];
+  const selected = deliveryAddress(addresses, choice);
   const summary = selected
     ? `${selected.line1}, ${selected.city}`
     : authed

@@ -1943,10 +1943,84 @@ model Review {
   updatedAt   DateTime     @updatedAt @map("updated_at")
   deletedAt   DateTime?    @map("deleted_at")
 
+  reactions ReviewReaction[]
+  replies   ReviewReply[]
+
   @@index([productId])
   @@index([userId])
   @@index([status])
   @@map("review")
+  @@schema("reviews")
+}
+
+/// One customer's like (1) or dislike (-1) of a review. No row = no reaction.
+model ReviewReaction {
+  id        String   @id @default(uuid(7))
+  reviewId  String   @map("review_id")
+  userId    String   @map("user_id")
+  value     Int      @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at")
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, userId])
+  @@index([userId])
+  @@map("review_reaction")
+  @@schema("reviews")
+}
+
+/// A customer's reply under a review. Threads are one level deep: a reply to a reply sits in the
+/// same list and remembers whom it answers (`replyToName`). `hiddenAt` is set once enough
+/// customers have reported it.
+model ReviewReply {
+  id          String    @id @default(uuid(7))
+  reviewId    String    @map("review_id")
+  userId      String    @map("user_id")
+  authorName  String    @map("author_name") @db.VarChar(100)
+  replyToName String?   @map("reply_to_name") @db.VarChar(100)
+  body        String    @db.VarChar(500)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  hiddenAt    DateTime? @map("hidden_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  review    Review                @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reactions ReviewReplyReaction[]
+  reports   ReviewReplyReport[]
+
+  @@index([reviewId, createdAt])
+  @@index([userId, createdAt])
+  @@map("review_reply")
+  @@schema("reviews")
+}
+
+/// One customer's like (1) or dislike (-1) of a reply.
+model ReviewReplyReaction {
+  id        String   @id @default(uuid(7))
+  replyId   String   @map("reply_id")
+  userId    String   @map("user_id")
+  value     Int      @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at")
+
+  reply ReviewReply @relation(fields: [replyId], references: [id], onDelete: Cascade)
+
+  @@unique([replyId, userId])
+  @@index([userId])
+  @@map("review_reply_reaction")
+  @@schema("reviews")
+}
+
+/// A customer reported a reply as spam or abuse (once each).
+model ReviewReplyReport {
+  id        String   @id @default(uuid(7))
+  replyId   String   @map("reply_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  reply ReviewReply @relation(fields: [replyId], references: [id], onDelete: Cascade)
+
+  @@unique([replyId, userId])
+  @@index([userId])
+  @@map("review_reply_report")
   @@schema("reviews")
 }
 

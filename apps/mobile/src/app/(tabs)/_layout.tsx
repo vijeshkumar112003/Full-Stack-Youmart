@@ -13,8 +13,8 @@ import { useOnboarding } from '@/stores/onboarding';
 import { SwipeTabBar } from '@/components/SwipeTabBar';
 import { emitHomeLogoTap } from '@/lib/home-tap';
 import { AiNavButton } from '@/components/AiNavButton';
-import { BAR_HEIGHT, BAR_SPACE, CART_BADGE_GLOW, CART_BADGE_RED } from '@/components/GlobalTabBar';
-import { TrolleyIcon } from '@/components/Trolley';
+import { BAR_HEIGHT, BAR_SPACE } from '@/components/GlobalTabBar';
+import { TrolleyCount } from '@/components/Trolley';
 
 export default function TabsLayout() {
   const t = useT();
@@ -85,21 +85,12 @@ export default function TabsLayout() {
         name="cart"
         options={{
           title: t('My Cart'),
-          tabBarBadge: itemCount > 0 ? (itemCount > 99 ? '99+' : itemCount) : undefined,
-          // Red count with a white ring so it stands out against the cart icon.
-          tabBarBadgeStyle: {
-            backgroundColor: CART_BADGE_RED,
-            fontSize: 10,
-            fontFamily: font.uiBold,
-            ...CART_BADGE_GLOW,
-            borderWidth: 1.5,
-            borderColor: colors.white,
-            minWidth: 18,
-            height: 18,
-            borderRadius: 9,
-            lineHeight: 15,
-          },
-          tabBarIcon: ({ color, size }) => <TrolleyIcon size={size - 2} color={color as string} />,
+          tabBarAccessibilityLabel:
+            itemCount > 0 ? `${t('My Cart')}, ${itemCount} items` : t('My Cart'),
+          // The item count sits inside the trolley (not a corner badge).
+          tabBarIcon: ({ color, size }) => (
+            <TrolleyCount count={itemCount} size={size - 1} color={color as string} />
+          ),
         }}
       />
       <Tabs.Screen

@@ -57,6 +57,34 @@ export function TrolleyIcon({
   );
 }
 
+/**
+ * The cart icon with the number of items inside the trolley: the red count sits in the middle of the
+ * trolley, on its base bar. `width` = the drawing's width in px (its height follows). Visual only -
+ * the link around it carries `cartLinkLabel(count)`. No items: just the trolley.
+ */
+export function TrolleyCount({
+  count,
+  width = 38,
+  className = '',
+}: {
+  count: number;
+  width?: number;
+  className?: string;
+}) {
+  const height = Math.round((width * 80) / 154);
+  return (
+    <span aria-hidden="true" className={`relative block shrink-0 ${className}`} style={{ width, height }}>
+      <TrolleyIcon className="size-full" style={{ transform: 'none' }} />
+      {count > 0 ? (
+        // 34% / 40%: the middle of the space over the base bar, left of the slanted post.
+        <span className="absolute bottom-[40%] left-[34%] flex h-[15px] min-w-[15px] -translate-x-1/2 items-center justify-center rounded-[8px] bg-[#ff1744] px-[3.5px] font-ui text-[10px] font-bold leading-none tabular-nums text-white ring-[1.5px] ring-white">
+          {count > 99 ? '99+' : count}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** The brand mark: the blue trolley on light backgrounds, a white one on the dark-blue footer. */
 export function TrolleyMark({
   tone = 'light',

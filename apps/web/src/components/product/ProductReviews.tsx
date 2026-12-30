@@ -8,12 +8,15 @@ import {
   loginHref,
   productHref,
   type MyReview,
+  breakdownAverage,
+  type ListedReview,
   type Review,
   type ReviewPage,
 } from '@youmart/shared-client';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
-import { StarRating } from './StarRating';
+import { RatingStars } from '@/components/ui/RatingStars';
+import { ReviewSocial } from './ReviewSocial';
 
 const PER_PAGE = 10;
 
@@ -25,8 +28,10 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 });
 
 export interface ProductReviewsState {
-  reviews: Review[];
+  reviews: ListedReview[];
   total: number;
+  /** Reviews per star ("1".."5") over all of them; null until loaded. */
+  breakdown: ReviewPage['breakdown'] | null;
   hasMore: boolean;
   failed: boolean;
   loadMore: () => void;
@@ -35,6 +40,8 @@ export interface ProductReviewsState {
 
 /** GET /api/catalog/products/:slug/reviews (published reviews, newest first). */
 export function useProductReviews(slug: string): ProductReviewsState {
+  const session = useSession();
+  const userId = session.status === 'authenticated' ? session.user.id : null;
   const [pages, setPages] = useState<ReviewPage[]>([]);
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
@@ -54,13 +61,15 @@ export function useProductReviews(slug: string): ProductReviewsState {
 
   useEffect(() => {
     void load(1);
-  }, [load, version]);
+    // Again once signed in (or out): each review then carries the shopper's own like / dislike.
+  }, [load, version, userId]);
 
   const last = pages[pages.length - 1];
   const reviews = pages.flatMap((page) => page.items);
   return {
     reviews,
     total: last?.total ?? 0,
+    breakdown: last?.breakdown ?? null,
     hasMore: last ? reviews.length < last.total : false,
     failed,
     loadMore: () => last && void load(last.page + 1),
@@ -68,7 +77,7 @@ export function useProductReviews(slug: string): ProductReviewsState {
   };
 }
 
-export function ReviewList({ state }: { state: ProductReviewsState }) {
+export function ReviewList({ state, slug }: { state: ProductReviewsState; slug: string }) {
   if (state.failed && state.reviews.length === 0) {
     return (
       <p className="mb-[16px] lg:mb-[32px] font-ui text-[16px] text-ink-body">
@@ -79,6 +88,7 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
       </p>
     );
   }
+  if (!state.breakdown) return <div aria-busy="true" className="min-h-[120px]" />;
   if (state.reviews.length === 0) {
     return (
       <p className="mb-[16px] lg:mb-[32px] font-ui text-[16px] leading-[25.6px] text-ink-body">
@@ -86,8 +96,13 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
       </p>
     );
   }
+  const average = breakdownAverage(state.breakdown ?? {});
   return (
     <>
+      <p className="mb-[12px] flex flex-wrap items-center gap-x-[8px] font-ui text-[14px] text-ink-muted">
+        <RatingStars rating={average} size={20} />
+        out of 5 · {state.total} {state.total === 1 ? 'review' : 'reviews'}
+      </p>
       <ol>
         {state.reviews.map((review) => (
           <li key={review.id} className="mb-[16px] lg:mb-[32px] flex">
@@ -100,8 +115,8 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
               className="size-[40px] shrink-0 rounded-full md:size-[57.6px]"
             />
             <div className="ml-[12px] min-w-0 flex-1 rounded-[4px] border border-catalog-reviewBorder p-[15px] md:ml-[20px]">
-              <StarRating rating={review.rating} variant="woo" size={16} />
-              <p className="mt-[16px] font-ui text-[16px] leading-[25.6px] text-catalog-reviewMeta md:text-[19.2px]">
+              <RatingStars rating={review.rating} size={16} />
+              <p className="mt-[4px] font-ui text-[16px] leading-[25.6px] text-catalog-reviewMeta md:text-[19.2px]">
                 <strong className="font-medium">{review.author} </strong>
                 {review.verifiedPurchase && <em>(verified owner)</em>}{' '}
                 <span aria-hidden="true">&ndash;</span>{' '}
@@ -117,6 +132,7 @@ export function ReviewList({ state }: { state: ProductReviewsState }) {
               <p className="mt-[7.2px] whitespace-pre-line break-words font-sans text-[16px] leading-[25.6px] text-ink-body">
                 {review.body}
               </p>
+              <ReviewSocial review={review} slug={slug} />
             </div>
           </li>
         ))}

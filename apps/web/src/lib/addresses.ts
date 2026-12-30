@@ -8,7 +8,7 @@
 // every one of them at once (before, each kept its own copy and the header showed the old address
 // until the page was reloaded).
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import type { Address } from '@youmart/shared-client';
+import { defaultCheckoutAddress, type Address } from '@youmart/shared-client';
 import { api } from './api';
 import { useSession } from './session';
 
@@ -118,6 +118,14 @@ export function setDeliveryChoice(id: string | null) {
 /** The address id picked for "Deliver to" (null before the browser has loaded, or none picked). */
 export function useDeliveryChoice(): string | null {
   return useSyncExternalStore(subscribeChoice, readChoice, () => null);
+}
+
+/** The address orders go to unless another is picked: the "Deliver to" choice, else the default. */
+export function deliveryAddress(
+  addresses: readonly Address[] | null,
+  choiceId: string | null,
+): Address | null {
+  return addresses?.find((a) => a.id === choiceId) ?? defaultCheckoutAddress(addresses ?? []);
 }
 
 /** An address was deleted: if it was the one shown in "Deliver to", fall back to the default. */

@@ -54,9 +54,9 @@ export function ProductHeading({
       ) : null}
       <Text style={styles.title}>{title || prod.title}</Text>
       <View style={styles.ratingRow}>
-        <Stars rating={prod.rating} size={17} bold />
+        <Stars rating={prod.rating} size={17} />
         <Text style={styles.ratingText}>
-          {prod.ratingCount > 0 ? `${prod.rating.toFixed(1)} · ${prod.ratingCount} reviews` : 'New'}
+          {prod.ratingCount > 0 ? `${prod.ratingCount} ${prod.ratingCount === 1 ? 'review' : 'reviews'}` : 'New'}
         </Text>
       </View>
     </View>

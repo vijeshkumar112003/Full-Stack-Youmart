@@ -36,6 +36,7 @@ import {
   SAFE_CHECKOUT_METHODS,
   discountPercent,
   formatMoney,
+  ratingText,
   type CartProduct,
   type Money,
   type ProductCardData,
@@ -52,7 +53,9 @@ import { usePurchase } from './PurchasePanel';
 import { RemindButton } from './RemindButton';
 import { VariantPicker } from './VariantPicker';
 import { WishlistButton } from './WishlistButton';
+import { RatingStars, Stars } from '@/components/ui/RatingStars';
 import { TrolleyIcon } from '@/components/ui/Trolley';
+import { ReviewSocial } from './ReviewSocial';
 
 // DESKTOP (>= 1025px) product page in the app's design (apps/mobile/src/app/product/[slug].tsx):
 // photos, brand + title + rating, the price block, options, key features and "About this item",
@@ -173,7 +176,7 @@ export function DeskProductMain({ product, children }: { product: ProductDetailD
             {product.rating > 0 ? (
               <>
                 <span className="inline-flex items-center gap-[4px] rounded-[8px] bg-[#15803d] px-[8px] py-[3px] text-[13.5px] font-bold text-white">
-                  {product.rating.toFixed(1)} <Star aria-hidden="true" className="size-[12px] fill-white" />
+                  {ratingText(product.rating)} <Star aria-hidden="true" className="size-[12px] fill-white" />
                 </span>
                 <Stars rating={product.rating} />
               </>
@@ -275,24 +278,6 @@ export function DeskProductMain({ product, children }: { product: ProductDetailD
         {children}
       </section>
     </>
-  );
-}
-
-function Stars({ rating, size = 16 }: { rating: number; size?: number }) {
-  return (
-    <span className="inline-flex" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => {
-        const fill = Math.max(0, Math.min(1, rating - i));
-        return (
-          <span key={i} className="relative" style={{ width: size, height: size }}>
-            <Star className="absolute inset-0 text-[#f5a524]" style={{ width: size, height: size }} strokeWidth={1.8} />
-            <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <Star className="fill-[#f5a524] text-[#f5a524]" style={{ width: size, height: size }} strokeWidth={1.8} />
-            </span>
-          </span>
-        );
-      })}
-    </span>
   );
 }
 
@@ -469,7 +454,7 @@ function DeskBuyBox({
 }) {
   const { cart, inCart, qty, setQty, clamp, busy, run, MAX_QTY } = purchase;
   const rows = [
-    { Icon: Truck, title: `FREE delivery over ${money(FREE_DELIVERY_MIN)}`, text: 'Delivered to your door, on time' },
+    { Icon: Truck, title: `FREE delivery from ${money(FREE_DELIVERY_MIN)}`, text: 'Delivered to your door, on time' },
     { Icon: RotateCcw, title: 'Easy returns', text: 'Hassle-free returns & refunds' },
     { Icon: ShieldCheck, title: '100% genuine', text: 'Quality-checked products' },
     { Icon: BadgeCheck, title: 'Sold by YouMart', text: 'Secure payments' },
@@ -715,15 +700,18 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'sh
 function DeskReviews({ slug, title, rating, count }: { slug: string; title: string; rating: number; count: number }) {
   const router = useRouter();
   const state = useProductReviews(slug);
-  const dist = [5, 4, 3, 2, 1].map((n) => ({ n, c: state.reviews.filter((r) => Math.round(r.rating) === n).length }));
-  const shownTotal = Math.max(1, state.reviews.length);
+  // Counts over every review (from the server), not just the ones loaded so far.
+  const dist = ([5, 4, 3, 2, 1] as const).map((n) => ({ n, c: state.breakdown?.[`${n}`] ?? 0 }));
+  const shownTotal = Math.max(1, state.total);
   return (
     <div className={`${CARD} p-[24px]`}>
       <Head title="Ratings & reviews" sub={count > 0 ? `${count} review${count === 1 ? '' : 's'} from customers` : 'No reviews yet'} />
       <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-[32px]">
         <div className="self-start rounded-[20px] bg-[linear-gradient(135deg,#f6f9ff_0%,#eaf1ff_100%)] p-[20px] font-ui">
           <div className="flex items-end gap-[10px]">
-            <span className="text-[48px] font-bold leading-none text-heading">{rating > 0 ? rating.toFixed(1) : '–'}</span>
+            <span className={`text-[40px] font-bold leading-none ${rating > 0 ? 'rounded-[10px] bg-[#15803d] px-[12px] py-[5px] text-white' : 'text-heading'}`}>
+              {rating > 0 ? ratingText(rating) : '–'}
+            </span>
             <span className="pb-[6px] text-[14px] text-ink-muted">out of 5</span>
           </div>
           <div className="mt-[8px]">
@@ -736,7 +724,7 @@ function DeskReviews({ slug, title, rating, count }: { slug: string; title: stri
                 <span className="h-[8px] flex-1 overflow-hidden rounded-[8px] bg-white">
                   <span className="block h-full rounded-[10px] bg-[#f5a524]" style={{ width: `${(c / shownTotal) * 100}%` }} />
                 </span>
-                <span className="w-[20px] text-right text-ink-muted">{c}</span>
+                <span className="min-w-[20px] text-right text-ink-muted">{c}</span>
               </li>
             ))}
           </ul>
@@ -752,6 +740,8 @@ function DeskReviews({ slug, title, rating, count }: { slug: string; title: stri
                 Try again
               </button>
             </p>
+          ) : !state.breakdown ? (
+            <div aria-busy="true" aria-label="Loading reviews" className="min-h-[200px]" />
           ) : state.reviews.length === 0 ? (
             <div className="flex flex-col items-center gap-[8px] rounded-[20px] border border-dashed border-brand-popup-border py-[48px] text-center font-ui">
               <span className="flex size-[56px] items-center justify-center rounded-full bg-brand-popup-bg">
@@ -781,12 +771,11 @@ function DeskReviews({ slug, title, rating, count }: { slug: string; title: stri
                         {dateFormat.format(new Date(r.createdAt))}
                       </time>
                     </div>
-                    <span className="inline-flex items-center gap-[3px] rounded-[8px] bg-[#15803d] px-[7px] py-[2px] text-[12.5px] font-bold text-white">
-                      {r.rating} <Star aria-hidden="true" className="size-[11px] fill-white" />
-                    </span>
+                    <RatingStars rating={r.rating} size={16} />
                   </div>
                   {r.title ? <p className="mt-[10px] text-[15px] font-bold text-heading">{r.title}</p> : null}
                   <p className="mt-[6px] whitespace-pre-line break-words text-[14.5px] leading-[1.6] text-ink-body">{r.body}</p>
+                  <ReviewSocial review={r} slug={slug} />
                 </li>
               ))}
             </ol>

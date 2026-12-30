@@ -29,7 +29,7 @@ const PRODUCT_BUY_BAR = 68;
 /**
  * Instamart-style popup just above the bottom bar after something goes into the cart: how much
  * more unlocks FREE delivery (with a progress bar), or a "you unlocked FREE delivery" cheer once
- * the cart reaches ₹2,000 - plus a Checkout button either way. Disappears by itself after a few
+ * the cart reaches ₹999 - plus a Checkout button either way. Disappears by itself after a few
  * seconds (or on the ×); every new add brings it back with the updated amount. It is also the
  * one "Added to cart" confirmation, so no second toast stacks up behind it.
  */

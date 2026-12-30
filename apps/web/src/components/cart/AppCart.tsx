@@ -6,14 +6,13 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, ImageOff, Lock, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import {
   cartTotals,
-  defaultCheckoutAddress,
   deliveryFee,
   deliveryLabel,
   formatMoney,
   loginHref,
   toPaise,
 } from '@youmart/shared-client';
-import { useAddresses } from '@/lib/addresses';
+import { deliveryAddress, useAddresses, useDeliveryChoice } from '@/lib/addresses';
 import { useCart } from '@/lib/cart';
 import { skipImageOptimizer } from '@/lib/images';
 import { useProductImages } from '@/lib/product-images';
@@ -29,6 +28,7 @@ export function AppCart() {
   const router = useRouter();
   const { mode, cart, setQuantity, remove } = useCart();
   const { addresses } = useAddresses();
+  const deliveryChoice = useDeliveryChoice();
   const imageFor = useProductImages(cart?.items.map((l) => l.productSlug) ?? []);
   const signedIn = mode === 'account';
 
@@ -46,7 +46,7 @@ export function AppCart() {
     );
   }
 
-  const deliverTo = signedIn && addresses ? defaultCheckoutAddress(addresses) : null;
+  const deliverTo = signedIn && addresses ? deliveryAddress(addresses, deliveryChoice) : null;
   const fee = deliveryFee(cart.subtotal, deliverTo);
   const totals = cartTotals(cart, fee ?? '0.00');
 
