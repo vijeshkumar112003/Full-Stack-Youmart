@@ -2,6 +2,8 @@
 // a line is marked FIXED (flagged to Vijesh). Inline syntax: **bold** and [label](/href).
 
 export const BUSINESS = {
+  /** The registered name behind YouMart. Payment partners check that it is on the site. */
+  legalName: 'ABUTHAHIR',
   email: 'info@youmart.in',
   phone: '+91 99445 57815',
   phoneHref: 'tel:+919944557815',
@@ -67,6 +69,7 @@ const ul = (...items: string[]): PolicyBlock => ({ type: 'ul', items });
 const ol = (...items: string[]): PolicyBlock => ({ type: 'ol', items });
 
 const CONTACT_LINES = [
+  `YouMart is operated by ${BUSINESS.legalName}`,
   `Email: [${BUSINESS.email}](mailto:${BUSINESS.email})`,
   `Phone: [${BUSINESS.phone}](${BUSINESS.phoneHref})`,
 ];
@@ -624,6 +627,7 @@ export const CONTACT_PAGE = {
   card: {
     title: 'Get In Touch',
     items: [
+      { id: 'legal', title: 'Operated By', text: BUSINESS.legalName, href: null },
       { id: 'meet', title: 'Meet Us', text: BUSINESS.address, href: null },
       { id: 'call', title: 'Call Us', text: BUSINESS.phone, href: BUSINESS.phoneHref },
       { id: 'email', title: 'Email Us', text: BUSINESS.email, href: `mailto:${BUSINESS.email}` },

@@ -27,6 +27,14 @@ const QUICK_LINKS: { label: string; to: string; icon: IconName }[] = [
   { label: 'FAQs', to: '/info/faq', icon: 'help-circle-outline' },
 ];
 
+// Payment and store reviewers look for these on Home, so they don't sit only under the You tab.
+const POLICIES: { label: string; to: string }[] = [
+  { label: 'Terms & conditions', to: '/info/terms' },
+  { label: 'Privacy policy', to: '/info/privacy-policy' },
+  { label: 'Refund & cancellation', to: '/info/refund-policy' },
+  { label: 'Shipping details', to: '/info/shipping' },
+];
+
 export function Footer() {
   const router = useRouter();
   const contacts: { icon: IconName; value: string; href: string }[] = [
@@ -70,6 +78,19 @@ export function Footer() {
         ))}
       </View>
 
+      <Text style={styles.heading}>Our policies</Text>
+      <View style={styles.links}>
+        {POLICIES.map((l) => (
+          <Pressable
+            key={l.to}
+            onPress={() => router.push(l.to)}
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+          >
+            <Text style={styles.linkText}>{l.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
       <Text style={styles.heading}>Get in touch</Text>
       <View style={styles.contacts}>
         {contacts.map((c) => (
@@ -88,7 +109,9 @@ export function Footer() {
         ))}
       </View>
 
-      <Text style={styles.copy}>© 2026 YouMart · youmart.in · Made in India 🇮🇳</Text>
+      <Text style={styles.copy}>
+        © 2026 YouMart · youmart.in · Made in India 🇮🇳{'\n'}Operated by {BUSINESS.legalName}
+      </Text>
     </View>
   );
 }

@@ -117,6 +117,7 @@ export default function ContactPage() {
               <div>
                 <p className="text-[15px] font-bold text-heading lg:text-[17px]">Visit our store</p>
                 <p className="mt-[2px] text-[13px] leading-[1.45] text-ink-body lg:text-[14px] lg:leading-[1.55]">{BUSINESS.address}</p>
+                <p className="mt-[2px] text-[13px] font-semibold text-heading lg:text-[14px]">YouMart is operated by {BUSINESS.legalName}</p>
               </div>
             </div>
             <a

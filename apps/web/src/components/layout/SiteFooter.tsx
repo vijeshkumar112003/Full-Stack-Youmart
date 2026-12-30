@@ -137,7 +137,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-[40px] flex items-center justify-between border-t border-white/[0.18] py-[18px] font-ui text-[13px] font-medium text-white/60">
-          <span>© 2026 YouMart · youmart.in · Made in India 🇮🇳</span>
+          <span>© 2026 YouMart · Operated by {BUSINESS.legalName} · youmart.in · Made in India 🇮🇳</span>
           <span className="flex gap-[20px]">
             {FOOTER.policy.links.slice(0, 3).map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-white">

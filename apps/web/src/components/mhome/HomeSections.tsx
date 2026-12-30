@@ -32,6 +32,7 @@ import {
   BRAND_OFFERS,
   BUSINESS,
   FEATURE_CARDS,
+  FOOTER,
   PRODUCT_FILTER_TABS,
   PROMO_BANNER_SLIDES,
   PROMO_SLIDER_INTERVAL_MS,
@@ -707,8 +708,17 @@ export function AppFooter() {
           </a>
         ))}
       </div>
+      <nav aria-label="Our policies" className="mt-[12px] flex flex-wrap gap-x-[14px] gap-y-[6px]">
+        {FOOTER.policy.links.map((l) => (
+          <Link key={l.href} href={l.href} className="font-ui text-[12px] font-medium text-white/80 underline underline-offset-2">
+            {l.label}
+          </Link>
+        ))}
+      </nav>
       <p className="mt-[12px] border-t border-white/[0.18] pt-[8px] text-center font-ui text-[11px] font-medium text-white/60">
         © 2026 YouMart · youmart.in · Made in India 🇮🇳
+        <br />
+        Operated by {BUSINESS.legalName}
       </p>
     </footer>
   );
