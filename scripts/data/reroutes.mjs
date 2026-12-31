@@ -4,6 +4,7 @@
 // title + Amazon "Category Path"; the first match sends the product to the app category it really
 // is, or skips it (null) when the app has no category for it - never onto the wrong shelf.
 // Used by scripts/import-products-json.mjs.
+import { pathShelfRules } from './path-shelves.mjs';
 
 /** Amazon paths that are vehicle (car / bike / cycle) products. */
 const VEHICLE_PATH =
@@ -2236,4 +2237,9 @@ for (const name of [
   TRAVEL_RULES[name] = [...TRAVEL_STRAYS, ...(TRAVEL_RULES[name] ?? [])];
 }
 for (const [name, rules] of Object.entries(TRAVEL_RULES))
+  REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];
+
+// --- "sub categories" delivery (2026-12-31) ---------------------------------------------------------
+// Placed by Amazon path, see path-shelves.mjs. Checked before the rules above for these names.
+for (const [name, rules] of Object.entries(pathShelfRules()))
   REROUTES[name] = [...rules, ...(REROUTES[name] ?? [])];

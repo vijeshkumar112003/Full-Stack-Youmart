@@ -79,7 +79,7 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'arts-and-crafts',
     'Arts and Crafts',
-    'art-sets=Art Sets;beeds=Beads;boards=Boards;card-stocks=Card Stocks;clay-arts-and-crafts=Clay;coloured-paper=Coloured Paper;craft-kit=Craft Kits;drawing-materials=Drawing Materials;magnets=Magnets;painting-craft-kits=Painting Craft Kits;painting-materials=Painting Materials;paper=Paper;paper-craft=Paper Craft;pim-pom=Pom Pom;stones=Stones;thread=Thread;writing-supplies=Writing Supplies;sewing-tools=Sewing Tools;art-supplies=Art Supplies;kids-art-and-craft=Kids Art & Craft;clay-and-moulding=Clay & Moulding;calligraphy-supplies=Calligraphy Supplies;craft-tools=Craft Tools;craft-paper=Craft Paper;art-easels=Art Easels',
+    'art-sets=Art Sets;beeds=Beads;boards=Boards;card-stocks=Card Stocks;clay-arts-and-crafts=Clay;coloured-paper=Coloured Paper;craft-kit=Craft Kits;drawing-materials=Drawing Materials;magnets=Magnets;painting-craft-kits=Painting Craft Kits;painting-materials=Painting Materials;paper=Paper;paper-craft=Paper Craft;pim-pom=Pom Pom;stones=Stones;thread=Thread;writing-supplies=Writing Supplies;sewing-tools=Sewing Tools;art-supplies=Art Supplies;kids-art-and-craft=Kids Art & Craft;clay-and-moulding=Clay & Moulding;calligraphy-supplies=Calligraphy Supplies;craft-tools=Craft Tools;craft-paper=Craft Paper;art-easels=Art Easels;sequins=Sequins;glitter=Glitter;quilling=Quilling;scrapbooking=Scrapbooking',
   ],
   [
     'artifical-flowers-and-plants',
@@ -94,7 +94,7 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'baby-care',
     'Baby Care',
-    'baby-bathing-products=Baby Bathing Products;baby-diaper=Baby Diaper;baby-grooming-kit=Baby Grooming Kit;baby-hair-care=Baby Hair Care;baby-skin-care=Baby Skin Care;baby-toiletries-hygiene-products=Baby Toiletries & Hygiene Products;baby-towels-wrappers=Baby Towels & Wrappers;baby-monitors=Baby Monitors;baby-grooming=Baby Grooming;baby-bath-and-skin-care=Baby Bath & Skin Care;baby-diapering-and-wipes=Baby Diapering & Wipes;baby-strollers-and-prams=Baby Strollers & Prams;baby-feeding-bottles=Baby Feeding Bottles;baby-toys-baby-care=Baby Toys;baby-bedding=Baby Bedding;baby-safety=Baby Safety',
+    'baby-bathing-products=Baby Bathing Products;baby-diaper=Baby Diaper;baby-grooming-kit=Baby Grooming Kit;baby-hair-care=Baby Hair Care;baby-skin-care=Baby Skin Care;baby-toiletries-hygiene-products=Baby Toiletries & Hygiene Products;baby-towels-wrappers=Baby Towels & Wrappers;baby-monitors=Baby Monitors;baby-grooming=Baby Grooming;baby-bath-and-skin-care=Baby Bath & Skin Care;baby-diapering-and-wipes=Baby Diapering & Wipes;baby-strollers-and-prams=Baby Strollers & Prams;baby-feeding-bottles=Baby Feeding Bottles;baby-toys-baby-care=Baby Toys;baby-bedding=Baby Bedding;baby-safety=Baby Safety;baby-cots-and-cradles=Baby Cots & Cradles',
   ],
   [
     'bath-fittings',
@@ -134,12 +134,12 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'furniture',
     'Furniture',
-    'chairs=Chairs;dining-table=Dining Table;kids-chair=Kids;plastic-chair=Plastic Chair;table=Table;wardrobe=Wardrobe;outdoor-furniture=Outdoor Furniture;beds=Beds',
+    'chairs=Chairs;dining-table=Dining Table;kids-chair=Kids;plastic-chair=Plastic Chair;table=Table;wardrobe=Wardrobe;outdoor-furniture=Outdoor Furniture;beds=Beds;plastic-furniture=Plastic Furniture',
   ],
   [
     'fashion-jewellery',
     'Fashion Jewellery',
-    'anklet=Anklet;bracelet=Bracelet;bangle=Bangle;brooch=Brooch;earrings=Earrings;head-jewellery=Head Jewellery;jewellery-set=Jewellery Set;mangalsutra=Mangalsutra;necklace-and-chains=Necklace and Chains;nosepin=Nosepin;pendant=Pendant;ring=Ring;saree-accessories=Saree Accessories;hair-accessories=Hair Accessories;necklaces=Necklaces;artificial-jewellery=Artificial Jewellery;body-jewellery=Body Jewellery;jewellery-boxes=Jewellery Boxes;brooches=Brooches',
+    'anklet=Anklet;bracelet=Bracelet;bangle=Bangle;brooch=Brooch;earrings=Earrings;head-jewellery=Head Jewellery;jewellery-set=Jewellery Set;mangalsutra=Mangalsutra;necklace-and-chains=Necklace and Chains;nosepin=Nosepin;pendant=Pendant;ring=Ring;saree-accessories=Saree Accessories;hair-accessories=Hair Accessories;necklaces=Necklaces;artificial-jewellery=Artificial Jewellery;body-jewellery=Body Jewellery;jewellery-boxes=Jewellery Boxes;brooches=Brooches;maang-tikka=Maang Tikka;charms=Charms;kids-jewellery=Kids Jewellery;kamarband=Kamarband;bridal-jewellery=Bridal Jewellery',
   ],
   [
     'clothing',
@@ -165,12 +165,12 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'home-appliances',
     'Home Appliances',
-    'air-purifiers=Air Purifiers;airfryers=Airfryers;citrus-press=Citrus Press;garment-steamers=Garment Steamers;hand-blenders=Hand Blenders;hand-mixers=Hand Mixers;induction-cooktops=Induction Cooktops;steam-irons=Iron Box;jmg=Juicer Mixer Grinder;juicer=Juicer;kettles=Kettles;mixer-grinders=Mixer Grinders;otg=Oven Toaster Grill;sandwich-maker=Sandwich Maker;toasters=Toasters;vacuum-cleaners=Vacuum Cleaners;cooking-appliances=Cooking Appliances;washing-machines=Washing Machines;water-heaters=Water Heaters;chimneys=Chimneys;water-purifiers=Water Purifiers;room-heaters=Room Heaters;air-conditioners=Air Conditioners;small-kitchen-appliances=Small Kitchen Appliances;irons=Irons;sewing-machines=Sewing Machines;dishwashers=Dishwashers',
+    'air-purifiers=Air Purifiers;airfryers=Airfryers;citrus-press=Citrus Press;garment-steamers=Garment Steamers;hand-blenders=Hand Blenders;hand-mixers=Hand Mixers;induction-cooktops=Induction Cooktops;steam-irons=Iron Box;jmg=Juicer Mixer Grinder;juicer=Juicer;kettles=Kettles;mixer-grinders=Mixer Grinders;otg=Oven Toaster Grill;sandwich-maker=Sandwich Maker;toasters=Toasters;vacuum-cleaners=Vacuum Cleaners;cooking-appliances=Cooking Appliances;washing-machines=Washing Machines;water-heaters=Water Heaters;chimneys=Chimneys;water-purifiers=Water Purifiers;room-heaters=Room Heaters;air-conditioners=Air Conditioners;small-kitchen-appliances=Small Kitchen Appliances;irons=Irons;sewing-machines=Sewing Machines;dishwashers=Dishwashers;refrigerators=Refrigerators',
   ],
   [
     'home-furnishing',
     'Home Furnishing',
-    'bath-linen=Bath Linen;bedsheets=Bedsheets;curtain-accessories=Curtain & Accessories;cushion-covers=Cushion Covers;carpets=Carpets;door-mats=Door Mats;fabric=Fabric;heavy-bed=Mattress;pillow-covers=Pillow Covers;quilts=Quilts;ready-made-curtains=Ready Made Curtains;rugs=Rugs;sheer-curtains=Sheer Curtains;sofa-covers=Sofa Covers;sofa-headrests=Sofa Headrests;string-curtains=String Curtains;table-linen=Table Linen;table-mat=Table Mat;towel=Towel;mosquito-nets=Mosquito Nets;cushions-and-pillows=Cushions & Pillows;rugs-and-mats=Rugs & Mats;sofa-and-chair-covers=Sofa & Chair Covers;blankets=Blankets;curtains=Curtains;aprons=Aprons;laundry-bags-and-mosquito-nets=Laundry Bags & Mosquito Nets;bed-linen=Bed Linen',
+    'bath-linen=Bath Linen;bedsheets=Bedsheets;curtain-accessories=Curtain & Accessories;cushion-covers=Cushion Covers;carpets=Carpets;door-mats=Door Mats;fabric=Fabric;heavy-bed=Mattress;pillow-covers=Pillow Covers;quilts=Quilts;ready-made-curtains=Ready Made Curtains;rugs=Rugs;sheer-curtains=Sheer Curtains;sofa-covers=Sofa Covers;sofa-headrests=Sofa Headrests;string-curtains=String Curtains;table-linen=Table Linen;table-mat=Table Mat;towel=Towel;mosquito-nets=Mosquito Nets;cushions-and-pillows=Cushions & Pillows;rugs-and-mats=Rugs & Mats;sofa-and-chair-covers=Sofa & Chair Covers;blankets=Blankets;curtains=Curtains;aprons=Aprons;laundry-bags-and-mosquito-nets=Laundry Bags & Mosquito Nets;bed-linen=Bed Linen;home-furnishing-sets=Home Furnishing Sets',
   ],
   [
     'stainless-steel-vessels',
@@ -180,17 +180,17 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'musical-instruments',
     'Musical Instruments',
-    'flutes=Flutes;harmonicas=Harmonicas;portable-keyboard=Portable Keyboard;steel-drums=Steel Drums;tambourines=Tambourines;violins=Violins;music-accessories-and-audio=Music Accessories & Audio;drums-and-percussion=Drums & Percussion;guitars=Guitars;keyboards=Keyboards;string-instruments=String Instruments;wind-instruments=Wind Instruments',
+    'flutes=Flutes;harmonicas=Harmonicas;portable-keyboard=Portable Keyboard;steel-drums=Steel Drums;tambourines=Tambourines;violins=Violins;music-accessories-and-audio=Music Accessories & Audio;drums-and-percussion=Drums & Percussion;guitars=Guitars;keyboards=Keyboards;string-instruments=String Instruments;wind-instruments=Wind Instruments;musical-toys-musical-instruments=Musical Toys',
   ],
   [
     'party-decorations',
     'Party Decorations',
-    'anniversary=Anniversary Decoration;baby-shower=Baby Shower Decoration;birthday-banners=Banners;birthday-caps=Caps;snow-spary=Snow Spray;balloon-decoration-accessories=Balloon Decoration Accessories;baloon-pump=Balloon Pump;birthday-sash=Sash;birthday-photo-banner=Photo Banner;party-popper=Party Popper;birthday-decoration-set=Decoration Set;balloons=Balloons;birthday=Birthday;butterfly-wings=Butterfly Wings;bride-to-be=Bride to Be Decoration;cake-toper=Cake Toper;candles=Candles;chinees-doom=Chinese Dome;chinese-visiri=Chinese Visiri;crown=Crown;eye-mask=Eye Mask;face-beard=Face Beard;face-mask=Face Mask;fancy-umbrella=Fancy Umbrella;foil-fringe-curtain=Foil Fringe Curtain;foil-balloons=Foil Balloons;hand-gloves=Hand Gloves;maalai=Maalai;naming-ceremony=Naming Ceremony Decoration;net-cloth=Net Cloth;paper-cutting=Paper Cutting;party-caps=Party Caps;photo-prop=Photo Prop;reception-maalai=Reception Maalai;ribbon=Ribbon;screen=Screen;sky-lantern=Sky Lantern;strings=Strings;thermocol-design=Thermocol Design;thoranam=Thoranam;wigs=Wigs;zoomer=Zoomer;festival-decorations=Festival Decorations;wedding-decorations=Wedding Decorations;party-decoration-kits=Party Decoration Kits;birthday-decorations=Birthday Decorations;party-tableware=Party Tableware;backdrop-decorations=Backdrop Decorations',
+    'anniversary=Anniversary Decoration;baby-shower=Baby Shower Decoration;birthday-banners=Banners;birthday-caps=Caps;snow-spary=Snow Spray;balloon-decoration-accessories=Balloon Decoration Accessories;baloon-pump=Balloon Pump;birthday-sash=Sash;birthday-photo-banner=Photo Banner;party-popper=Party Popper;birthday-decoration-set=Decoration Set;balloons=Balloons;birthday=Birthday;butterfly-wings=Butterfly Wings;bride-to-be=Bride to Be Decoration;cake-toper=Cake Toper;candles=Candles;chinees-doom=Chinese Dome;chinese-visiri=Chinese Visiri;crown=Crown;eye-mask=Eye Mask;face-beard=Face Beard;face-mask=Face Mask;fancy-umbrella=Fancy Umbrella;foil-fringe-curtain=Foil Fringe Curtain;foil-balloons=Foil Balloons;hand-gloves=Hand Gloves;maalai=Maalai;naming-ceremony=Naming Ceremony Decoration;net-cloth=Net Cloth;paper-cutting=Paper Cutting;party-caps=Party Caps;photo-prop=Photo Prop;reception-maalai=Reception Maalai;ribbon=Ribbon;screen=Screen;sky-lantern=Sky Lantern;strings=Strings;thermocol-design=Thermocol Design;thoranam=Thoranam;wigs=Wigs;zoomer=Zoomer;festival-decorations=Festival Decorations;wedding-decorations=Wedding Decorations;party-decoration-kits=Party Decoration Kits;birthday-decorations=Birthday Decorations;party-tableware=Party Tableware;backdrop-decorations=Backdrop Decorations;return-gifts=Return Gifts',
   ],
   [
     'pet-products',
     'Pet Supplies',
-    'birds=Birds;dogs=Dogs;fish=Fish;cat=Cat;pet-grooming=Pet Grooming;pet-training=Pet Training;pet-toys=Pet Toys;pet-bowls-and-feeders=Pet Bowls & Feeders;pet-collars-and-leashes=Pet Collars & Leashes;pet-food=Pet Food;pet-beds-and-houses=Pet Beds & Houses;aquariums=Aquariums',
+    'birds=Birds;dogs=Dogs;fish=Fish;cat=Cat;pet-grooming=Pet Grooming;pet-training=Pet Training;pet-toys=Pet Toys;pet-bowls-and-feeders=Pet Bowls & Feeders;pet-collars-and-leashes=Pet Collars & Leashes;pet-food=Pet Food;pet-beds-and-houses=Pet Beds & Houses;aquariums=Aquariums;pet-waste-bags=Pet Waste Bags;pet-clothing=Pet Clothing',
   ],
   [
     'plastic-household',
@@ -225,12 +225,12 @@ const TREE: ReadonlyArray<[slug: string, name: string, subcategories: string]> =
   [
     'travel-accessories',
     'Travel & Accessories',
-    'backpack=Backpack;belt=Belt;breifcase=Briefcase;duffle-bag=Duffle Bag;hand-bag=Hand Bag;laptop-backpacks=Laptop Backpacks;laptop-sleeves=Laptop Sleeves;lock=Lock;luggage-cover=Luggage Cover;lunch-bag=Lunch Bag;neck-pouches=Neck Pouches;rucksacks=Rucksacks;shoulder-bags=Shoulder Bags;sling-bag=Sling Bag;sleep-masks=Sleep Masks;straps=Straps;suitcase=Suitcase;toiletry-bags=Toiletry Bags;travel-pillow=Travel Pillow;travel-tote-bags=Travel Tote Bags;trolly=Trolley;umbrella=Umbrella;wallet=Wallet;travel-bags=Travel Bags;travel-accessories-travel-accessories=Travel Accessories;luggage-accessories=Luggage Accessories;travel-organizers=Travel Organizers;travel-comfort=Travel Comfort;travel-bottles=Travel Bottles',
+    'backpack=Backpack;belt=Belt;breifcase=Briefcase;duffle-bag=Duffle Bag;hand-bag=Hand Bag;laptop-backpacks=Laptop Backpacks;laptop-sleeves=Laptop Sleeves;lock=Lock;luggage-cover=Luggage Cover;lunch-bag=Lunch Bag;neck-pouches=Neck Pouches;rucksacks=Rucksacks;shoulder-bags=Shoulder Bags;sling-bag=Sling Bag;sleep-masks=Sleep Masks;straps=Straps;suitcase=Suitcase;toiletry-bags=Toiletry Bags;travel-pillow=Travel Pillow;travel-tote-bags=Travel Tote Bags;trolly=Trolley;umbrella=Umbrella;wallet=Wallet;travel-bags=Travel Bags;travel-accessories-travel-accessories=Travel Accessories;luggage-accessories=Luggage Accessories;travel-organizers=Travel Organizers;travel-comfort=Travel Comfort;travel-bottles=Travel Bottles;rain-covers=Rain Covers',
   ],
   [
     'wall-clock',
     'Wall Clock & Watches',
-    'alaram-clock=Alaram Clock;analog-clock=Analog Clock;digital-clock=Digital Clock;double-side-clock=Double Side Clock;modern-clock=Modern Clock;fancy-clock=Fancy Clock;watch=Watch;wall-clocks=Wall Clocks;watches=Watches;watch-accessories=Watch Accessories;alarm-clocks=Alarm Clocks',
+    'alaram-clock=Alaram Clock;analog-clock=Analog Clock;digital-clock=Digital Clock;double-side-clock=Double Side Clock;modern-clock=Modern Clock;fancy-clock=Fancy Clock;watch=Watch;wall-clocks=Wall Clocks;watches=Watches;watch-accessories=Watch Accessories;alarm-clocks=Alarm Clocks;smart-watches=Smart Watches',
   ],
   [
     'religion',
@@ -692,6 +692,8 @@ const THIRD_LEVEL: Readonly<Record<string, string>> = {
     'bolts=Bolts;screws=Screws;washers=Washers;rivets=Rivets;anchors=Anchors;nails=Nails;nuts=Nuts',
   'hardwares/furniture-fittings':
     'handles=Handles;castors-and-wheels=Castors & Wheels;drawer-slides=Drawer Slides',
+  'wall-clock/smart-watches':
+    'gps-watches=GPS Watches;fitness-bands=Fitness Bands;smart-bands=Smart Bands',
 };
 
 /** The homepage category strip, in the exact order and naming of youmartshop.com. */
